@@ -205,5 +205,32 @@
     "fuente": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdVotQTFmSWZzTzFtVUlPZjQ2b2xSbW15d2RpV1c3MUVyQS0wWnptbTRKY1hHM0RDUDdfandaQ0FMTFhBMUdMYldzT04wdVM1YUlDOFdBeFY2Q0swdVdxTTFnbllnSDViandzTG5KQlRyLVpvLVc4QTNXLXFrVFhzVElMSzZNdENzb2ZoUURYcXB0ZWl4bHhiWG52SWFTWWdQYU5Fbmswc9IBpwFBVV95cUxPZjFnTjFtMEhZS05acHRUaUZOcjNkRkJ2dEpGR3JQaUlJNkRvcmVEakx2WG1DUGFleHc3ajd5dWJLb1d0bHdXVUNWSkQ2TXZxcnFwLXdfOU90QTFRSWZ0MGRqQWhfaTdIYlV2N0p2VzZTMU9UZHk4eXlodVdZblFtLXZiOXZYa2RUalpJMEw0X29wSElDV2M0bXpETVV0SzdqQmFGWkJ3MA?oc=5",
     "titulo_detectado": "El Gobierno declarará el Comic Barcelona 2027 acontecimiento de especial interés público - El Periódico",
     "fecha_publicacion": "Fri, 15 May 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-2f37e035b3",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:35 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMingFBVV95cUxQeGdpdERtdVdnQ2pzMG5VTUMyWmV6bjlDQWRZcWZKeTdKeXVhTm1VSjUwVjU1LWl3RWo2OFBMam9Majl2Wm9XMnBGWl9sTzQ5REY1bU9GTUtHV0drRXd0OEdjOElSQlBScUFHRTNxeXRNM25jZXBYeHFNY1NzZTZYaXJHNmJfYUtqdnZNNXRoRkxuRWtMTzJkMGxXMk1ndw?oc=5",
+    "titulo_detectado": "San Diego Comic-Con Málaga: Fechas, venta de entradas y más - Revista YOUNG España",
+    "fecha_publicacion": "Thu, 19 Mar 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-8eb2e1d995",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:35 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxON19xM1N0ZFlqdTRQZ0JaQ2E2QUhRQWxzZEJqZnV2WFFMTE5jSnZIQ3Z6djh6VmFrTWZ0bks1Q0xpOWkyLXRUN3JFUTNibXF5TVNnbmxkTHpLaDBmdGs2VjFOV0hMc1c0LWRYTUlzb2NKR0NmakJhTWZqdnk4RHZCS2JsSF8ycWd0RXBZQlJsSnZZb2U4REZQZFJucWVPUnRmM084U0tqNk5CTXpHTlI3bXktYWwtYWo5Y1Z4MG5CTGVHUG1EM2ZRb2R3ZFJEZFlPQmZZRWhR?oc=5",
+    "titulo_detectado": "San Diego Comic-Con Málaga 2026: Fechas, precios y cómo conseguir entradas - La Razón",
+    "fecha_publicacion": "Tue, 28 Apr 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-8f08069aeb",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:35 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOdjRIZWhxa09LU25paGZCREVXcjlxMkYzWUxqSG9Mem1qWXloX2JfUlJzb0NhejVSaXpCRUhkSFR5SFZkUnduQ1BseHlsQ2REU3o3aFJfbHpqVl9aZ0tWWnpWMWV3d0E5dnFjT0pHejhMTjVqMVJXM3ptbERnOE1zem9NYzlRd3N3NTJKdzFIVEthblZWelc1U0tfRmdoSlhDMEd2OWVQc2MxaHdOQTVHSGJINnrSAboBQVVfeXFMUElGeGNLNEl0MVhiRWFVak8tX2NwWEp2NmU0WDFTZlI1Z29tRk9ZbzFvSDc3QnI1TWxkZ0t2N1RSNnBLNy1VME1SOUV0UlF0dWVmT1lWekFIOTVobElIdlM1emtGdHk2TEVtZk9EdWt0M3ZwRVFvOGdaNFlvcFVuLXVpZ2d3QXM0a1BrUXdITUhITGRldlBZUUdLNVhWVF83cTdpUTVxNFRqWk5FcXY0Q3hsVHFRREd0VXV3?oc=5",
+    "titulo_detectado": "La Feria del Cómic de Madrid 2027 se celebrará en Matadero tras crecer un 34 % en ventas - El Diario de Madrid",
+    "fecha_publicacion": "Wed, 29 Apr 2026 07:00:00 GMT"
   }
 ]
