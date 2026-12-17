@@ -1,0 +1,209 @@
+[
+  {
+    "id_temporal": "rss-c1e38d2867",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE54a3FiYVZMOGxCZG9HZHdUX0U1YmtjSE11dy04b3p0Tjk3MlZuWTIzNDVqemtlZ1Nxb0lDZjJ2SmN0MktPa0lnZnhTek5CdVU4SFNXYjJ4UC1wWEZzZXN0dTd6aDE?oc=5",
+    "titulo_detectado": "Xcar Malavida gana el Gran Premio del Cómic Aragonés en el XXV Salón del Cómic de Zaragoza - Enjoy Zaragoza",
+    "fecha_publicacion": "Mon, 14 Dec 2026 13:45:18 GMT"
+  },
+  {
+    "id_temporal": "rss-283b826842",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNME5yb2FWY3lZSEJSYUZrNkhkX200UlNReDEzOG5Td0ROQTF4NnZQTEJZSDJic1NVSkNjaXI5WkJlMFN6N0RuZjRQZXJkcFhjWkYxSTJXS3ZISGFzWWJLYVJjdk5FVU5xR1VUT3ZWR0MyUGlRRTA3anhqSW0xUXBOU21sWGc4NWNVRmNUU3BVWDNtN1NMUHZ0bVNLNGxqLVZ5alJ5ZXhVeWRFWE9RR084NEZwU2JPeWlmLUxsal9NMmNJMDdmN3pUM0xySm5SUWRLc0tIamI0U2lVZ0YyVnVqclZDRElQZ3Ft?oc=5",
+    "titulo_detectado": "El Salón del Cómic Hispano-Francés de Sabiñánigo adelanta sus fechas y estrena sede en Pirenarium - Heraldo de Aragón",
+    "fecha_publicacion": "Wed, 05 Aug 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-52e0063df9",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPYVUzOEU1am1lTTU4RnN5Y1h2dG5PTXpxQTFMRDR3dnZKRmVKem14SlVDRC1MR0M2VXNWQmxKNXpZdDBlMjJqRlU5enRRWWFCeWRZaXhTSkd0aWIycTVmTkQwNG9NakQ2dk9HZ0pzaTc4R2M5M0lXWGpEVHQ1cmlIVXZld0xUYnE1QjFZZk9iRnhzR3RVdzRoY1FUTFRvbUZnbmtndGZnelJyN3BILVBPQQ?oc=5",
+    "titulo_detectado": "El Salón del Cómic de Valencia estrena carteles y presenta sus primeros invitados - Tomos y Grapas",
+    "fecha_publicacion": "Tue, 03 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-61c892af0d",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMie0FVX3lxTFB5by1mOVlQS281V0NPZ2dDTnloVXduQ1YzZmt2UnVOM3UxeVR6Q19uV0VSeUFuaHpEVW8xV3plczVVSnBvSUpLX2FvQ0ZYTVBVejZvZWlkRFJURlN2eEgyTHllZnU2R1FUMWRJMGtWOG5EdFpGZEgtdzNkRQ?oc=5",
+    "titulo_detectado": "El Salón del Cómic de Valencia 2026 convertirá Feria Valencia en capital mundial de la historieta - Valenciabonita",
+    "fecha_publicacion": "Tue, 17 Feb 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-1e9c65d4e1",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNWDdTczRLTjE5cVZURlRIeTVNWkRvWUdlX0hNN3BkZ1BVV1hEbUJDbGJsNkFYZ1BGU015UEQ5eXVHMkNiWFdNZVIwSnJBOEdDSXpRT3dnTVJJZ2pBWWhEbnlEbkRWSklESndhUFZZWEgtYjZDZmFobGRYcHpIME5EWkVvbjhuSWhzMThlc1RTM0dOamQ1TllLd3QtS3TSAaIBQVVfeXFMTm1DanljY2IycWNRNzZwbXpybnIxYTZYRlQ0WE8tTnhodFVoZXpmd0lGNUZ4QllOSEFQSEtyRF9UZ2l3U0NTeXFNakNmXzVpTWl5QVZucFd6UV9XZ2hSRmFuRm1ETnBvekdNQnpZVkIwWGpWTzJhNmQ1SFJBWm1EVFdjTlQ0cnlQcXlHUVFRVDUxSTNSTXJndmhwbnRhNTZOUGJB?oc=5",
+    "titulo_detectado": "Octubre es el mes más 'friki' de Granada: cuatro grandes citas para amantes del cómic, anime y videojuegos - Granada Hoy",
+    "fecha_publicacion": "Sun, 11 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-9fa4ef33b5",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQV3V1NU9lZ3pQTE5mc3ptdkphblAybVhYUWYtVXhVOEQtRVA4REd1aHpJNjQ4c1hTME5IbDVQSnhZSUU3MGRBeGhNR0FrVE9iSlhSZ0NGQVRKekxhRW1FLTBaSzdHN1pIdEtSNzlrb0hPN212WFlZZ1ZkWkQzS3JsUVF0TG9Ka2F5TWFsUTVsR1FreV92?oc=5",
+    "titulo_detectado": "Planeta anuncia más de 40 licencias Manga en el Salón de BCN - Tomos y Grapas",
+    "fecha_publicacion": "Tue, 08 Dec 2026 12:06:25 GMT"
+  },
+  {
+    "id_temporal": "rss-8d6c6728b9",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOdHY0WURWT2NGbVd0RWoyajFhNEV1UkNvOTZDX0JPR2FEQVBMbVVaN3U5QVl0bDY4RzJfYXhDWkF2OWJaMGwyeU1OdWdWWXdRbXZBU0FYbVNGdUp3Y1p4VEJFa1JlWVdMSTVLaFBHbUdjZ0c3TGFnZEk3UjBMWllrSHZCWWZONmtqam1YaklRel9ZM0FBSnNIUGh2eUE0eTU0dWF6a3N3R2hGUnM?oc=5",
+    "titulo_detectado": "El Salón del Manga más grande de España regresa a Alicante este fin de semana - Alacant Extra",
+    "fecha_publicacion": "Fri, 27 Mar 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-d39aed8955",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPNHc5VmxaX0pubnlLT3RKNlBSQ0VId0RYRGdrYWhUWFpuNlRqU0pCVzEyeU1pTEpNbW9TVGdnMkkycVhHZ0JfVkZob0gxenBXOERXWWYwSUxCbHZqWlNEZXd0djNnWkh0TnNKdUNYMk05WmVlNVl2UGd1UzJMQXJOdWdvODVHTEw5Q0pQVDFOblRfcEVsY0JnaXMwR3JoTXpuZnpPSW52ejJlVkFZUmo3QWJzY3lDd0VVd1p1dW1RZFAwZ9IBxwFBVV95cUxPWEVMbHhvYkUwcnBieTBia2o1OFROek5Ba0lTX1FpUnBJUHJYaWpLQXF2TmtOVW5XeXF3emliazdMZ0lsS0dyUDgxU1V2dlBLRGtZaVVmSFo1Z0JrNGh6VWxPMngzanZDMUZ0UmtfaEw5NlI0eHp2SVBsTWFnY2paS1JCUGtXVFNkVUxGdEQ5UzgxanYzcWpTN2FXY2RGdE1ReXpuZUdzZnJwZVBGMURPRG9TbWpkSVB6SW96bFZkc0toQzhBOU9j?oc=5",
+    "titulo_detectado": "Entradas de Manga Barcelona 2026: precios, fechas y cómo comprarlas antes de que se agoten - Areajugones",
+    "fecha_publicacion": "Wed, 22 Jul 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-788d00cad9",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQemZsSUVuOHBQU3paTk5JNHVZQUxLb2hiLTdvX3c3Z1JDbWNqVDMzVGp1WTBBdkRHb051R09iUmVyVmhFblNpa1BHLTdrTnlXUkF2MDV3bno2VVpReWFrRTl6X2NpeVhaTlNCQ1BTU21Gd3FEMXltNzNSWW1PZkFxVUVOQURId2hRQlFsb0NyZjFrMnQ4QkVFM2dRN2puQTVRNWI5T290a2pQQUVHX2ZiMWhramxuaVZBUUHSAc4BQVVfeXFMTl9ad1pXMDdXQUhEV3I1NDR3Y0FBc05ia3J2NGhRR1VHSldhMVlRZGJGWU9QNmJ1U2ZZaTQxcjN4VU90TENNY2VwYjFGSmtlOG9JdU5kZmJDWmpRV0JrektEUWVFWkMzVnV2TWNSS0pWNTViNHhOV1RpR2xhSHVCU2dPUUFJclIyajRxeVlFTWxpNU1JdmpBQTJqOUhfUEh3OGU5RGRKakwydzlzWDh3Mk5PUlp1eTRsMGY3VG5vSGZqdlNpUVR4Y0c1bnVQT0E?oc=5",
+    "titulo_detectado": "El 32 Salón del Manga abre la venta de entradas con un cartel cada vez más internacional - LOS40",
+    "fecha_publicacion": "Sun, 05 Apr 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-82e5c5111a",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMia0FVX3lxTE12NWRza21WSDVUTmFYOFZhdE5hSDc0Y3JNUjYxb0U1Sm83eXdDc01IRWw4eFhWMjZLc1FmV05welJsS3g0dEh3eTF2eU9HVFE0d1pVaFJMMVo4aWxGSDhfd05HSjdabFFpS2hJ?oc=5",
+    "titulo_detectado": "Salón del Manga 2022 - Ayuntamiento de Alhaurín de la Torre",
+    "fecha_publicacion": "Wed, 04 May 2022 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-6679d9070c",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNSUUySEJyeXpZX2hCSXkyeUZEczAwSmRwWTIzWWtsUmZCS2NjMjQ2RW9KWG5LTTVJLWQ0Yjl4T0xJanY2QTJIc19KTlpGZVpIZEtVTjN0dmU0Qm5GbmlrSVdZYkx4VGlTdUg3Z2dPZmV6eHNtWHMwNFlUckJqdlUxWFRVQTdSVzdJYnpuNHdUR2tBQk1yOHhUWk90Y0U2cG13UWhERWZ4QnlnOXR6OWJpV05OdDl6ODNmM3c?oc=5",
+    "titulo_detectado": "Comic-Con Málaga 2026: los invitados más importantes del cine, anime y videojuegos que llegarán a España - VidaExtra",
+    "fecha_publicacion": "Wed, 23 Sep 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-2784beecd7",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQRW9IeEZjZEJObVpXMzR6NmZfUVM5b0gzWmw5WU91U3pQa0tYWjYzbTJ0aXA3OGRlbzZlLUFKLXZ5MDJRdXJ0aV9HUkxxcDdKUGdGbDZneUVkbFFaZTJvQmx3T1JSTks2RjMzdjF5cG5QLWtSZE9kUjM5dERWMmw3SS1VaHJjNWQwMmJpbGIyZUZHcW9LZ0NkeEQ1cExWZF9IZm9OM0sybWd5eE5YS1pOdFlZVEhnTzlBRDZlc0YyREJkampYS29WQnZ4T2VmWDFveDNqRVRhOUlVcG1XalNoX3RUaWlsQ05jWThxbk1UUdIB9AFBVV95cUxQb25vQWhlYWZEcmdHVmRCanRqUkgyMXJyRzRvZnM5dFU3d0NZa09hOEZRUkxaM3lxZWZndTNWaG1VcUtiTUY1VXZfTlFMcFB5UGdSaWJndEhEZDJaNnlic2dZeGJEN2hiNHUteC1OMTdCWmhYcHM2NGVZNmRQNWx6b0pCMTFpM09YUF9vV3RYTGdGSng1RlhYR2FIRE10OHF2NzU1dUZBOXZ2azlNclB4cWJHRkpYU01CZnhTb25jUzZQeEJ5RUM0TWdKNk15b29QbVRCel9xRTRlNUtBS21Od3V0UGtrd2V4clFVZ1VqNTMyVHZ5?oc=5",
+    "titulo_detectado": "'Vengadores: Doomsday' cambia su estreno, hace una mención a Tony Stark y deslumbra en la San Diego Comic-Con Málaga - Vandal",
+    "fecha_publicacion": "Sat, 03 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-f4c16f1ed0",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOZ0dTdE1laDVGaUVsVWtHcDRxeEo4SkJJY29hNm5XSU12ZHhOYXE2Uy1OTnpXZi1WVERYdEtWcUJBRkJ6bm9FRHlPVm5hRGVpYk9UU1R6SE9Md3B2R1RsNlJ5elJhdnFZMnBrMHdORFM2WUx4Zm9vRGNFZkk3LWtDSXI0eXFQV1FHYjA0VmJHUTU4UW1DS1gtYWpDc2tvU1kwTGJQQVNmOHBXZ01tclV1NHhCbnJ6U3hseHlxbmNTT3JYTlh3ZWpTLTF2R1ZEbzhFdmdQMkM0UHFTaGlSQkM4YkEtMU1nZFdDeEIwR2VielF3cW52YnfSAYoCQVVfeXFMTXpyaER3N0txX3I1R3o0WUtuQkd3MHBrMF9Kck4xS1ZadEdJdDYwVTBzU2NXaXFiZ09JdXY2MTdabzdRZzZ0YVR2UGZueXBsVklPdjVWYlhFbms1d1c2dC1VX3BOcWs4clN4bzY1R1ZtWUNuSC1NMWdCNmN0RzZKYzY2MUd4UlVqV3lsTEcwazRDdGItY1A4Q0dJWUQxR0tDelF0d1JxNXVxLW84Tld0OUtJQnBIaURnV3FwT0V2YTlGS0IwS2pCeWgzak1mTG8xTk9RYk55cTByOGlIMHdrVTJNRjFmOFRMQmtpSks0eUp5UE9WTVIybC1oNlRhanp0RG50SlNaeEdaT2c?oc=5",
+    "titulo_detectado": "La Comic-Con de Málaga cambia de dirección cinco meses después de su polémica primera edición y promete “una nueva etapa” - EL PAÍS",
+    "fecha_publicacion": "Wed, 25 Feb 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-84f7592e43",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOb0pIMU9tTXVTSDhYbU1EOHNOOXRhb2otTzBza2NGS090WTBUSk1pVW1zR1UzTjVuOHhaXzNCdlB3NWNYWUhfX1NYS1dvYmk5Z25XdDFBQlhuNnVlYWtXODByOV8zeFUzMkxRU2dtOVRpUDdrSUliOXJHbldiSkJOem5HTGU5Q1JXQW0wczFMS2h3LU5pYVI2eTAwR3FOQmNBOHhmV0d5eFZrZWRuZ0k1LU4wRktiNG5IVUZJQUF6SjZobUFwVS1KNVJRMDhJc0JUc0HSAeYBQVVfeXFMT3p1VFBDb0Fmem5pWE9ablBvdUQ5UllKcVhQN0FQRkt6Qkd5VC1wQkZiQm5yTDdBMjItbjRNa2h4Tkl3NDZaNHMtdjNVODFOZ0ZvV0tBdDlRNmMxR2c3VFlhazd0bzVwMW04d1FMcXBiS1JqWUlYaGhveVhZQmpSZlVYSzVON0ZmcXJPekxHNlpvbjZkdnAzeHJxQTJERDAzUzhaWkNNZWZBdXdIVnRrWTdkMXV6R29lQU1CdW4zRHJuVVlIaG1ySjdTRjJZN1p2a21rX2dhQjZOU2xxNk5MdDhwOE1sdUE?oc=5",
+    "titulo_detectado": "‘Vengadores: Doomsday’ adelanta su fecha de estreno en España: llegará antes que a Estados Unidos - Diario AS",
+    "fecha_publicacion": "Mon, 05 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-2712acc30d",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMilgJBVV95cUxPdjBMcVZOOU1TcTBnNGNrX2J2aUtlSE1HRC1ZYVlwbFBseWNHZjhfMGFZRGF4S0JSNFBfLWYzVnhFbzlRSlJmSjhSVEV4MHNPOHo1NWx2dGtkTHpsTmpUM2E1X2dzaEVObS0wbXdRWGdHNDBoSHliS3ZqNWtmQ0tuV09rSXE1dWgyS1ZBUWNHSVVaTWZXaG9oUDRDMjJqcFdpcFJXLUZaNUI5ZktWUXlnTWZZbUlETzJ0amYtcER0TWl6cTdHdnc4aUZ6aHVxS1hRMFZIbkpVSTZYbDRQZFpNdXZiRWVRNkhWVnNzVXNBWkVGdTh5bkxtWUdoMjFXcHkySjBUbndEV2R6Y0hvVVJqV0VQcUNVZ9IBlgJBVV95cUxONi1YcDM0OGpCUXdTV0tEbWp1d2RJNnRuYkp6bTBqdXludnY0OHhoRDNEMEUybENGU2EyOTdZS2pTNnc3bnIxU2V2NzhNWHYwVlRzcUNmOGxvLURIOFVPOTUtYXhaS3lMT1dRVXd1blNTVGMzckM0M1RTS0FzTEc1TVdPYlV6ajBDRXFRRC1wREhiLUVMR1RIMldzSWhGWko5cmdIN0pHVTBWVG1uRjZtUWM1OEJHa1B3dTJEQmlGb3ZwN2oxU0RoVlBubjkxWUJNY0hfSHpYZDNJc2JzX2RnUFl6LVE2SFlqZDRqNVUycU5XMGtXNWFLNHBPazdYaWVkQkl0d1l3R0k3eFpFTzJtZ1dwNWVJUQ?oc=5",
+    "titulo_detectado": "San Diego Comic-Con Málaga anuncia las fechas de su segunda edición: del 1 al 4 de octubre de 2026 - Onda Cero",
+    "fecha_publicacion": "Fri, 20 Mar 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-7dfd5de0d6",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxOdXc4U1lwQzZSeEoxdnozSHd0bDRfZktYSVFUZ0hodDg1dHdORnJ6aTdXdnZFQzVLVTgtdlg0YnpUVW1tbDc1SUptWUJLNW9NdTgzVnNsdGc3bnZ2ejhvZmk2bGE1VWxVTDh6OGlOX0c2a3ozTXRWTG1kbFpXMGFYUDZ3LWh1LUVKdTd2TTgwSmU5eWdoWUdSU1c1Nm81aDVsN0V4QUszQ3pDY3M3Ni1CdFhSbmpZYkVXZ2YxTFJKdC1rbF9sLWIyZlFXZWVmaVFYYjdSallBUGdBNkpSNktIdU5QZDlkWWNKX0E?oc=5",
+    "titulo_detectado": "Dos días de cultura japonesa en IFEMA: fechas, invitados y entradas para Japan Weekend Madrid 2027 - Madrid 24 horas",
+    "fecha_publicacion": "Wed, 09 Dec 2026 11:58:23 GMT"
+  },
+  {
+    "id_temporal": "rss-27d59c0fff",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB5UzJmcGtSUGc4VjFhb1JaYlBpWlQzaFhBSFpraTh3Z1JJWEFmUkZOZmYxR2VwS0c2ZHp2LUlMLVZWbXZjU1Q0bzBnVHEzTzkzNm9qdVNDeDFGbmVTVEFfQ2FEWnk0NUxDM3lUUjBB?oc=5",
+    "titulo_detectado": "Japan Weekend Madrid 2027 - madridcitytourism.com",
+    "fecha_publicacion": "Tue, 27 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-6f5de5f89e",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBtT3JDVUNYX3ZoZ1JwZ1NXa21XRDFjQkF3Sk5JVkxWbWlDQ19vYjVVR2d1WV8xZG02TldlVjBvZlcyVXp3U3pCdHFScFpud09YRUhCR0VSWXZCUFdFa0VFZlJFRWw4eC1qOWlJQ3Q2dU0tUk80aVpfS2RrWHF5QQ?oc=5",
+    "titulo_detectado": "Usamaru Furuya invitado al Japan Weekend Madrid - Ramen Para Dos",
+    "fecha_publicacion": "Thu, 03 Sep 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-79aaa0fb92",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9DR1hDa2ZXSDFEY1I5ekNxWkwyM3ozNWpUekpWdGVrUUd0eVdWYS1ZZUNOLVQxVnVnYmt0akN0SXVTZ01RWDBPRktpTDJTS1lEblJiNVhHN05EaEZ3SmU2X01VVmNJLXhpTWt2Qktxb3hXc3pFM0dicQ?oc=5",
+    "titulo_detectado": "Japan Weekend Valencia 2026, un fin de semana dedicado al manga, el anime, los videojuegos, el cosplay y la cultura japonesa - Valenciabonita",
+    "fecha_publicacion": "Thu, 29 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-0195b91474",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPdXdoSTlNZmZXblI2Y0pDdEtYaGJFU2pndXFqc0hqdEFVZDBESlVQdWNlTXduRkpTS094RnRSQUVuOWIyQkxzRUhvMkoxbkZJdnYxNGJPYk9Xbko4eW9RcEdxcWJDOXR2WHVNVUs2ZC1CZUtQZFA4RlZBemt0S0hrYg?oc=5",
+    "titulo_detectado": "Feria del Cómic de Madrid Matadero Madrid - www.madridcitytourism.com",
+    "fecha_publicacion": "Sat, 10 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-7627338f4f",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNms2NlppRjdMMXBuenc3VGM0bk5pekpFRmQyMGRCdUhKNXBQSjkycDh4V1FkZ1hCMmk0UlZrSVlYVWJRVjRYSzd4Z2lNenJoNmc1Ym56M1dibkluRGZLX3E3aks0cmpnWTFuNzQ5UTJnODhJNHVORURFY3paVmFLMWRhcnVSbmc1d0E?oc=5",
+    "titulo_detectado": "España será País Invitado de Honor en la Feria Internacional del Libro de Buenos Aires 2027 - web del Ministerio de Cultura",
+    "fecha_publicacion": "Mon, 11 May 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-6374742ebc",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5KN0E3MGRsM2NkYkswSUVxQkdiN0Q5RUdHNkM2UHMzUURlQkhDSjl4b2lpanRnN1ZWQU02WmRKdlp6ZnJ5Z3Q3QmNISXpBQVE4T0pFWmZVdXQtY1lVNmZkNEFPb3VHQUhfNGc?oc=5",
+    "titulo_detectado": "Theo Corral | Residencia para creadores de cómic en Angoulême 2027 - Acción Cultural Española",
+    "fecha_publicacion": "Wed, 22 Apr 2026 12:55:23 GMT"
+  },
+  {
+    "id_temporal": "rss-dd8a258947",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:00 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQdVotQTFmSWZzTzFtVUlPZjQ2b2xSbW15d2RpV1c3MUVyQS0wWnptbTRKY1hHM0RDUDdfandaQ0FMTFhBMUdMYldzT04wdVM1YUlDOFdBeFY2Q0swdVdxTTFnbllnSDViandzTG5KQlRyLVpvLVc4QTNXLXFrVFhzVElMSzZNdENzb2ZoUURYcXB0ZWl4bHhiWG52SWFTWWdQYU5Fbmswc9IBpwFBVV95cUxPZjFnTjFtMEhZS05acHRUaUZOcjNkRkJ2dEpGR3JQaUlJNkRvcmVEakx2WG1DUGFleHc3ajd5dWJLb1d0bHdXVUNWSkQ2TXZxcnFwLXdfOU90QTFRSWZ0MGRqQWhfaTdIYlV2N0p2VzZTMU9UZHk4eXlodVdZblFtLXZiOXZYa2RUalpJMEw0X29wSElDV2M0bXpETVV0SzdqQmFGWkJ3MA?oc=5",
+    "titulo_detectado": "El Gobierno declarará el Comic Barcelona 2027 acontecimiento de especial interés público - El Periódico",
+    "fecha_publicacion": "Fri, 15 May 2026 07:00:00 GMT"
+  }
+]
