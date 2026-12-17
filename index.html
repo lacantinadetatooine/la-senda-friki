@@ -139,7 +139,6 @@
 
     <!-- ==================== CALENDARIO VISUAL MENSUAL ==================== -->
     <section id="calendario" class="lsf-card rounded-3xl overflow-hidden">
-      <!-- Cabecera del calendario -->
       <div class="p-5 md:p-7 border-b border-outline/60 bg-surface-low flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant micro-border">
@@ -173,7 +172,6 @@
         </div>
       </div>
 
-      <!-- Días de la semana -->
       <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container/60 border-b border-outline/50 py-2">
         <div>Lun</div>
         <div>Mar</div>
@@ -184,10 +182,8 @@
         <div>Dom</div>
       </div>
 
-      <!-- Rejilla mensual -->
       <div id="calGrid" class="grid grid-cols-7 gap-px bg-outline/30 p-px"></div>
 
-      <!-- Paneles desplegables de días abiertos (permite varios a la vez) -->
       <div id="calDesplegables" class="divide-y divide-outline/50 bg-surface-low/60"></div>
     </section>
 
@@ -213,7 +209,6 @@
         </div>
       </div>
 
-      <!-- Barra de filtros -->
       <div class="lsf-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div class="relative flex-1 min-w-[200px]">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
@@ -268,10 +263,8 @@
         </div>
       </div>
 
-      <!-- Contenedor de eventos -->
       <div id="contenedorEventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
 
-      <!-- Sin resultados -->
       <div id="sinResultados" class="hidden text-center py-14 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
         <span class="material-symbols-outlined text-4xl text-on-surface-variant">event_busy</span>
         <p class="text-base font-semibold text-on-surface">No hay eventos con esos filtros</p>
@@ -297,7 +290,7 @@
   </footer>
 
   <script>
-    const URL_EVENTOS_GITHUB = 'https://cdn.jsdelivr.net/gh/lacantinadetatooine/la-senda-friki@main/data/eventos.json';
+    const URL_EVENTOS_GITHUB = 'data/eventos.json';
 
     const DATOS_RESPALDO = [
       {
@@ -356,16 +349,14 @@
     let soloFavoritos = false;
     let vistaActual = 'grid';
 
-    // Sets para permitir MÚLTIPLES desplegables abiertos a la vez
     const eventosExpandidosIds = new Set();
-    const diasAbiertosCal = new Set(); // claves: 'YYYY-MM-DD'
-    const eventosCalExpandidosIds = new Set(); // claves: 'YYYY-MM-DD__id'
+    const diasAbiertosCal = new Set();
+    const eventosCalExpandidosIds = new Set();
 
     const hoy = new Date();
     let calAnio = hoy.getFullYear();
     let calMes = hoy.getMonth();
 
-    // ==================== TEMA ====================
     function actualizarIconoTema() {
       const esOscuro = document.documentElement.classList.contains('dark');
       document.getElementById('iconoTema').textContent = esOscuro ? 'light_mode' : 'dark_mode';
@@ -376,7 +367,6 @@
       actualizarIconoTema();
     }
 
-    // ==================== IMAGEN / CARTEL AUTOMÁTICO ====================
     function obtenerCartelAuto(ev) {
       if (ev.cartel && ev.cartel.trim() !== '') return ev.cartel.trim();
       if (ev.enlaceExterno && ev.enlaceExterno.startsWith('http')) {
@@ -393,7 +383,6 @@
       return ESTILOS_CATEGORIA[cat] || ESTILOS_CATEGORIA.comic;
     }
 
-    // ==================== PARSEO MULTI-AÑO DE FECHAS ====================
     function parsearRangoFechas(ev) {
       if (ev.fechaInicioISO) {
         const ini = new Date(ev.fechaInicioISO);
@@ -447,7 +436,6 @@
       return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
     }
 
-    // ==================== FAVORITOS ====================
     function actualizarContadoresFavoritos() {
       document.getElementById('navFavCount').textContent = favoritos.length;
     }
@@ -472,7 +460,6 @@
       aplicarFiltros();
     }
 
-    // ==================== BLOQUE DE FICHA DESPLEGABLE REUTILIZABLE ====================
     function generarHtmlDetalleDesplegable(ev) {
       const est = estiloCategoria(ev.categoria);
       const img = obtenerCartelAuto(ev);
@@ -533,14 +520,13 @@
               onclick="toggleFavorito('${ev.id}', event)"
               class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high micro-border flex items-center gap-1 text-xs font-semibold cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface'}"
             >
-              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: '${esFav ? 'FILL' : 'FILL'}' ${esFav ? 1 : 0}">favorite</span>
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
             </button>
           </div>
         </div>
       `;
     }
 
-    // ==================== CALENDARIO ====================
     function cambiarMesRelativo(delta) {
       calMes += delta;
       if (calMes < 0) { calMes = 11; calAnio--; }
@@ -586,7 +572,6 @@
       const grid = document.getElementById('calGrid');
       const primerDia = new Date(calAnio, calMes, 1);
       const diasMes = new Date(calAnio, calMes + 1, 0).getDate();
-      // Lunes = 0 ... Domingo = 6
       const offset = (primerDia.getDay() + 6) % 7;
 
       let html = '';
@@ -649,7 +634,6 @@
       const cont = document.getElementById('calDesplegables');
       const btnCerrar = document.getElementById('btnCerrarDiasCal');
 
-      // Filtrar días abiertos ordenados cronológicamente
       const claves = [...diasAbiertosCal].sort();
       btnCerrar.classList.toggle('hidden', claves.length === 0);
 
@@ -718,7 +702,6 @@
       }).join('');
     }
 
-    // ==================== LISTA INFERIOR (MÚLTIPLES DESPLEGABLES) ====================
     function alternarExpansionEvento(id) {
       if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
       else eventosExpandidosIds.add(id);
