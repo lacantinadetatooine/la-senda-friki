@@ -3,25 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Senda Friki — Agenda de Salones, Cómic, Manga y Gaming</title>
+  <title>La Senda Friki — Calendario y Agenda de Salones</title>
 
-  <!-- Fuentes: Fugaz One + Inter + Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
 
-  <!-- Modo claro/oscuro sin parpadeo -->
   <script>
     (function () {
       const guardado = localStorage.getItem('lsf-theme');
-      if (guardado === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
+      if (guardado === 'dark') document.documentElement.classList.add('dark');
     })();
   </script>
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -60,9 +55,9 @@
       --text-on-surface-variant: #5a534c;
       --accent-primary: #0071e3;
       --accent-secondary: #8c4e2d;
-      --border-subtle: rgba(60, 50, 40, 0.10);
+      --border-subtle: rgba(60, 50, 40, 0.12);
       --border-outline: #d5ccc4;
-      --card-shadow: 0 4px 20px -2px rgba(45, 38, 30, 0.06);
+      --card-shadow: 0 4px 18px -2px rgba(45, 38, 30, 0.06);
     }
 
     html.dark {
@@ -75,16 +70,12 @@
       --text-on-surface-variant: #b4bcd0;
       --accent-primary: #60a5fa;
       --accent-secondary: #fb923c;
-      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-subtle: rgba(255, 255, 255, 0.10);
       --border-outline: #2c3549;
       --card-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.5);
     }
 
-    html {
-      overflow-y: scroll;
-      scrollbar-gutter: stable;
-    }
-
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
     body {
       margin: 0;
       background-color: var(--bg-surface);
@@ -92,35 +83,19 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    .font-display {
-      font-family: 'Fugaz One', cursive;
-      letter-spacing: 0.01em;
-    }
-
-    .micro-border {
-      border: 1px solid var(--border-subtle);
-    }
-
+    .font-display { font-family: 'Fugaz One', cursive; letter-spacing: 0.01em; }
+    .micro-border { border: 1px solid var(--border-subtle); }
     .lsf-card {
       background-color: var(--bg-surface-card);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--card-shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
-    .lsf-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-secondary);
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
+    @keyframes expandDown {
+      from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .animate-in {
-      animation: fadeIn 0.3s ease forwards;
-    }
+    .expand-down { animation: expandDown 0.2s ease-out forwards; }
   </style>
 </head>
 
@@ -129,19 +104,20 @@
   <!-- ==================== CABECERA ==================== -->
   <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-outline/60">
     <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3 shrink-0 group">
-        <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+      <a href="#top" class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 flex items-center justify-center shadow-sm">
           <span class="material-symbols-outlined text-[20px]">explore</span>
         </div>
         <div class="flex flex-col leading-none">
           <span class="font-display text-lg text-on-surface">La Senda Friki</span>
-          <span class="text-[11px] text-on-surface-variant mt-0.5">España • Agenda 2027</span>
+          <span class="text-[11px] text-on-surface-variant mt-0.5">España • Agenda de Salones</span>
         </div>
       </a>
 
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-on-surface-variant">
-        <a href="#agenda" class="text-on-surface font-semibold">Agenda</a>
-        <button onclick="alternarSoloFavoritos()" id="navFavBtn" class="hover:text-on-surface transition-colors flex items-center gap-1">
+        <a href="#calendario" class="hover:text-on-surface transition-colors">Calendario</a>
+        <a href="#agenda" class="hover:text-on-surface transition-colors">Agenda</a>
+        <button onclick="alternarSoloFavoritos()" class="hover:text-on-surface transition-colors flex items-center gap-1 cursor-pointer">
           <span class="material-symbols-outlined text-[18px]">favorite</span>
           Favoritos (<span id="navFavCount">0</span>)
         </button>
@@ -152,264 +128,184 @@
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
           Cargando...
         </span>
-        <button onclick="alternarTema()" title="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface flex items-center justify-center micro-border transition-colors">
+        <button onclick="alternarTema()" title="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface flex items-center justify-center micro-border transition-colors cursor-pointer">
           <span class="material-symbols-outlined text-[19px]" id="iconoTema">dark_mode</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-  <main id="agenda" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-14 space-y-8">
+  <main id="top" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10 space-y-10">
 
-    <!-- HERO EDITORIAL -->
-    <section class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div class="space-y-2.5 max-w-2xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant micro-border">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Conectado a GitHub • Actualización semanal
+    <!-- ==================== CALENDARIO VISUAL MENSUAL ==================== -->
+    <section id="calendario" class="lsf-card rounded-3xl overflow-hidden">
+      <!-- Cabecera del calendario -->
+      <div class="p-5 md:p-7 border-b border-outline/60 bg-surface-low flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant micro-border">
+            <span class="material-symbols-outlined text-[14px] text-secondary">calendar_month</span>
+            Calendario Visual
+          </div>
+          <h1 id="calMesTitulo" class="text-3xl sm:text-4xl md:text-5xl font-display text-on-surface leading-none pt-1">
+            Febrero 2027
+          </h1>
+          <p class="text-xs md:text-sm text-on-surface-variant">
+            Haz clic en cualquier día con cartel para desplegar los eventos justo debajo. Puedes abrir varios días a la vez.
+          </p>
         </div>
-        <h1 class="text-4xl md:text-5xl font-display text-on-surface leading-tight">
-          Salones y Convenciones
-        </h1>
-        <p class="text-sm md:text-base text-on-surface-variant leading-relaxed">
-          Descubre, filtra y planifica tu circuito de eventos de cómic, manga, anime y videojuegos en España.
-        </p>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="irAlProximoEvento()" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface micro-border transition-colors cursor-pointer">
+            Próximo evento
+          </button>
+          <button id="btnCerrarDiasCal" onclick="contraerTodosDiasCal()" class="hidden px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-secondary micro-border transition-colors cursor-pointer">
+            Contraer días
+          </button>
+          <div class="flex items-center bg-surface-container rounded-xl p-1 micro-border">
+            <button onclick="cambiarMesRelativo(-1)" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer" title="Mes anterior">
+              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <span id="calMesLabel" class="px-3 text-xs font-semibold text-on-surface select-none min-w-[105px] text-center">Feb 2027</span>
+            <button onclick="cambiarMesRelativo(1)" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer" title="Mes siguiente">
+              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- Contador rápido -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="px-4 py-3 rounded-2xl bg-surface-card micro-border text-center min-w-[100px]">
-          <div id="contadorEventos" class="text-2xl font-display text-on-surface">0</div>
-          <div class="text-[11px] text-on-surface-variant font-medium">Confirmados</div>
-        </div>
-        <div class="px-4 py-3 rounded-2xl bg-surface-card micro-border text-center min-w-[100px]">
-          <div id="contadorComunidades" class="text-2xl font-display text-secondary">0</div>
-          <div class="text-[11px] text-on-surface-variant font-medium">Comunidades</div>
-        </div>
+      <!-- Días de la semana -->
+      <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container/60 border-b border-outline/50 py-2">
+        <div>Lun</div>
+        <div>Mar</div>
+        <div>Mié</div>
+        <div>Jue</div>
+        <div>Vie</div>
+        <div>Sáb</div>
+        <div>Dom</div>
       </div>
+
+      <!-- Rejilla mensual -->
+      <div id="calGrid" class="grid grid-cols-7 gap-px bg-outline/30 p-px"></div>
+
+      <!-- Paneles desplegables de días abiertos (permite varios a la vez) -->
+      <div id="calDesplegables" class="divide-y divide-outline/50 bg-surface-low/60"></div>
     </section>
 
-    <!-- BARRA DE FILTROS UNIFICADA -->
-    <section class="lsf-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-      <!-- Buscador -->
-      <div class="relative flex-1 min-w-[200px]">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
-        <input
-          id="inputBuscar"
-          type="text"
-          placeholder="Buscar por nombre, ciudad o recinto..."
-          oninput="aplicarFiltros()"
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
-        />
+    <!-- ==================== AGENDA / LISTA DE EVENTOS ==================== -->
+    <section id="agenda" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-display text-on-surface">Salones y Convenciones</h2>
+          <p class="text-xs md:text-sm text-on-surface-variant mt-1">
+            Ordenados por fecha. Haz clic en cualquier evento para desplegar su ficha hacia abajo; puedes mantener varios abiertos a la vez.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="px-3.5 py-2 rounded-xl bg-surface-card micro-border text-center">
+            <span id="contadorEventos" class="font-display text-lg text-on-surface">0</span>
+            <span class="text-[11px] text-on-surface-variant ml-1">salones</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-surface-card micro-border text-center">
+            <span id="contadorComunidades" class="font-display text-lg text-secondary">0</span>
+            <span class="text-[11px] text-on-surface-variant ml-1">comunidades</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Temática -->
-      <select
-        id="selectCategoria"
-        onchange="aplicarFiltros()"
-        class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
-      >
-        <option value="todas">Todas las temáticas</option>
-        <option value="comic">Cómic &amp; Pop</option>
-        <option value="manga">Manga &amp; Anime</option>
-        <option value="gaming">Gaming</option>
-      </select>
+      <!-- Barra de filtros -->
+      <div class="lsf-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="relative flex-1 min-w-[200px]">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+          <input
+            id="inputBuscar"
+            type="text"
+            placeholder="Buscar por nombre, ciudad o recinto..."
+            oninput="aplicarFiltros()"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
+          />
+        </div>
 
-      <!-- Comunidad Autónoma -->
-      <select
-        id="selectComunidad"
-        onchange="aplicarFiltros()"
-        class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
-      >
-        <option value="todas">Todas las comunidades</option>
-      </select>
+        <select id="selectCategoria" onchange="aplicarFiltros()" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
+          <option value="todas">Todas las temáticas</option>
+          <option value="comic">Cómic</option>
+          <option value="manga">Manga &amp; Anime</option>
+          <option value="gaming">Gaming</option>
+        </select>
 
-      <!-- Botones rápidos -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button
-          id="btnFavoritos"
-          onclick="alternarSoloFavoritos()"
-          class="px-3.5 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-sm font-medium text-on-surface micro-border flex items-center gap-1.5 transition-colors"
-        >
-          <span class="material-symbols-outlined text-[18px]">favorite</span>
-          <span class="hidden sm:inline">Favoritos</span>
+        <select id="selectComunidad" onchange="aplicarFiltros()" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
+          <option value="todas">Todas las comunidades</option>
+        </select>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            id="btnFavoritos"
+            onclick="alternarSoloFavoritos()"
+            class="px-3.5 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-sm font-medium text-on-surface micro-border flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-[18px]">favorite</span>
+            <span class="hidden sm:inline">Favoritos</span>
+          </button>
+
+          <button
+            id="btnContraerTodos"
+            onclick="contraerTodosEventos()"
+            class="hidden px-3 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-xs font-semibold text-secondary micro-border flex items-center gap-1 transition-colors cursor-pointer"
+            title="Contraer todas las fichas abiertas"
+          >
+            <span class="material-symbols-outlined text-[17px]">unfold_less</span>
+            <span>Contraer (<span id="numAbiertos">0</span>)</span>
+          </button>
+
+          <div class="flex items-center bg-surface-low rounded-xl p-1 micro-border">
+            <button id="btnVistaGrid" onclick="cambiarVista('grid')" title="Vista tarjetas" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            </button>
+            <button id="btnVistaLista" onclick="cambiarVista('compact')" title="Vista compacta" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">view_list</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenedor de eventos -->
+      <div id="contenedorEventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
+
+      <!-- Sin resultados -->
+      <div id="sinResultados" class="hidden text-center py-14 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
+        <span class="material-symbols-outlined text-4xl text-on-surface-variant">event_busy</span>
+        <p class="text-base font-semibold text-on-surface">No hay eventos con esos filtros</p>
+        <button onclick="resetearFiltros()" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
+          Ver todos los eventos
         </button>
-
-        <div class="flex items-center bg-surface-low rounded-xl p-1 micro-border">
-          <button
-            id="btnVistaGrid"
-            onclick="cambiarVista('grid')"
-            title="Vista tarjetas"
-            class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 bg-surface-card text-on-surface shadow-sm transition-all"
-          >
-            <span class="material-symbols-outlined text-[18px]">grid_view</span>
-          </button>
-          <button
-            id="btnVistaLista"
-            onclick="cambiarVista('compact')"
-            title="Vista compacta"
-            class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-all"
-          >
-            <span class="material-symbols-outlined text-[18px]">view_list</span>
-          </button>
-        </div>
       </div>
     </section>
-
-    <!-- ESTADO DE LA REJILLA / LISTA -->
-    <section id="contenedorEventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- Se rellena dinámicamente desde eventos.json -->
-    </section>
-
-    <!-- Mensaje sin resultados -->
-    <div id="sinResultados" class="hidden text-center py-16 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
-      <span class="material-symbols-outlined text-4xl text-on-surface-variant">event_busy</span>
-      <p class="text-base font-semibold text-on-surface">No hay eventos con esos filtros</p>
-      <p class="text-sm text-on-surface-variant">Prueba a limpiar el buscador o cambiar la temática.</p>
-      <button onclick="resetearFiltros()" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity">
-        Ver todos los eventos
-      </button>
-    </div>
 
   </main>
 
-  <!-- ==================== MODAL DE FICHA DETALLADA ==================== -->
-  <div
-    id="modalEvento"
-    onclick="if (event.target === this) cerrarModal();"
-    class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-  >
-    <div class="relative w-full max-w-2xl bg-surface-card rounded-3xl overflow-hidden micro-border shadow-2xl my-auto animate-in">
-      <!-- Botón único de cierre (aspa superior derecha) -->
-      <button
-        onclick="cerrarModal()"
-        aria-label="Cerrar detalle"
-        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center backdrop-blur-md transition-colors"
-      >
-        <span class="material-symbols-outlined text-[20px]">close</span>
-      </button>
-
-      <!-- Imagen de cabecera -->
-      <div class="relative h-52 w-full bg-stone-900 overflow-hidden">
-        <img id="modalImg" src="" alt="" class="w-full h-full object-cover opacity-85" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
-        <div class="absolute bottom-4 left-6 right-12 text-white space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="modalCategoria" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md"></span>
-            <span id="modalEstado" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/90 text-white"></span>
-          </div>
-          <h2 id="modalTitulo" class="text-2xl md:text-3xl font-display leading-tight"></h2>
-        </div>
-      </div>
-
-      <!-- Cuerpo de la ficha -->
-      <div class="p-6 space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-          <div class="flex items-start gap-2.5 p-3 rounded-xl bg-surface-low micro-border">
-            <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">calendar_month</span>
-            <div>
-              <div class="text-[11px] uppercase font-semibold text-on-surface-variant">Fechas</div>
-              <div id="modalFechas" class="font-semibold text-on-surface"></div>
-            </div>
-          </div>
-          <div class="flex items-start gap-2.5 p-3 rounded-xl bg-surface-low micro-border">
-            <span class="material-symbols-outlined text-secondary text-[20px] mt-0.5">location_on</span>
-            <div>
-              <div class="text-[11px] uppercase font-semibold text-on-surface-variant">Lugar</div>
-              <div id="modalRecinto" class="font-semibold text-on-surface"></div>
-              <div id="modalCiudad" class="text-xs text-on-surface-variant"></div>
-            </div>
-          </div>
-        </div>
-
-        <p id="modalDescripcion" class="text-sm text-on-surface-variant leading-relaxed"></p>
-
-        <div id="modalBadges" class="flex flex-wrap gap-2"></div>
-
-        <!-- Minimapa interactivo de Google Maps -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs font-semibold text-on-surface-variant">
-            <span class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px]">map</span>
-              Cómo llegar
-            </span>
-            <a id="modalMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline flex items-center gap-0.5">
-              Abrir en Google Maps
-              <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-            </a>
-          </div>
-          <div class="w-full h-52 rounded-2xl overflow-hidden micro-border bg-surface-low">
-            <iframe
-              id="modalMapa"
-              width="100%"
-              height="100%"
-              style="border:0"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              src=""
-            ></iframe>
-          </div>
-        </div>
-
-        <!-- Botón Web Oficial ensanchado (sin botón inferior de cerrar) -->
-        <div class="pt-1 flex items-center gap-3">
-          <a
-            id="modalWebOficial"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex-1 py-3 px-6 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity whitespace-nowrap"
-          >
-            Web Oficial
-            <span class="material-symbols-outlined text-[18px]">open_in_new</span>
-          </a>
-          <button
-            id="modalFavBtn"
-            onclick="toggleFavoritoDesdeModal()"
-            title="Guardar en favoritos"
-            class="py-3 px-4 rounded-xl bg-surface-low hover:bg-surface-high text-on-surface micro-border flex items-center justify-center transition-colors"
-          >
-            <span class="material-symbols-outlined text-[20px]">favorite</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="w-full bg-surface-container border-t border-outline/60 py-8 mt-12">
+  <footer class="w-full bg-surface-container border-t border-outline/60 py-7 mt-10">
     <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant">
       <div class="flex items-center gap-2">
         <span class="font-display text-base text-on-surface">La Senda Friki</span>
         <span>• Circuito de salones, cómic, manga y gaming en España.</span>
       </div>
       <div class="flex items-center gap-4">
-        <a
-          href="https://github.com/lacantinadetatooine/la-senda-friki"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-on-surface transition-colors flex items-center gap-1"
-        >
-          GitHub
-          <span class="material-symbols-outlined text-[14px]">open_in_new</span>
-        </a>
+        <a href="https://github.com/lacantinadetatooine/la-senda-friki" target="_blank" rel="noopener noreferrer" class="hover:text-on-surface transition-colors">GitHub ↗</a>
         <span class="font-mono">© 2026–2027 La Senda Friki</span>
       </div>
     </div>
   </footer>
 
-  <!-- ==================== LÓGICA Y CONEXIÓN A GITHUB ==================== -->
   <script>
     const URL_EVENTOS_GITHUB = 'https://cdn.jsdelivr.net/gh/lacantinadetatooine/la-senda-friki@main/data/eventos.json';
 
-    // Respaldo mínimo por si se abre sin internet
     const DATOS_RESPALDO = [
       {
         id: 'japan-weekend-madrid-feb-2027',
         nombre: 'Japan Weekend Madrid (Febrero 2027)',
         fechas: '13 - 14 Febrero 2027',
         fechaInicioISO: '2027-02-13T10:00:00',
+        fechaFinISO: '2027-02-14T20:00:00',
         comunidad: 'Comunidad de Madrid',
         ciudad: 'Madrid Capital',
         recinto: 'IFEMA Madrid · Pabellón 9',
@@ -432,89 +328,138 @@
       comic: {
         etiqueta: 'Cómic',
         pill: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
-        fecha: 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 border-amber-200/70 dark:border-amber-500/20'
+        borde: 'border-amber-400/70'
       },
       manga: {
         etiqueta: 'Manga',
         pill: 'bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-200',
-        fecha: 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-rose-200/70 dark:border-rose-500/20'
+        borde: 'border-rose-400/70'
       },
       gaming: {
         etiqueta: 'Gaming',
         pill: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200',
-        fecha: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200/70 dark:border-emerald-500/20'
+        borde: 'border-emerald-400/70'
       }
     };
 
-    const MESES_CORTOS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+    const MESES_NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const MESES_MAP = {
+      'enero': 0, 'ene': 0, 'febrero': 1, 'feb': 1, 'marzo': 2, 'mar': 2,
+      'abril': 3, 'abr': 3, 'mayo': 4, 'may': 4, 'junio': 5, 'jun': 5,
+      'julio': 6, 'jul': 6, 'agosto': 7, 'ago': 7, 'septiembre': 8, 'sep': 8, 'set': 8,
+      'octubre': 9, 'oct': 9, 'noviembre': 10, 'nov': 10, 'diciembre': 11, 'dic': 11
+    };
 
     let eventos = [];
     let favoritos = JSON.parse(localStorage.getItem('lsf-favoritos') || '[]');
     let soloFavoritos = false;
     let vistaActual = 'grid';
-    let eventoModalId = null;
 
+    // Sets para permitir MÚLTIPLES desplegables abiertos a la vez
+    const eventosExpandidosIds = new Set();
+    const diasAbiertosCal = new Set(); // claves: 'YYYY-MM-DD'
+    const eventosCalExpandidosIds = new Set(); // claves: 'YYYY-MM-DD__id'
+
+    const hoy = new Date();
+    let calAnio = hoy.getFullYear();
+    let calMes = hoy.getMonth();
+
+    // ==================== TEMA ====================
     function actualizarIconoTema() {
       const esOscuro = document.documentElement.classList.contains('dark');
       document.getElementById('iconoTema').textContent = esOscuro ? 'light_mode' : 'dark_mode';
     }
-
     function alternarTema() {
       const esOscuro = document.documentElement.classList.toggle('dark');
       localStorage.setItem('lsf-theme', esOscuro ? 'dark' : 'light');
       actualizarIconoTema();
     }
 
-    function extraerBloqueFecha(ev) {
-      if (ev.fechaInicioISO) {
-        const d = new Date(ev.fechaInicioISO);
-        if (!isNaN(d)) {
-          const mes = MESES_CORTOS[d.getMonth()];
-          const diaInicio = d.getDate();
-          let textoDia = String(diaInicio);
-          if (ev.fechaFinISO) {
-            const df = new Date(ev.fechaFinISO);
-            if (!isNaN(df) && df.getDate() !== diaInicio) {
-              textoDia = `${diaInicio}-${df.getDate()}`;
-            }
-          }
-          return { mes, dia: textoDia, anio: d.getFullYear() };
-        }
+    // ==================== IMAGEN / CARTEL AUTOMÁTICO ====================
+    function obtenerCartelAuto(ev) {
+      if (ev.cartel && ev.cartel.trim() !== '') return ev.cartel.trim();
+      if (ev.enlaceExterno && ev.enlaceExterno.startsWith('http')) {
+        return `https://api.microlink.io?url=${encodeURIComponent(ev.enlaceExterno)}&embed=image.url`;
       }
-      return { mes: 'PRÓX', dia: '•', anio: '' };
+      return IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
+    }
+
+    function obtenerFallback(ev) {
+      return IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
     }
 
     function estiloCategoria(cat) {
       return ESTILOS_CATEGORIA[cat] || ESTILOS_CATEGORIA.comic;
     }
 
+    // ==================== PARSEO MULTI-AÑO DE FECHAS ====================
+    function parsearRangoFechas(ev) {
+      if (ev.fechaInicioISO) {
+        const ini = new Date(ev.fechaInicioISO);
+        const fin = ev.fechaFinISO ? new Date(ev.fechaFinISO) : new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), 23, 59, 59);
+        if (!isNaN(ini) && !isNaN(fin)) {
+          return {
+            inicio: new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), 0, 0, 0),
+            fin: new Date(fin.getFullYear(), fin.getMonth(), fin.getDate(), 23, 59, 59)
+          };
+        }
+      }
+
+      const txt = (ev.fechas || '').toLowerCase().trim();
+      const matchAnio = txt.match(/\b(20\d{2})\b/);
+      const anioDef = matchAnio ? parseInt(matchAnio[1], 10) : (ev.anio || hoy.getFullYear());
+
+      const matchRango = txt.match(/(\d{1,2})\s*[-—–]\s*(\d{1,2})\s+([a-záéíóú]+)/i);
+      if (matchRango) {
+        const d1 = parseInt(matchRango[1], 10);
+        const d2 = parseInt(matchRango[2], 10);
+        let m = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
+        for (const [k, v] of Object.entries(MESES_MAP)) {
+          if (matchRango[3].startsWith(k)) { m = v; break; }
+        }
+        return { inicio: new Date(anioDef, m, d1, 0, 0, 0), fin: new Date(anioDef, m, d2, 23, 59, 59) };
+      }
+
+      const matchSimple = txt.match(/(\d{1,2})\s+([a-záéíóú]+)/i);
+      if (matchSimple) {
+        const d = parseInt(matchSimple[1], 10);
+        let m = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
+        for (const [k, v] of Object.entries(MESES_MAP)) {
+          if (matchSimple[2].startsWith(k)) { m = v; break; }
+        }
+        return { inicio: new Date(anioDef, m, d, 0, 0, 0), fin: new Date(anioDef, m, d, 23, 59, 59) };
+      }
+
+      const mesDef = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
+      return { inicio: new Date(anioDef, mesDef, 1, 0, 0, 0), fin: new Date(anioDef, mesDef, 28, 23, 59, 59) };
+    }
+
+    function eventosEnFecha(anio, mes, dia) {
+      const f = new Date(anio, mes, dia, 12, 0, 0);
+      return eventos.filter(ev => {
+        const { inicio, fin } = parsearRangoFechas(ev);
+        return f >= inicio && f <= fin;
+      });
+    }
+
+    function claveDia(anio, mes, dia) {
+      return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    }
+
+    // ==================== FAVORITOS ====================
     function actualizarContadoresFavoritos() {
       document.getElementById('navFavCount').textContent = favoritos.length;
     }
 
-    function toggleFavorito(id, event) {
-      if (event) event.stopPropagation();
-      if (favoritos.includes(id)) {
-        favoritos = favoritos.filter(x => x !== id);
-      } else {
-        favoritos.push(id);
-      }
+    function toggleFavorito(id, e) {
+      if (e) e.stopPropagation();
+      if (favoritos.includes(id)) favoritos = favoritos.filter(x => x !== id);
+      else favoritos.push(id);
       localStorage.setItem('lsf-favoritos', JSON.stringify(favoritos));
       actualizarContadoresFavoritos();
       aplicarFiltros();
-      if (eventoModalId === id) actualizarBotonFavModal();
-    }
-
-    function toggleFavoritoDesdeModal() {
-      if (eventoModalId) toggleFavorito(eventoModalId);
-    }
-
-    function actualizarBotonFavModal() {
-      const btn = document.getElementById('modalFavBtn');
-      const icon = btn.querySelector('.material-symbols-outlined');
-      const activo = favoritos.includes(eventoModalId);
-      icon.style.fontVariationSettings = activo ? "'FILL' 1" : "'FILL' 0";
-      btn.classList.toggle('text-rose-500', activo);
+      renderizarDesplegablesCalendario();
     }
 
     function alternarSoloFavoritos() {
@@ -527,6 +472,273 @@
       aplicarFiltros();
     }
 
+    // ==================== BLOQUE DE FICHA DESPLEGABLE REUTILIZABLE ====================
+    function generarHtmlDetalleDesplegable(ev) {
+      const est = estiloCategoria(ev.categoria);
+      const img = obtenerCartelAuto(ev);
+      const fallback = obtenerFallback(ev);
+      const queryMapa = encodeURIComponent(`${ev.recinto}, ${ev.ciudad}, España`);
+      const urlMapa = `https://maps.google.com/maps?q=${queryMapa}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+      const urlWeb = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
+      const esFav = favoritos.includes(ev.id);
+
+      return `
+        <div class="expand-down pt-4 mt-4 border-t border-outline/50 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-4">
+            <img
+              src="${img}"
+              alt="${ev.nombre}"
+              loading="lazy"
+              onerror="this.onerror=null; this.src='${fallback}';"
+              class="w-full sm:w-36 h-48 sm:h-48 object-cover rounded-xl micro-border bg-surface-low shrink-0"
+            />
+            <div class="flex-1 min-w-0 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${ev.estado || 'CONFIRMADO'}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${ev.descripcion || 'Sin descripción adicional.'}</p>
+              <div class="text-xs space-y-1 text-on-surface-variant">
+                <div><strong class="text-on-surface">Fechas:</strong> ${ev.fechas}</div>
+                <div><strong class="text-on-surface">Lugar:</strong> ${ev.recinto} · ${ev.ciudad} (${ev.comunidad})</div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${(ev.badges || []).map(b => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant micro-border">${b}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-on-surface-variant">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">map</span>Ubicación</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=${queryMapa}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary hover:underline">Abrir en Google Maps ↗</a>
+            </div>
+            <div class="w-full h-44 rounded-xl overflow-hidden micro-border bg-surface-low">
+              <iframe width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${urlMapa}"></iframe>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <a
+              href="${urlWeb}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="event.stopPropagation()"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+            >
+              Web Oficial
+              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+            </a>
+            <button
+              onclick="toggleFavorito('${ev.id}', event)"
+              class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high micro-border flex items-center gap-1 text-xs font-semibold cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface'}"
+            >
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: '${esFav ? 'FILL' : 'FILL'}' ${esFav ? 1 : 0}">favorite</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== CALENDARIO ====================
+    function cambiarMesRelativo(delta) {
+      calMes += delta;
+      if (calMes < 0) { calMes = 11; calAnio--; }
+      if (calMes > 11) { calMes = 0; calAnio++; }
+      renderizarCalendario();
+    }
+
+    function irAlProximoEvento() {
+      const ahoraSinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      const proximo = eventos.find(ev => parsearRangoFechas(ev).fin >= ahoraSinHora) || eventos[0];
+      if (proximo) {
+        const ini = parsearRangoFechas(proximo).inicio;
+        calAnio = ini.getFullYear();
+        calMes = ini.getMonth();
+        diasAbiertosCal.add(claveDia(calAnio, calMes, ini.getDate()));
+      }
+      renderizarCalendario();
+    }
+
+    function alternarDiaCalendario(key) {
+      if (diasAbiertosCal.has(key)) diasAbiertosCal.delete(key);
+      else diasAbiertosCal.add(key);
+      renderizarCalendario();
+    }
+
+    function alternarEventoEnCal(diaKey, id) {
+      const k = `${diaKey}__${id}`;
+      if (eventosCalExpandidosIds.has(k)) eventosCalExpandidosIds.delete(k);
+      else eventosCalExpandidosIds.add(k);
+      renderizarDesplegablesCalendario();
+    }
+
+    function contraerTodosDiasCal() {
+      diasAbiertosCal.clear();
+      eventosCalExpandidosIds.clear();
+      renderizarCalendario();
+    }
+
+    function renderizarCalendario() {
+      document.getElementById('calMesTitulo').textContent = `${MESES_NOMBRES[calMes]} ${calAnio}`;
+      document.getElementById('calMesLabel').textContent = `${MESES_CORTOS[calMes]} ${calAnio}`;
+
+      const grid = document.getElementById('calGrid');
+      const primerDia = new Date(calAnio, calMes, 1);
+      const diasMes = new Date(calAnio, calMes + 1, 0).getDate();
+      // Lunes = 0 ... Domingo = 6
+      const offset = (primerDia.getDay() + 6) % 7;
+
+      let html = '';
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="min-h-[82px] sm:min-h-[104px] bg-surface-low/50 p-1.5"></div>`;
+      }
+
+      for (let d = 1; d <= diasMes; d++) {
+        const evs = eventosEnFecha(calAnio, calMes, d);
+        const key = claveDia(calAnio, calMes, d);
+        const abierto = diasAbiertosCal.has(key);
+        const esHoy = (calAnio === hoy.getFullYear() && calMes === hoy.getMonth() && d === hoy.getDate());
+
+        if (evs.length > 0) {
+          const evPrincipal = evs[0];
+          const img = obtenerCartelAuto(evPrincipal);
+          const fallback = obtenerFallback(evPrincipal);
+
+          html += `
+            <button
+              type="button"
+              onclick="alternarDiaCalendario('${key}')"
+              class="relative min-h-[82px] sm:min-h-[104px] text-left bg-surface-card hover:bg-surface-high/60 p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden cursor-pointer transition-all ${abierto ? 'ring-2 ring-inset ring-secondary bg-surface-high/50' : ''} ${esHoy ? 'ring-2 ring-inset ring-amber-400' : ''}"
+            >
+              <img
+                src="${img}"
+                alt=""
+                loading="lazy"
+                onerror="this.onerror=null; this.src='${fallback}';"
+                class="absolute inset-0 w-full h-full object-cover opacity-25 dark:opacity-35 pointer-events-none"
+              />
+              <div class="relative z-10 flex items-center justify-between gap-1">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-surface-card/90 text-on-surface shadow-xs">${d}</span>
+                ${evs.length > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-stone-900 text-white">+${evs.length}</span>` : ''}
+              </div>
+              <div class="relative z-10 space-y-0.5 mt-1">
+                <div class="text-[10px] sm:text-[11px] font-bold text-on-surface leading-tight line-clamp-2 drop-shadow-xs">
+                  ${evPrincipal.nombre}
+                </div>
+                <span class="inline-flex items-center text-[9px] font-bold uppercase tracking-wider text-secondary">
+                  ${abierto ? 'Ocultar ▲' : 'Ver ▼'}
+                </span>
+              </div>
+            </button>
+          `;
+        } else {
+          html += `
+            <div class="min-h-[82px] sm:min-h-[104px] bg-surface-card p-1.5 sm:p-2 ${esHoy ? 'ring-2 ring-inset ring-amber-400' : ''}">
+              <span class="text-xs font-medium text-on-surface-variant/70">${d}</span>
+            </div>
+          `;
+        }
+      }
+
+      grid.innerHTML = html;
+      renderizarDesplegablesCalendario();
+    }
+
+    function renderizarDesplegablesCalendario() {
+      const cont = document.getElementById('calDesplegables');
+      const btnCerrar = document.getElementById('btnCerrarDiasCal');
+
+      // Filtrar días abiertos ordenados cronológicamente
+      const claves = [...diasAbiertosCal].sort();
+      btnCerrar.classList.toggle('hidden', claves.length === 0);
+
+      if (claves.length === 0) {
+        cont.innerHTML = '';
+        return;
+      }
+
+      cont.innerHTML = claves.map(key => {
+        const [a, m, d] = key.split('-').map(Number);
+        const evs = eventosEnFecha(a, m - 1, d);
+        if (evs.length === 0) return '';
+
+        return `
+          <div class="expand-down p-4 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-[20px]">event_available</span>
+                <h3 class="text-sm sm:text-base font-bold text-on-surface">
+                  ${d} de ${MESES_NOMBRES[m - 1]} de ${a}
+                  <span class="text-xs font-normal text-on-surface-variant ml-1">(${evs.length} ${evs.length === 1 ? 'evento' : 'eventos'})</span>
+                </h3>
+              </div>
+              <button onclick="alternarDiaCalendario('${key}')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface-variant hover:text-on-surface micro-border cursor-pointer">
+                Cerrar ▲
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${evs.map(ev => {
+                const est = estiloCategoria(ev.categoria);
+                const img = obtenerCartelAuto(ev);
+                const fallback = obtenerFallback(ev);
+                const abierto = eventosCalExpandidosIds.has(`${key}__${ev.id}`);
+
+                return `
+                  <article class="bg-surface-card rounded-2xl micro-border p-4 transition-all">
+                    <div onclick="alternarEventoEnCal('${key}', '${ev.id}')" class="flex items-center gap-3.5 cursor-pointer">
+                      <img
+                        src="${img}"
+                        alt="${ev.nombre}"
+                        loading="lazy"
+                        onerror="this.onerror=null; this.src='${fallback}';"
+                        class="w-14 h-16 object-cover rounded-xl micro-border shrink-0 bg-surface-low"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h4 class="font-bold text-sm sm:text-base text-on-surface truncate">${ev.nombre}</h4>
+                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
+                        </div>
+                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${ev.recinto} · ${ev.ciudad}</p>
+                        <p class="text-xs font-semibold text-secondary mt-0.5">${ev.fechas}</p>
+                      </div>
+                      <span class="text-xs font-semibold text-on-surface-variant shrink-0 flex items-center gap-0.5">
+                        ${abierto ? 'Menos' : 'Ficha'}
+                        <span class="material-symbols-outlined text-[18px]">${abierto ? 'expand_less' : 'expand_more'}</span>
+                      </span>
+                    </div>
+                    ${abierto ? generarHtmlDetalleDesplegable(ev) : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== LISTA INFERIOR (MÚLTIPLES DESPLEGABLES) ====================
+    function alternarExpansionEvento(id) {
+      if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
+      else eventosExpandidosIds.add(id);
+      actualizarBotonContraerTodos();
+      aplicarFiltros();
+    }
+
+    function contraerTodosEventos() {
+      eventosExpandidosIds.clear();
+      actualizarBotonContraerTodos();
+      aplicarFiltros();
+    }
+
+    function actualizarBotonContraerTodos() {
+      const btn = document.getElementById('btnContraerTodos');
+      const num = document.getElementById('numAbiertos');
+      num.textContent = eventosExpandidosIds.size;
+      btn.classList.toggle('hidden', eventosExpandidosIds.size === 0);
+    }
+
     function cambiarVista(vista) {
       vistaActual = vista;
       const cont = document.getElementById('contenedorEventos');
@@ -534,13 +746,13 @@
       const btnLista = document.getElementById('btnVistaLista');
 
       if (vista === 'grid') {
-        cont.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
-        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 bg-surface-card text-on-surface shadow-sm transition-all';
-        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-all';
+        cont.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start';
+        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer';
+        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer';
       } else {
         cont.className = 'flex flex-col gap-3';
-        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 bg-surface-card text-on-surface shadow-sm transition-all';
-        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1 text-on-surface-variant hover:text-on-surface transition-all';
+        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer';
+        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer';
       }
       aplicarFiltros();
     }
@@ -585,123 +797,59 @@
       vacio.classList.add('hidden');
       cont.innerHTML = lista.map(ev => {
         const est = estiloCategoria(ev.categoria);
-        const f = extraerBloqueFecha(ev);
+        const img = obtenerCartelAuto(ev);
+        const fallback = obtenerFallback(ev);
         const esFav = favoritos.includes(ev.id);
-        const favStyle = esFav ? "'FILL' 1" : "'FILL' 0";
-        const favColor = esFav ? 'text-rose-500' : 'text-on-surface-variant hover:text-rose-500';
-        const url = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
-
-        if (vistaActual === 'compact') {
-          return `
-            <article onclick="abrirModal('${ev.id}')" class="lsf-card rounded-2xl p-4 flex items-center gap-4 cursor-pointer">
-              <div class="w-16 h-16 shrink-0 rounded-xl border flex flex-col items-center justify-center leading-tight ${est.fecha}">
-                <span class="text-[10px] font-bold tracking-wider">${f.mes}</span>
-                <span class="text-base font-display">${f.dia}</span>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="font-bold text-on-surface text-sm md:text-base truncate">${ev.nombre}</h3>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
-                </div>
-                <p class="text-xs text-on-surface-variant mt-0.5 truncate">
-                  ${ev.recinto} · ${ev.ciudad} (${ev.comunidad})
-                </p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="toggleFavorito('${ev.id}', event)" class="p-2 rounded-lg hover:bg-surface-high transition-colors ${favColor}" title="Guardar en favoritos">
-                  <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: ${favStyle}">favorite</span>
-                </button>
-                <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-high transition-colors" title="Web oficial">
-                  <span class="material-symbols-outlined text-[20px]">north_east</span>
-                </a>
-              </div>
-            </article>
-          `;
-        }
+        const abierto = eventosExpandidosIds.has(ev.id);
+        const urlWeb = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
+        const spanClase = (vistaActual === 'grid' && abierto) ? 'md:col-span-2 lg:col-span-3' : '';
 
         return `
-          <article onclick="abrirModal('${ev.id}')" class="lsf-card rounded-2xl p-5 flex gap-4 cursor-pointer relative group">
-            <!-- Bloque de fecha con color temático -->
-            <div class="w-16 h-20 shrink-0 rounded-2xl border flex flex-col items-center justify-center leading-tight ${est.fecha}">
-              <span class="text-[11px] font-bold tracking-wider">${f.mes}</span>
-              <span class="text-xl font-display">${f.dia}</span>
-              <span class="text-[10px] opacity-75 font-medium">${f.anio}</span>
-            </div>
-
-            <!-- Contenido de la tarjeta -->
-            <div class="flex-1 min-w-0 flex flex-col justify-between">
-              <div class="space-y-1.5">
+          <article id="card-${ev.id}" class="lsf-card rounded-2xl p-4 sm:p-5 transition-all ${spanClase} ${abierto ? 'ring-1 ring-secondary/50' : ''}">
+            <div onclick="alternarExpansionEvento('${ev.id}')" class="flex items-start gap-4 cursor-pointer">
+              <img
+                src="${img}"
+                alt="${ev.nombre}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='${fallback}';"
+                class="w-16 h-20 sm:w-20 sm:h-24 object-cover rounded-xl micro-border bg-surface-low shrink-0"
+              />
+              <div class="flex-1 min-w-0 space-y-1">
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-bold text-on-surface text-base leading-snug line-clamp-2">${ev.nombre}</h3>
-                  <button onclick="toggleFavorito('${ev.id}', event)" class="shrink-0 -mt-1 -mr-1 p-1.5 rounded-lg hover:bg-surface-high transition-colors ${favColor}" title="Guardar en favoritos">
-                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: ${favStyle}">favorite</span>
+                  <h3 class="font-bold text-on-surface text-sm sm:text-base leading-snug">${ev.nombre}</h3>
+                  <button
+                    onclick="toggleFavorito('${ev.id}', event)"
+                    class="shrink-0 -mt-1 -mr-1 p-1.5 rounded-lg hover:bg-surface-high transition-colors cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface-variant hover:text-rose-500'}"
+                    title="Guardar en favoritos"
+                  >
+                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
                   </button>
                 </div>
-                <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${est.pill}">
-                  ${est.etiqueta}
-                </span>
-              </div>
 
-              <div class="mt-4 pt-3 border-t border-outline/40 flex items-end justify-between gap-2">
-                <div class="text-xs text-on-surface-variant min-w-0">
-                  <div class="flex items-center gap-1 truncate font-medium text-on-surface/85">
-                    <span class="material-symbols-outlined text-[15px] text-secondary shrink-0">location_on</span>
-                    <span class="truncate">${ev.recinto}</span>
-                  </div>
-                  <div class="pl-5 truncate opacity-80">${ev.ciudad}</div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
+                  <span class="text-xs font-semibold text-secondary">${ev.fechas}</span>
                 </div>
-                <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="shrink-0 w-8 h-8 rounded-lg bg-surface-low hover:bg-surface-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" title="Web oficial">
-                  <span class="material-symbols-outlined text-[18px]">north_east</span>
-                </a>
+
+                <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${ev.recinto} · ${ev.ciudad}</p>
+
+                <div class="flex items-center justify-between pt-2">
+                  <span class="text-xs font-semibold text-on-surface-variant flex items-center gap-0.5">
+                    ${abierto ? 'Contraer ficha' : 'Desplegar ficha'}
+                    <span class="material-symbols-outlined text-[18px]">${abierto ? 'expand_less' : 'expand_more'}</span>
+                  </span>
+                  <a href="${urlWeb}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-xs font-semibold text-primary hover:underline">
+                    Web ↗
+                  </a>
+                </div>
               </div>
             </div>
+
+            ${abierto ? generarHtmlDetalleDesplegable(ev) : ''}
           </article>
         `;
       }).join('');
     }
-
-    function abrirModal(id) {
-      const ev = eventos.find(x => x.id === id);
-      if (!ev) return;
-      eventoModalId = id;
-
-      const est = estiloCategoria(ev.categoria);
-      document.getElementById('modalImg').src = ev.cartel || IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
-      document.getElementById('modalImg').alt = ev.nombre;
-      document.getElementById('modalCategoria').textContent = est.etiqueta;
-      document.getElementById('modalEstado').textContent = ev.estado || 'CONFIRMADO';
-      document.getElementById('modalTitulo').textContent = ev.nombre;
-      document.getElementById('modalFechas').textContent = ev.fechas;
-      document.getElementById('modalRecinto').textContent = ev.recinto;
-      document.getElementById('modalCiudad').textContent = `${ev.ciudad} · ${ev.comunidad}`;
-      document.getElementById('modalDescripcion').textContent = ev.descripcion || '';
-
-      const badgesCont = document.getElementById('modalBadges');
-      badgesCont.innerHTML = (ev.badges || []).map(b =>
-        `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant micro-border">${b}</span>`
-      ).join('');
-
-      const queryMapa = encodeURIComponent(`${ev.recinto}, ${ev.ciudad}, España`);
-      document.getElementById('modalMapa').src = `https://maps.google.com/maps?q=${queryMapa}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-      document.getElementById('modalMapsLink').href = `https://www.google.com/maps/search/?api=1&query=${queryMapa}`;
-
-      const webBtn = document.getElementById('modalWebOficial');
-      webBtn.href = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
-
-      actualizarBotonFavModal();
-      document.getElementById('modalEvento').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function cerrarModal() {
-      document.getElementById('modalEvento').classList.add('hidden');
-      document.getElementById('modalMapa').src = '';
-      document.body.style.overflow = '';
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') cerrarModal();
-    });
 
     function poblarComunidades() {
       const select = document.getElementById('selectComunidad');
@@ -725,9 +873,10 @@
         badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Modo respaldo';
       }
 
-      eventos.sort((a, b) => (a.fechaInicioISO || '').localeCompare(b.fechaInicioISO || ''));
+      eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
       poblarComunidades();
       actualizarContadoresFavoritos();
+      irAlProximoEvento();
       aplicarFiltros();
     }
 
