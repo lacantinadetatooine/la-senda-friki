@@ -23,6 +23,29 @@ def limpiar_nombre(texto: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]", "-", texto).strip("-")
 
 
+def obtener_anio_evento(ev: dict) -> int | None:
+    for campo in ("fechaInicioISO", "fechas", "nombre", "id"):
+        valor = str(ev.get(campo) or "")
+        m = re.search(r"\b(20\d{2})\b", valor)
+        if m:
+            return int(m.group(1))
+    return None
+
+
+def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> bool:
+    if not anio_evento:
+        return False
+    muestra = f"{url_img} {texto_extra}"
+    anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
+    if not anios_encontrados:
+        return False
+    # Si aparece el año del evento, no es provisional
+    if anio_evento in anios_encontrados:
+        return False
+    # Si solo aparecen años anteriores al del evento, lo marcamos como provisional
+    return any(a < anio_evento for a in anios_encontrados)
+
+
 def obtener_extension(content_type: str, url: str) -> str:
     ct = (content_type or "").lower()
     if "png" in ct:
@@ -38,7 +61,7 @@ def obtener_extension(content_type: str, url: str) -> str:
     return ".jpg"
 
 
-def buscar_url_imagen_en_html(url_web: str) -> str | None:
+def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
     try:
         r = requests.get(url_web, headers=HEADERS, timeout=20, allow_redirects=True)
         r.raise_for_status()
@@ -54,7 +77,7 @@ def buscar_url_imagen_en_html(url_web: str) -> str | None:
         ]:
             tag = soup.find(selector[0], attrs=selector[1])
             if tag and tag.get("content"):
-                return urljoin(base_url, tag["content"].strip())
+                return urljoin(base_url, tag["content"].strip()), ""
 
         # 2. Primera imagen con palabra clave típica de cartel/banner
         claves = ("cartel", "poster", "portada", "banner", "hero", "salon", "comic", "manga")
@@ -62,9 +85,10 @@ def buscar_url_imagen_en_html(url_web: str) -> str | None:
             src = img.get("src") or img.get("data-src")
             if not src or src.startswith("data:") or src.lower().endswith(".svg"):
                 continue
-            texto_img = f"{src} {img.get('alt', '')} {img.get('class', '')}".lower()
+            alt = img.get("alt", "")
+            texto_img = f"{src} {alt} {img.get('class', '')}".lower()
             if any(c in texto_img for c in claves):
-                return urljoin(base_url, src.strip())
+                return urljoin(base_url, src.strip()), alt
 
         # 3. Respaldo: primera imagen normal no-icono
         for img in soup.find_all("img"):
@@ -73,10 +97,10 @@ def buscar_url_imagen_en_html(url_web: str) -> str | None:
                 continue
             if "logo" in src.lower() or "icon" in src.lower() or "favicon" in src.lower():
                 continue
-            return urljoin(base_url, src.strip())
+            return urljoin(base_url, src.strip()), img.get("alt", "")
     except Exception as e:
         print(f"  [Aviso] No se pudo leer HTML de {url_web}: {e}")
-    return None
+    return None, ""
 
 
 def buscar_url_imagen_microlink(url_web: str) -> str | None:
@@ -120,41 +144,46 @@ def main():
     for ev in eventos:
         ev_id = limpiar_nombre(ev.get("id", "evento"))
         cartel_actual = (ev.get("cartel") or "").strip()
-        es_provisional = bool(ev.get("cartelProvisional", False))
+        es_provisional_actual = bool(ev.get("cartelProvisional", False))
         url_origen_anterior = (ev.get("cartelOrigenUrl") or "").strip()
         url_web = (ev.get("enlaceExterno") or "").strip()
-
-        # Si ya tiene un cartel definitivo local y existe, no lo tocamos
-        if cartel_actual and not es_provisional and os.path.exists(cartel_actual):
-            print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
-            continue
+        anio_evento = obtener_anio_evento(ev)
 
         if not url_web.startswith("http"):
             print(f"[Saltar] {ev.get('nombre')}: sin enlaceExterno válido.")
             continue
 
-        print(f"[Buscando] {ev.get('nombre')} -> {url_web}")
-        url_img = buscar_url_imagen_en_html(url_web)
+        # Si ya tiene cartel definitivo y el archivo existe, no hace falta volver a consultarlo
+        if cartel_actual and not es_provisional_actual and os.path.exists(cartel_actual):
+            print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
+            continue
+
+        print(f"[Buscando] {ev.get('nombre')} (año {anio_evento}) -> {url_web}")
+        url_img, alt_img = buscar_url_imagen_en_html(url_web)
         if not url_img:
             url_img = buscar_url_imagen_microlink(url_web)
+            alt_img = ""
 
         if not url_img:
-            print(f"  [Sin imagen] No se encontró portada nueva para {ev.get('nombre')}.")
+            print(f"  [Sin imagen] No se encontró portada para {ev.get('nombre')}.")
             continue
 
-        # Si es provisional y la web sigue devolviendo exactamente la misma URL anterior, no sobrescribimos
-        if es_provisional and url_origen_anterior and url_img == url_origen_anterior:
-            print(f"  [Sin cambios] {ev.get('nombre')}: la web sigue mostrando el mismo cartel anterior.")
+        provisional_detectado = es_imagen_de_anio_anterior(url_img, alt_img, anio_evento)
+
+        # Si es la misma URL que ya teníamos descargada y el estado no cambia, saltamos
+        if cartel_actual and os.path.exists(cartel_actual) and url_img == url_origen_anterior:
+            if es_provisional_actual != provisional_detectado:
+                ev["cartelProvisional"] = provisional_detectado
+                cambios += 1
+            print(f"  [Sin cambios] {ev.get('nombre')}: misma portada (provisional={provisional_detectado}).")
             continue
 
-        print(f"  [Encontrada] {url_img}")
+        print(f"  [Encontrada] {url_img} (provisional={provisional_detectado})")
         ruta_guardada = descargar_imagen(url_img, os.path.join(CARPETA_CARTELES, ev_id))
         if ruta_guardada:
             ev["cartel"] = ruta_guardada.replace("\\", "/")
             ev["cartelOrigenUrl"] = url_img
-            if es_provisional:
-                ev["cartelProvisional"] = False
-                print(f"  [Actualizado] Cartel nuevo detectado; se quita 'cartelProvisional'.")
+            ev["cartelProvisional"] = provisional_detectado
             cambios += 1
             print(f"  [Guardada] {ev['cartel']}")
 
@@ -162,7 +191,7 @@ def main():
         with open(RUTA_EVENTOS, "w", encoding="utf-8") as f:
             json.dump(eventos, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        print(f"Actualizado {RUTA_EVENTOS} con {cambios} cartel(es) actualizado(s).")
+        print(f"Actualizado {RUTA_EVENTOS} con {cambios} cambio(s).")
     else:
         print("No hubo cambios en los carteles.")
 
