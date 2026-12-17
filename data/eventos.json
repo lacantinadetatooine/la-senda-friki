@@ -12,10 +12,14 @@
     "recinto": "IFEMA Madrid · Pabellón 9",
     "categoria": "manga",
     "estado": "CONFIRMADO",
-    "badges": ["Manga", "Anime", "Cultura Japonesa"],
+    "badges": [
+      "Manga",
+      "Anime",
+      "Cultura Japonesa"
+    ],
     "descripcion": "El mayor evento de cultura pop japonesa, manga, anime y cosplay en IFEMA Madrid.",
     "tienePrograma": false,
-    "cartel": "",
+    "cartel": "carteles/japan-weekend-madrid-feb-2027.jpg",
     "enlaceExterno": "https://www.japanweekend.com/madrid/"
   },
   {
@@ -31,10 +35,14 @@
     "recinto": "Feria València",
     "categoria": "comic",
     "estado": "CONFIRMADO",
-    "badges": ["Cómic", "Manga", "Firmas"],
+    "badges": [
+      "Cómic",
+      "Manga",
+      "Firmas"
+    ],
     "descripcion": "La gran fiesta del cómic, el manga, los talleres, exposiciones y encuentros con autores en Feria València.",
     "tienePrograma": false,
-    "cartel": "",
+    "cartel": "carteles/salon-comic-valencia-2027.jpg",
     "enlaceExterno": "https://www.saloncomicvalencia.com"
   },
   {
@@ -50,10 +58,14 @@
     "recinto": "Matadero Madrid",
     "categoria": "comic",
     "estado": "CONFIRMADO",
-    "badges": ["Cómic", "Novela Gráfica", "Feria"],
+    "badges": [
+      "Cómic",
+      "Novela Gráfica",
+      "Feria"
+    ],
     "descripcion": "Tercera edición de la Feria del Cómic de Madrid en Matadero Madrid. Jueves de 16:00 a 20:00; viernes a domingo de 11:00 a 20:00.",
     "tienePrograma": false,
-    "cartel": "",
+    "cartel": "carteles/feria-comic-madrid-2027.jpg",
     "enlaceExterno": "https://feriacomicmadrid.com/"
   },
   {
@@ -69,10 +81,14 @@
     "recinto": "Fira de Barcelona – Montjuïc",
     "categoria": "comic",
     "estado": "CONFIRMADO",
-    "badges": ["Cómic", "Exposiciones", "Autores"],
+    "badges": [
+      "Cómic",
+      "Exposiciones",
+      "Autores"
+    ],
     "descripcion": "Salón Internacional del Cómic de Barcelona organizado por FICOMIC.",
     "tienePrograma": false,
-    "cartel": "",
+    "cartel": "carteles/comic-barcelona-2027.png",
     "enlaceExterno": "https://www.firabarcelona.com/es/calendario/"
   }
 ]
