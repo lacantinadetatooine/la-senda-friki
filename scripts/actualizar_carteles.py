@@ -97,7 +97,7 @@ def descargar_imagen(url_img: str, ruta_base: str) -> str | None:
     try:
         r = requests.get(url_img, headers=HEADERS, timeout=25)
         r.raise_for_status()
-        if len(r.content) < 2000:  # Evitar píxeles vacíos o errores
+        if len(r.content) < 2000:
             print(f"  [Aviso] Imagen demasiado pequeña ({len(r.content)} bytes): {url_img}")
             return None
         ext = obtener_extension(r.headers.get("Content-Type", ""), url_img)
@@ -120,11 +120,13 @@ def main():
     for ev in eventos:
         ev_id = limpiar_nombre(ev.get("id", "evento"))
         cartel_actual = (ev.get("cartel") or "").strip()
+        es_provisional = bool(ev.get("cartelProvisional", False))
+        url_origen_anterior = (ev.get("cartelOrigenUrl") or "").strip()
         url_web = (ev.get("enlaceExterno") or "").strip()
 
-        # Si ya tiene un cartel guardado localmente y existe el archivo, no lo tocamos
-        if cartel_actual and os.path.exists(cartel_actual):
-            print(f"[OK] {ev.get('nombre')}: ya tiene cartel local ({cartel_actual}).")
+        # Si ya tiene un cartel definitivo local y existe, no lo tocamos
+        if cartel_actual and not es_provisional and os.path.exists(cartel_actual):
+            print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
             continue
 
         if not url_web.startswith("http"):
@@ -137,13 +139,22 @@ def main():
             url_img = buscar_url_imagen_microlink(url_web)
 
         if not url_img:
-            print(f"  [Sin imagen] No se encontró portada para {ev.get('nombre')}.")
+            print(f"  [Sin imagen] No se encontró portada nueva para {ev.get('nombre')}.")
+            continue
+
+        # Si es provisional y la web sigue devolviendo exactamente la misma URL anterior, no sobrescribimos
+        if es_provisional and url_origen_anterior and url_img == url_origen_anterior:
+            print(f"  [Sin cambios] {ev.get('nombre')}: la web sigue mostrando el mismo cartel anterior.")
             continue
 
         print(f"  [Encontrada] {url_img}")
         ruta_guardada = descargar_imagen(url_img, os.path.join(CARPETA_CARTELES, ev_id))
         if ruta_guardada:
             ev["cartel"] = ruta_guardada.replace("\\", "/")
+            ev["cartelOrigenUrl"] = url_img
+            if es_provisional:
+                ev["cartelProvisional"] = False
+                print(f"  [Actualizado] Cartel nuevo detectado; se quita 'cartelProvisional'.")
             cambios += 1
             print(f"  [Guardada] {ev['cartel']}")
 
@@ -151,7 +162,7 @@ def main():
         with open(RUTA_EVENTOS, "w", encoding="utf-8") as f:
             json.dump(eventos, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        print(f"Actualizado {RUTA_EVENTOS} con {cambios} cartel(es) nuevo(s).")
+        print(f"Actualizado {RUTA_EVENTOS} con {cambios} cartel(es) actualizado(s).")
     else:
         print("No hubo cambios en los carteles.")
 
