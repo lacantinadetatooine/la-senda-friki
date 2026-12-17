@@ -1,0 +1,39 @@
+name: Actualizar carteles automáticamente
+
+on:
+  push:
+    paths:
+      - "data/eventos.json"
+  schedule:
+    - cron: "0 9 * * 1" # Todos los lunes a las 9:00 UTC
+  workflow_dispatch: # Permite ejecutarlo a mano para probar
+
+permissions:
+  contents: write
+
+jobs:
+  descargar-carteles:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar librerías
+        run: pip install requests beautifulsoup4
+
+      - name: Buscar y guardar carteles
+        run: python scripts/actualizar_carteles.py
+
+      - name: Guardar cambios en GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add carteles/ data/eventos.json
+          git diff --cached --quiet || git commit -m "chore: actualizar carteles automáticamente"
+          git push
