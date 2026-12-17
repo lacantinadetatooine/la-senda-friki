@@ -232,5 +232,32 @@
     "fuente": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOdjRIZWhxa09LU25paGZCREVXcjlxMkYzWUxqSG9Mem1qWXloX2JfUlJzb0NhejVSaXpCRUhkSFR5SFZkUnduQ1BseHlsQ2REU3o3aFJfbHpqVl9aZ0tWWnpWMWV3d0E5dnFjT0pHejhMTjVqMVJXM3ptbERnOE1zem9NYzlRd3N3NTJKdzFIVEthblZWelc1U0tfRmdoSlhDMEd2OWVQc2MxaHdOQTVHSGJINnrSAboBQVVfeXFMUElGeGNLNEl0MVhiRWFVak8tX2NwWEp2NmU0WDFTZlI1Z29tRk9ZbzFvSDc3QnI1TWxkZ0t2N1RSNnBLNy1VME1SOUV0UlF0dWVmT1lWekFIOTVobElIdlM1emtGdHk2TEVtZk9EdWt0M3ZwRVFvOGdaNFlvcFVuLXVpZ2d3QXM0a1BrUXdITUhITGRldlBZUUdLNVhWVF83cTdpUTVxNFRqWk5FcXY0Q3hsVHFRREd0VXV3?oc=5",
     "titulo_detectado": "La Feria del Cómic de Madrid 2027 se celebrará en Matadero tras crecer un 34 % en ventas - El Diario de Madrid",
     "fecha_publicacion": "Wed, 29 Apr 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-70563a09d9",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:46 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPY3pXTWpCSzAxSzRJY01ocENCM0RiaEJRTEVrQkFMWEVmakRXRlhOVTFYSUtEUE9pU3VTLUV1b0xTOUpqbHg1bFAzMVFCTFRHcDRIYTlDY1pMOUhvSU5tYzROLU9JdWJBR25HX1diUV8zNXEza0J1VFZJN09QRkpET3NqTGR6b01PWmIwVGI4VGpDUTRnQ1VPSA?oc=5",
+    "titulo_detectado": "VIII Salón del Manga, Videojuegos y Cultura Alternativa - Ayuntamiento de Alhaurín de la Torre",
+    "fecha_publicacion": "Tue, 29 Nov 2022 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-4c832070c0",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:46 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPdHdScU9SOEZ2OGVJd29xWE5CR3VFekh2M0tYSW1PMl9OUDZGaUNpTGlhLVk5ckhqTEVTUzBkdzRqNGVYaHhjQ1JMbnBLMTFuX0lhTmMwRUsyUlg1SW5rbzNjUmE5UXhIUEdVTXlCSE1HY0pkR2gxd1JRR0pYamxyZVFTR1lOREVwN0pVOFJCejVjb3U0NFJ2bUx0TzgyR2I4OHUzeG9SV0t5dXBZRmJ4RDVsLWtjRFNU0gG4AUFVX3lxTFBPX1VvazRrRnRWSVMtOWpUWHZ4XzlUZURwNUVrVlBWZDBwaHBTMWhtT0tCUXhNRU4wS3M5X0ZYSGNfSHN0U01uSXpuN2hVWVJZSFlsNUN0ZnpMRGMwMXVQdTI5NnEwSzdDcE1QWDBzNWc4dTBTc3JEdGZpZWdmbGVNODZYQVYwMmpvbVI0aWVWVkVJRVdQQjJ3ZXRHeTg0VFlJZ0ZLZEtDbzcyTU5YWkl5c2xGaXVOVjY?oc=5",
+    "titulo_detectado": "El Manga Barcelona se muda a Fira Gran Via para crecer y cambia de fechas - El Periódico",
+    "fecha_publicacion": "Thu, 24 Feb 2022 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-e112d8ab5b",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-17 10:46 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTU5KZk1NZ29kV0RZTWtVRVRHYUV4QVZnZThFT2FuNE5CQWZwdzBGZDQzZVh4R0pHRGRELURjbjgyYzZ3WE5ZOTNfWWRYVDY3MjVyd2xSOHcwOWgtOUtFWGFCM3pqcVY3d1lmcEwtXzJYTDJQanN2RjFjLVJJTVFrano4c3BkZ3BtblpuSnRMN0xWSFQ4RTM1bWoteUJicjBW?oc=5",
+    "titulo_detectado": "Japan Weekend Valencia 2026 llena Feria Valencia de anime y cosplay - Noticias Ciudadanas",
+    "fecha_publicacion": "Sat, 21 Nov 2026 12:36:48 GMT"
   }
 ]
