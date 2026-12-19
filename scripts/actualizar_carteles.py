@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from datetime import date
 from urllib.parse import urljoin, quote
 import requests
 from bs4 import BeautifulSoup
@@ -49,20 +50,37 @@ def es_url_descartable(url_img: str) -> bool:
     return any(p in u for p in PALABRAS_DESCARTAR)
 
 
-def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> tuple[bool, str]:
+def es_cartel_no_confirmado(ev: dict, url_img: str, texto_extra: str, anio_evento: int | None) -> tuple[bool, str]:
     if not anio_evento:
         return False, ""
-    # Ignora carpetas de fecha de subida como /uploads/2026/11/ o /2026/12/
+
+    # 1. Si el estado del evento no es CONFIRMADO, el cartel tampoco se da por oficial
+    estado = str(ev.get("estado") or "").strip().upper()
+    if estado and estado != "CONFIRMADO":
+        return True, f"estado del evento='{estado}'"
+
+    # 2. Ignora carpetas de fecha de subida como /uploads/2026/11/ o /2026/12/
     url_limpia = re.sub(r"/\d{4}/\d{2}/", "/", url_img)
     muestra = f"{url_limpia} {texto_extra}"
     anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
-    if not anios_encontrados:
-        return False, ""
-    if anio_evento in anios_encontrados:
-        return False, ""
-    anteriores = sorted({a for a in anios_encontrados if a < anio_evento})
-    if anteriores:
-        return True, f"años detectados {anteriores} (esperado {anio_evento}) en: {muestra[:120]}"
+
+    if anios_encontrados:
+        if anio_evento in anios_encontrados:
+            return False, ""
+        anteriores = sorted({a for a in anios_encontrados if a < anio_evento})
+        if anteriores:
+            return True, f"años detectados {anteriores} (esperado {anio_evento})"
+
+    # 3. Si falta más de 9 meses para el evento y la imagen no menciona el año esperado -> provisional
+    ini = str(ev.get("fechaInicioISO") or "")[:10]
+    try:
+        d_ini = date.fromisoformat(ini)
+        dias_restantes = (d_ini - date.today()).days
+        if dias_restantes > 270 and str(anio_evento) not in muestra:
+            return True, f"faltan {dias_restantes} días y la imagen no confirma {anio_evento}"
+    except ValueError:
+        pass
+
     return False, ""
 
 
@@ -145,7 +163,6 @@ def descargar_y_guardar_imagen(url_img: str, ruta_base: str) -> str | None:
             if w < 200 or h < 200:
                 print(f"  [Descartada] Dimensiones insuficientes ({w}x{h}): {url_img}")
                 return None
-            # Descartar banners muy apaisados (p. ej. 4:1)
             if w / h > 2.2:
                 print(f"  [Descartada] Proporción demasiado apaisada ({w}x{h}): {url_img}")
                 return None
@@ -218,9 +235,30 @@ def main():
             print(f"[Saltar] {ev.get('nombre')}: enlaceExterno no es https://.")
             continue
 
-        if cartel_actual and not es_provisional_actual and os.path.exists(cartel_actual):
-            print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
+        # Si ya tiene cartel y su estado es no confirmado, lo marca provisional sin necesidad de re-descargar
+        estado = str(ev.get("estado") or "").strip().upper()
+        if cartel_actual and os.path.exists(cartel_actual) and estado and estado != "CONFIRMADO":
+            if not es_provisional_actual:
+                ev["cartelProvisional"] = True
+                cambios += 1
+                print(f"[Provisional] {ev.get('nombre')}: marcado como pendiente porque estado='{estado}'.")
+            else:
+                print(f"[Pendiente] {ev.get('nombre')}: mantiene cartel provisional (estado='{estado}').")
             continue
+
+        if cartel_actual and not es_provisional_actual and os.path.exists(cartel_actual):
+            # Re-verifica si falta >9 meses y el origen no menciona el año
+            ini = str(ev.get("fechaInicioISO") or "")[:10]
+            recheck_lejano = False
+            try:
+                d_ini = date.fromisoformat(ini)
+                if (d_ini - date.today()).days > 270 and anio_evento and str(anio_evento) not in url_origen_anterior:
+                    recheck_lejano = True
+            except ValueError:
+                pass
+            if not recheck_lejano:
+                print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
+                continue
 
         print(f"[Buscando] {ev.get('nombre')} (año {anio_evento}) -> {url_web}")
         time.sleep(1.5)
@@ -233,13 +271,13 @@ def main():
             print(f"  [Sin cartel válido] Se mantiene sin logo/imagen genérica para {ev.get('nombre')}.")
             continue
 
-        provisional_detectado, motivo = es_imagen_de_anio_anterior(url_img, texto_contexto, anio_evento)
+        provisional_detectado, motivo = es_cartel_no_confirmado(ev, url_img, texto_contexto, anio_evento)
 
         if cartel_actual and os.path.exists(cartel_actual) and url_img == url_origen_anterior:
             if es_provisional_actual != provisional_detectado:
                 ev["cartelProvisional"] = provisional_detectado
                 cambios += 1
-                print(f"  [Estado actualizado] Misma imagen -> provisional={provisional_detectado}")
+                print(f"  [Estado actualizado] Misma imagen -> provisional={provisional_detectado} ({motivo})")
             else:
                 print(f"  [Sin cambios] Misma imagen (provisional={provisional_detectado}) {motivo}")
             continue
