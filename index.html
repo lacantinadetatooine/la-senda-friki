@@ -517,6 +517,14 @@
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
               </a>
             ` : ''}
+            <a
+              href="evento.html?id=${encodeURIComponent(ev.id)}"
+              class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface micro-border inline-flex items-center gap-1 text-xs sm:text-sm font-semibold transition-colors"
+              title="Abrir ficha individual para compartir"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              <span class="hidden sm:inline">Ficha</span>
+            </a>
             <button
               type="button"
               data-action="fav"
@@ -558,7 +566,6 @@
         if (r) {
           calAnio = r.inicio.getFullYear();
           calMes = r.inicio.getMonth();
-          diasAbiertosCal.add(claveDia(calAnio, calMes, r.inicio.getDate()));
         }
       }
       renderizarCalendario();
@@ -940,10 +947,10 @@
       }
 
       eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
-   poblarComunidades();
-   actualizarContadoresFavoritos();
-   renderizarCalendario();
-   aplicarFiltros();
+      poblarComunidades();
+      actualizarContadoresFavoritos();
+      renderizarCalendario();
+      aplicarFiltros();
     }
 
     actualizarIconoTema();
