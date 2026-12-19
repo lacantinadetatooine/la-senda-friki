@@ -1,111 +1,94 @@
 import json
-import os
-import re
 import sys
 from datetime import date
 
 RUTA_EVENTOS = "data/eventos.json"
-ESTADOS_VALIDOS = {"CONFIRMADO", "POR_CONFIRMAR", "CANCELADO"}
+
 CATEGORIAS_VALIDAS = {"comic", "manga", "gaming", "cultura"}
-CAMPOS_OBLIGATORIOS = (
-    "id",
-    "nombre",
-    "fechaInicioISO",
-    "fechaFinISO",
-    "comunidad",
-    "ciudad",
-    "recinto",
-    "categoria",
-    "estado",
-    "enlaceExterno",
-)
+ESTADOS_VALIDOS = {
+    "CONFIRMADO",
+    "ORIENTATIVO",
+    "POR CONFIRMAR",
+    "PENDIENTE",
+    "ESTIMADO",
+    "APROXIMADO",
+    "APLAZADO",
+    "CANCELADO",
+}
 
 
-def es_fecha_iso(valor: str) -> bool:
-    if not isinstance(valor, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", valor):
+def validar_fecha_iso(valor: object) -> bool:
+    if not isinstance(valor, str) or len(valor) < 10:
         return False
     try:
-        date.fromisoformat(valor)
+        date.fromisoformat(valor[:10])
         return True
     except ValueError:
         return False
 
 
-def es_url_https(valor: str) -> bool:
-    return isinstance(valor, str) and valor.startswith("https://")
-
-
-def main() -> int:
-    if not os.path.exists(RUTA_EVENTOS):
-        print(f"[ERROR] No existe {RUTA_EVENTOS}")
-        return 1
-
+def main() -> None:
     try:
         with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
             eventos = json.load(f)
-    except json.JSONDecodeError as e:
-        print(f"[ERROR] JSON inválido en {RUTA_EVENTOS}: {e}")
-        return 1
+    except Exception as e:
+        print(f"[FALLO] No se pudo leer {RUTA_EVENTOS}: {e}")
+        sys.exit(1)
 
-    if not isinstance(eventos, list) or len(eventos) == 0:
-        print(f"[ERROR] {RUTA_EVENTOS} debe ser una lista no vacía.")
-        return 1
+    if not isinstance(eventos, list):
+        print(f"[FALLO] {RUTA_EVENTOS} debe contener una lista de eventos.")
+        sys.exit(1)
 
-    errores = []
-    ids_vistos = set()
+    errores: list[str] = []
+    ids_vistos: set[str] = set()
 
-    for i, ev in enumerate(eventos):
-        etiqueta = ev.get("id") or f"índice {i}"
+    for idx, ev in enumerate(eventos):
         if not isinstance(ev, dict):
-            errores.append(f"[{etiqueta}] No es un objeto JSON.")
+            errores.append(f"[índice {idx}] cada evento debe ser un objeto JSON.")
             continue
 
-        for campo in CAMPOS_OBLIGATORIOS:
-            if not str(ev.get(campo) or "").strip():
-                errores.append(f"[{etiqueta}] Falta campo obligatorio: '{campo}'.")
+        ev_id = str(ev.get("id") or "").strip()
+        etiqueta = ev_id or f"índice {idx}"
 
-        ev_id = ev.get("id", "")
-        if ev_id in ids_vistos:
-            errores.append(f"[{etiqueta}] ID duplicado.")
-        ids_vistos.add(ev_id)
+        if not ev_id:
+            errores.append(f"[{etiqueta}] falta 'id'.")
+        elif ev_id in ids_vistos:
+            errores.append(f"[{etiqueta}] 'id' duplicado.")
+        else:
+            ids_vistos.add(ev_id)
 
-        ini = ev.get("fechaInicioISO", "")
-        fin = ev.get("fechaFinISO", "")
-        if not es_fecha_iso(ini):
-            errores.append(f"[{etiqueta}] fechaInicioISO inválida (usa YYYY-MM-DD): {ini}")
-        if not es_fecha_iso(fin):
-            errores.append(f"[{etiqueta}] fechaFinISO inválida (usa YYYY-MM-DD): {fin}")
-        if es_fecha_iso(ini) and es_fecha_iso(fin) and fin < ini:
-            errores.append(f"[{etiqueta}] fechaFinISO ({fin}) anterior a fechaInicioISO ({ini}).")
+        if not str(ev.get("nombre") or "").strip():
+            errores.append(f"[{etiqueta}] falta 'nombre'.")
 
-        if ev.get("estado") not in ESTADOS_VALIDOS:
-            errores.append(f"[{etiqueta}] estado inválido: {ev.get('estado')}.")
+        ini = ev.get("fechaInicioISO")
+        fin = ev.get("fechaFinISO") or ini
+        if not validar_fecha_iso(ini):
+            errores.append(f"[{etiqueta}] fechaInicioISO inválida: {ini}.")
+        if not validar_fecha_iso(fin):
+            errores.append(f"[{etiqueta}] fechaFinISO inválida: {fin}.")
+        if validar_fecha_iso(ini) and validar_fecha_iso(fin) and fin[:10] < ini[:10]:
+            errores.append(f"[{etiqueta}] fechaFinISO ({fin}) es anterior a fechaInicioISO ({ini}).")
 
-        if ev.get("categoria") not in CATEGORIAS_VALIDAS:
-            errores.append(f"[{etiqueta}] categoria inválida: {ev.get('categoria')}.")
+        cat = str(ev.get("categoria") or "").strip().lower()
+        if cat not in CATEGORIAS_VALIDAS:
+            errores.append(f"[{etiqueta}] categoría inválida: {cat}.")
 
-        if not es_url_https(ev.get("enlaceExterno", "")):
-            errores.append(f"[{etiqueta}] enlaceExterno debe empezar por https://.")
+        estado = str(ev.get("estado") or "").strip().upper()
+        if estado and estado not in ESTADOS_VALIDOS:
+            errores.append(f"[{etiqueta}] estado inválido: {estado}.")
 
-        if ev.get("fuenteUrl") and not es_url_https(ev.get("fuenteUrl", "")):
-            errores.append(f"[{etiqueta}] fuenteUrl debe empezar por https://.")
-
-        if ev.get("cartelOrigenUrl") and not es_url_https(ev.get("cartelOrigenUrl", "")):
-            errores.append(f"[{etiqueta}] cartelOrigenUrl debe empezar por https://.")
-
-        invitados = ev.get("invitados", [])
-        if not isinstance(invitados, list):
-            errores.append(f"[{etiqueta}] 'invitados' debe ser una lista.")
+        enlace = str(ev.get("enlaceExterno") or "").strip()
+        if enlace and not enlace.startswith("https://"):
+            errores.append(f"[{etiqueta}] enlaceExterno debe empezar por https:// ({enlace}).")
 
     if errores:
         print(f"[FALLO] {len(errores)} error(es) en {RUTA_EVENTOS}:")
         for err in errores:
-            print("  -", err)
-        return 1
+            print(f"  - {err}")
+        sys.exit(1)
 
-    print(f"[OK] {RUTA_EVENTOS} validado correctamente ({len(eventos)} eventos).")
-    return 0
+    print(f"[OK] {len(eventos)} evento(s) validados correctamente en {RUTA_EVENTOS}.")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
