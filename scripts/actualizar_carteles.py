@@ -52,7 +52,9 @@ def es_url_descartable(url_img: str) -> bool:
 def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> bool:
     if not anio_evento:
         return False
-    muestra = f"{url_img} {texto_extra}"
+    # Ignora carpetas de fecha de subida como /uploads/2026/11/ o /2026/12/
+    url_limpia = re.sub(r"/\d{4}/\d{2}/", "/", url_img)
+    muestra = f"{url_limpia} {texto_extra}"
     anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
     if not anios_encontrados:
         return False
