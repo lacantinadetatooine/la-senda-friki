@@ -12,32 +12,48 @@
       "nombre": "Salón del Cómic de Zaragoza",
       "comunidad": "Aragón",
       "ciudad": "Zaragoza",
+      "recinto": "Sala Multiusos del Auditorio",
+      "categoria": "comic",
+      "badges": ["Cómic", "Firmas", "Exposiciones"],
       "url_oficial": "https://www.saloncomiczaragoza.com",
-      "mes_habitual": 12
+      "mes_habitual": 12,
+      "automatizar": true
     },
     {
       "id_base": "comic-barcelona",
       "nombre": "Comic Barcelona",
       "comunidad": "Cataluña",
-      "ciudad": "L'Hospitalet de Llobregat",
-      "url_oficial": "https://www.comic-barcelona.com",
-      "mes_habitual": 5
+      "ciudad": "Barcelona",
+      "recinto": "Fira de Barcelona – Montjuïc",
+      "categoria": "comic",
+      "badges": ["Cómic", "Exposiciones", "Autores"],
+      "url_oficial": "https://www.comic-barcelona.com/es/inicio.cfm",
+      "mes_habitual": 5,
+      "automatizar": true
     },
     {
       "id_base": "manga-barcelona",
       "nombre": "Manga Barcelona",
       "comunidad": "Cataluña",
       "ciudad": "L'Hospitalet de Llobregat",
+      "recinto": "Fira de Barcelona – Gran Via",
+      "categoria": "manga",
+      "badges": ["Manga", "Anime", "Cosplay"],
       "url_oficial": "https://www.manga-barcelona.com",
-      "mes_habitual": 12
+      "mes_habitual": 12,
+      "automatizar": true
     },
     {
       "id_base": "japan-weekend-madrid",
       "nombre": "Japan Weekend Madrid",
       "comunidad": "Comunidad de Madrid",
       "ciudad": "Madrid",
-      "url_oficial": "https://www.japanweekend.com",
-      "mes_habitual": 9
+      "recinto": "IFEMA Madrid",
+      "categoria": "manga",
+      "badges": ["Manga", "Anime", "Cultura Japonesa"],
+      "url_oficial": "https://www.japanweekend.com/madrid/",
+      "mes_habitual": 9,
+      "automatizar": true
     },
     {
       "id_base": "sdcc-malaga",
@@ -57,8 +73,60 @@
       "nombre": "Salón del Cómic de València",
       "comunidad": "Comunitat Valenciana",
       "ciudad": "València",
+      "recinto": "Feria València",
+      "categoria": "comic",
+      "badges": ["Cómic", "Manga", "Firmas"],
       "url_oficial": "https://www.saloncomicvalencia.com",
-      "mes_habitual": 3
+      "mes_habitual": 3,
+      "automatizar": true
+    },
+    {
+      "id_base": "albanime",
+      "nombre": "Albanime",
+      "comunidad": "Castilla-La Mancha",
+      "ciudad": "Albacete",
+      "recinto": "IFAB - Institución Ferial de Albacete",
+      "categoria": "manga",
+      "badges": ["Manga", "Anime", "Ocio Alternativo"],
+      "url_oficial": "https://albanime.com/",
+      "mes_habitual": 4,
+      "automatizar": true
+    },
+    {
+      "id_base": "ficzone-granada",
+      "nombre": "FicZone Granada",
+      "comunidad": "Andalucía",
+      "ciudad": "Armilla (Granada)",
+      "recinto": "FERMASA",
+      "categoria": "comic",
+      "badges": ["Cómic", "Videojuegos", "Juegos de Mesa"],
+      "url_oficial": "https://ficzone.com/",
+      "mes_habitual": 4,
+      "automatizar": true
+    },
+    {
+      "id_base": "freakcon",
+      "nombre": "FreakCon",
+      "comunidad": "Andalucía",
+      "ciudad": "Torremolinos (Málaga)",
+      "recinto": "Palacio de Congresos de Torremolinos",
+      "categoria": "comic",
+      "badges": ["Cómic", "Manga", "Series TV", "Gaming"],
+      "url_oficial": "https://freakcon.es/",
+      "mes_habitual": 5,
+      "automatizar": true
+    },
+    {
+      "id_base": "euskal-encounter",
+      "nombre": "Euskal Encounter",
+      "comunidad": "País Vasco",
+      "ciudad": "Barakaldo",
+      "recinto": "Bilbao Exhibition Centre (BEC!)",
+      "categoria": "gaming",
+      "badges": ["Gaming", "LAN Party", "Arte Digital"],
+      "url_oficial": "https://www.euskalencounter.org/",
+      "mes_habitual": 7,
+      "automatizar": true
     }
   ]
 }
