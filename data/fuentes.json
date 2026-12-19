@@ -44,8 +44,13 @@
       "nombre": "San Diego Comic-Con Málaga",
       "comunidad": "Andalucía",
       "ciudad": "Málaga",
-      "url_oficial": "https://sandiegocomicconmalaga.com",
-      "mes_habitual": 10
+      "recinto": "FYCMA - Palacio de Ferias y Congresos de Málaga",
+      "categoria": "comic",
+      "badges": ["Cómic", "Cine y Series", "Cosplay", "Gaming"],
+      "descripcion": "Edición española oficial de San Diego Comic-Con en FYCMA Málaga.",
+      "url_oficial": "https://sandiegocomicconmalaga.com/",
+      "mes_habitual": 10,
+      "automatizar": true
     },
     {
       "id_base": "salon-comic-valencia",
