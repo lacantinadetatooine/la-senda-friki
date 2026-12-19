@@ -1,22 +1,30 @@
+import io
 import json
 import os
 import re
+import time
 from urllib.parse import urljoin, quote
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    from PIL import Image
+    TIENE_PILLOW = True
+except ImportError:
+    TIENE_PILLOW = False
+
 RUTA_EVENTOS = "data/eventos.json"
 CARPETA_CARTELES = "carteles"
+MAX_ANCHO_PX = 720
+CALIDAD_WEBP = 80
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/122.0.0.0 Safari/537.36"
-    ),
+    "User-Agent": "LaSendaFrikiBot/1.0 (+https://github.com/lacantinadetatooine/la-senda-friki)",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
 }
+
+PALABRAS_DESCARTAR = ("logo", "/logos/", "favicon", "sprite", "icon", "badge", "pixel", "avatar")
 
 
 def limpiar_nombre(texto: str) -> str:
@@ -24,12 +32,21 @@ def limpiar_nombre(texto: str) -> str:
 
 
 def obtener_anio_evento(ev: dict) -> int | None:
-    for campo in ("fechaInicioISO", "fechas", "nombre", "id"):
+    for campo in ("fechaInicioISO", "nombre", "id"):
         valor = str(ev.get(campo) or "")
         m = re.search(r"\b(20\d{2})\b", valor)
         if m:
             return int(m.group(1))
     return None
+
+
+def es_url_descartable(url_img: str) -> bool:
+    u = (url_img or "").lower()
+    if not u.startswith("https://") and not u.startswith("http://"):
+        return True
+    if u.split("?")[0].endswith(".svg"):
+        return True
+    return any(p in u for p in PALABRAS_DESCARTAR)
 
 
 def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> bool:
@@ -39,26 +56,9 @@ def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int 
     anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
     if not anios_encontrados:
         return False
-    # Si aparece el año del evento, no es provisional
     if anio_evento in anios_encontrados:
         return False
-    # Si solo aparecen años anteriores al del evento, lo marcamos como provisional
     return any(a < anio_evento for a in anios_encontrados)
-
-
-def obtener_extension(content_type: str, url: str) -> str:
-    ct = (content_type or "").lower()
-    if "png" in ct:
-        return ".png"
-    if "webp" in ct:
-        return ".webp"
-    if "jpeg" in ct or "jpg" in ct:
-        return ".jpg"
-    url_low = url.lower().split("?")[0]
-    for ext in (".png", ".webp", ".jpeg", ".jpg"):
-        if url_low.endswith(ext):
-            return ".jpg" if ext == ".jpeg" else ext
-    return ".jpg"
 
 
 def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
@@ -67,8 +67,22 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
         r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
         base_url = r.url
+        titulo_pagina = soup.title.get_text(" ", strip=True) if soup.title else ""
 
-        # 1. Meta og:image o twitter:image
+        # 1. Priorizar imágenes marcadas como cartel o poster (descartando logos)
+        for img in soup.find_all("img"):
+            src = img.get("src") or img.get("data-src")
+            if not src or src.startswith("data:"):
+                continue
+            url_cand = urljoin(base_url, src.strip())
+            if es_url_descartable(url_cand):
+                continue
+            alt = img.get("alt", "")
+            texto_img = f"{src} {alt}".lower()
+            if "cartel" in texto_img or "poster" in texto_img:
+                return url_cand, f"{alt} {titulo_pagina}"
+
+        # 2. Meta og:image o twitter:image (descartando logos)
         for selector in [
             ("meta", {"property": "og:image"}),
             ("meta", {"name": "og:image"}),
@@ -77,27 +91,23 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
         ]:
             tag = soup.find(selector[0], attrs=selector[1])
             if tag and tag.get("content"):
-                return urljoin(base_url, tag["content"].strip()), ""
+                url_cand = urljoin(base_url, tag["content"].strip())
+                if not es_url_descartable(url_cand):
+                    return url_cand, titulo_pagina
 
-        # 2. Primera imagen con palabra clave típica de cartel/banner
-        claves = ("cartel", "poster", "portada", "banner", "hero", "salon", "comic", "manga")
+        # 3. Imagen con palabras clave de portada/hero (sin logos)
+        claves = ("portada", "banner", "hero", "salon", "comic", "manga")
         for img in soup.find_all("img"):
             src = img.get("src") or img.get("data-src")
-            if not src or src.startswith("data:") or src.lower().endswith(".svg"):
+            if not src or src.startswith("data:"):
+                continue
+            url_cand = urljoin(base_url, src.strip())
+            if es_url_descartable(url_cand):
                 continue
             alt = img.get("alt", "")
-            texto_img = f"{src} {alt} {img.get('class', '')}".lower()
+            texto_img = f"{src} {alt}".lower()
             if any(c in texto_img for c in claves):
-                return urljoin(base_url, src.strip()), alt
-
-        # 3. Respaldo: primera imagen normal no-icono
-        for img in soup.find_all("img"):
-            src = img.get("src") or img.get("data-src")
-            if not src or src.startswith("data:") or src.lower().endswith(".svg"):
-                continue
-            if "logo" in src.lower() or "icon" in src.lower() or "favicon" in src.lower():
-                continue
-            return urljoin(base_url, src.strip()), img.get("alt", "")
+                return url_cand, f"{alt} {titulo_pagina}"
     except Exception as e:
         print(f"  [Aviso] No se pudo leer HTML de {url_web}: {e}")
     return None, ""
@@ -110,22 +120,41 @@ def buscar_url_imagen_microlink(url_web: str) -> str | None:
         if r.status_code == 200:
             data = r.json()
             img_url = data.get("data", {}).get("image", {}).get("url")
-            if img_url:
+            if img_url and not es_url_descartable(img_url):
                 return img_url
     except Exception as e:
         print(f"  [Aviso] Microlink falló para {url_web}: {e}")
     return None
 
 
-def descargar_imagen(url_img: str, ruta_base: str) -> str | None:
+def descargar_y_guardar_imagen(url_img: str, ruta_base: str) -> str | None:
     try:
         r = requests.get(url_img, headers=HEADERS, timeout=25)
         r.raise_for_status()
-        if len(r.content) < 2000:
-            print(f"  [Aviso] Imagen demasiado pequeña ({len(r.content)} bytes): {url_img}")
+        if len(r.content) < 5000:
+            print(f"  [Descartada] Imagen demasiado pequeña ({len(r.content)} bytes): {url_img}")
             return None
-        ext = obtener_extension(r.headers.get("Content-Type", ""), url_img)
-        ruta_final = f"{ruta_base}{ext}"
+
+        if TIENE_PILLOW:
+            img = Image.open(io.BytesIO(r.content))
+            w, h = img.size
+            if w < 200 or h < 200:
+                print(f"  [Descartada] Dimensiones insuficientes ({w}x{h}): {url_img}")
+                return None
+            # Descartar banners muy apaisados (p. ej. 4:1)
+            if w / h > 2.2:
+                print(f"  [Descartada] Proporción demasiado apaisada ({w}x{h}): {url_img}")
+                return None
+            if img.mode in ("RGBA", "P"):
+                img = img.convert("RGB")
+            if w > MAX_ANCHO_PX:
+                nuevo_h = int(h * (MAX_ANCHO_PX / w))
+                img = img.resize((MAX_ANCHO_PX, nuevo_h), Image.Resampling.LANCZOS)
+            ruta_final = f"{ruta_base}.webp"
+            img.save(ruta_final, format="WEBP", quality=CALIDAD_WEBP, method=6)
+            return ruta_final
+
+        ruta_final = f"{ruta_base}.jpg"
         with open(ruta_final, "wb") as f:
             f.write(r.content)
         return ruta_final
@@ -134,13 +163,45 @@ def descargar_imagen(url_img: str, ruta_base: str) -> str | None:
         return None
 
 
+def comprimir_existentes_si_pesan(eventos: list) -> int:
+    if not TIENE_PILLOW:
+        return 0
+    cambios = 0
+    for ev in eventos:
+        ruta = (ev.get("cartel") or "").strip()
+        if not ruta or not os.path.exists(ruta):
+            continue
+        peso_kb = os.path.getsize(ruta) / 1024
+        if ruta.lower().endswith(".webp") and peso_kb <= 200:
+            continue
+        if peso_kb > 200 or not ruta.lower().endswith(".webp"):
+            try:
+                img = Image.open(ruta)
+                if img.mode in ("RGBA", "P"):
+                    img = img.convert("RGB")
+                w, h = img.size
+                if w > MAX_ANCHO_PX:
+                    img = img.resize((MAX_ANCHO_PX, int(h * (MAX_ANCHO_PX / w))), Image.Resampling.LANCZOS)
+                nueva_ruta = os.path.splitext(ruta)[0] + ".webp"
+                img.save(nueva_ruta, format="WEBP", quality=CALIDAD_WEBP, method=6)
+                if nueva_ruta != ruta and os.path.exists(nueva_ruta):
+                    os.remove(ruta)
+                ev["cartel"] = nueva_ruta.replace("\\", "/")
+                cambios += 1
+                print(f"  [Optimizado] {ruta} ({peso_kb:.0f} KB) -> {nueva_ruta} ({os.path.getsize(nueva_ruta)/1024:.0f} KB)")
+            except Exception as e:
+                print(f"  [Aviso] No se pudo optimizar {ruta}: {e}")
+    return cambios
+
+
 def main():
     os.makedirs(CARPETA_CARTELES, exist_ok=True)
 
     with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
         eventos = json.load(f)
 
-    cambios = 0
+    cambios = comprimir_existentes_si_pesan(eventos)
+
     for ev in eventos:
         ev_id = limpiar_nombre(ev.get("id", "evento"))
         cartel_actual = (ev.get("cartel") or "").strip()
@@ -149,37 +210,35 @@ def main():
         url_web = (ev.get("enlaceExterno") or "").strip()
         anio_evento = obtener_anio_evento(ev)
 
-        if not url_web.startswith("http"):
-            print(f"[Saltar] {ev.get('nombre')}: sin enlaceExterno válido.")
+        if not url_web.startswith("https://"):
+            print(f"[Saltar] {ev.get('nombre')}: enlaceExterno no es https://.")
             continue
 
-        # Si ya tiene cartel definitivo y el archivo existe, no hace falta volver a consultarlo
         if cartel_actual and not es_provisional_actual and os.path.exists(cartel_actual):
             print(f"[OK] {ev.get('nombre')}: cartel definitivo ({cartel_actual}).")
             continue
 
         print(f"[Buscando] {ev.get('nombre')} (año {anio_evento}) -> {url_web}")
-        url_img, alt_img = buscar_url_imagen_en_html(url_web)
+        time.sleep(1.5)
+        url_img, texto_contexto = buscar_url_imagen_en_html(url_web)
         if not url_img:
             url_img = buscar_url_imagen_microlink(url_web)
-            alt_img = ""
+            texto_contexto = ""
 
         if not url_img:
-            print(f"  [Sin imagen] No se encontró portada para {ev.get('nombre')}.")
+            print(f"  [Sin cartel válido] Se mantiene sin logo/imagen genérica para {ev.get('nombre')}.")
             continue
 
-        provisional_detectado = es_imagen_de_anio_anterior(url_img, alt_img, anio_evento)
+        provisional_detectado = es_imagen_de_anio_anterior(url_img, texto_contexto, anio_evento)
 
-        # Si es la misma URL que ya teníamos descargada y el estado no cambia, saltamos
         if cartel_actual and os.path.exists(cartel_actual) and url_img == url_origen_anterior:
             if es_provisional_actual != provisional_detectado:
                 ev["cartelProvisional"] = provisional_detectado
                 cambios += 1
-            print(f"  [Sin cambios] {ev.get('nombre')}: misma portada (provisional={provisional_detectado}).")
             continue
 
         print(f"  [Encontrada] {url_img} (provisional={provisional_detectado})")
-        ruta_guardada = descargar_imagen(url_img, os.path.join(CARPETA_CARTELES, ev_id))
+        ruta_guardada = descargar_y_guardar_imagen(url_img, os.path.join(CARPETA_CARTELES, ev_id))
         if ruta_guardada:
             ev["cartel"] = ruta_guardada.replace("\\", "/")
             ev["cartelOrigenUrl"] = url_img
