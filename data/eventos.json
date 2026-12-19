@@ -2,14 +2,14 @@
   {
     "id": "japan-weekend-madrid-feb-2027",
     "nombre": "Japan Weekend Madrid (Febrero 2027)",
-    "fechas": "13 - 14 Febrero 2027",
-    "fechaInicioISO": "2027-02-13T10:00:00",
-    "fechaFinISO": "2027-02-14T20:00:00",
-    "finDeSemanaClave": "2027-W06",
-    "mesIdx": 1,
+    "fechaInicioISO": "2027-02-13",
+    "fechaFinISO": "2027-02-14",
     "comunidad": "Comunidad de Madrid",
     "ciudad": "Madrid Capital",
     "recinto": "IFEMA Madrid · Pabellón 9",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
     "categoria": "manga",
     "estado": "CONFIRMADO",
     "badges": [
@@ -18,21 +18,25 @@
       "Cultura Japonesa"
     ],
     "descripcion": "El mayor evento de cultura pop japonesa, manga, anime y cosplay en IFEMA Madrid.",
-    "tienePrograma": false,
     "cartel": "carteles/japan-weekend-madrid-feb-2027.jpg",
-    "enlaceExterno": "https://www.japanweekend.com/madrid/"
+    "cartelOrigenUrl": "",
+    "cartelProvisional": false,
+    "enlaceExterno": "https://www.japanweekend.com/madrid/",
+    "fuenteUrl": "https://www.japanweekend.com/madrid/",
+    "ultimaActualizacion": "2026-12-19T08:00:00Z",
+    "invitados": []
   },
   {
     "id": "salon-comic-valencia-2027",
     "nombre": "Salón del Cómic de València 2027",
-    "fechas": "26 - 28 Febrero 2027",
-    "fechaInicioISO": "2027-02-26T10:00:00",
-    "fechaFinISO": "2027-02-28T20:00:00",
-    "finDeSemanaClave": "2027-W08",
-    "mesIdx": 1,
+    "fechaInicioISO": "2027-02-26",
+    "fechaFinISO": "2027-02-28",
     "comunidad": "Comunitat Valenciana",
     "ciudad": "València",
     "recinto": "Feria València",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
     "categoria": "comic",
     "estado": "CONFIRMADO",
     "badges": [
@@ -41,21 +45,25 @@
       "Firmas"
     ],
     "descripcion": "La gran fiesta del cómic, el manga, los talleres, exposiciones y encuentros con autores en Feria València.",
-    "tienePrograma": false,
     "cartel": "carteles/salon-comic-valencia-2027.jpg",
-    "enlaceExterno": "https://www.saloncomicvalencia.com"
+    "cartelOrigenUrl": "",
+    "cartelProvisional": false,
+    "enlaceExterno": "https://www.saloncomicvalencia.com",
+    "fuenteUrl": "https://www.saloncomicvalencia.com",
+    "ultimaActualizacion": "2026-12-19T08:00:00Z",
+    "invitados": []
   },
   {
     "id": "feria-comic-madrid-2027",
     "nombre": "III Feria del Cómic de Madrid 2027",
-    "fechas": "1 - 4 Abril 2027",
-    "fechaInicioISO": "2027-04-01T16:00:00",
-    "fechaFinISO": "2027-04-04T20:00:00",
-    "finDeSemanaClave": "2027-W13",
-    "mesIdx": 3,
+    "fechaInicioISO": "2027-04-01",
+    "fechaFinISO": "2027-04-04",
     "comunidad": "Comunidad de Madrid",
     "ciudad": "Madrid Capital",
     "recinto": "Matadero Madrid",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
     "categoria": "comic",
     "estado": "CONFIRMADO",
     "badges": [
@@ -64,21 +72,25 @@
       "Feria"
     ],
     "descripcion": "Tercera edición de la Feria del Cómic de Madrid en Matadero Madrid. Jueves de 16:00 a 20:00; viernes a domingo de 11:00 a 20:00.",
-    "tienePrograma": false,
     "cartel": "carteles/feria-comic-madrid-2027.jpg",
-    "enlaceExterno": "https://feriacomicmadrid.com/"
+    "cartelOrigenUrl": "",
+    "cartelProvisional": false,
+    "enlaceExterno": "https://feriacomicmadrid.com/",
+    "fuenteUrl": "https://feriacomicmadrid.com/",
+    "ultimaActualizacion": "2026-12-19T08:00:00Z",
+    "invitados": []
   },
   {
     "id": "comic-barcelona-2027",
     "nombre": "Comic Barcelona 2027",
-    "fechas": "7 - 9 Mayo 2027",
-    "fechaInicioISO": "2027-05-07T10:00:00",
-    "fechaFinISO": "2027-05-09T20:00:00",
-    "finDeSemanaClave": "2027-W18",
-    "mesIdx": 4,
+    "fechaInicioISO": "2027-05-07",
+    "fechaFinISO": "2027-05-09",
     "comunidad": "Cataluña",
     "ciudad": "Barcelona",
     "recinto": "Fira de Barcelona – Montjuïc",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
     "categoria": "comic",
     "estado": "CONFIRMADO",
     "badges": [
@@ -87,10 +99,12 @@
       "Autores"
     ],
     "descripcion": "Salón Internacional del Cómic de Barcelona organizado por FICOMIC.",
-    "tienePrograma": false,
-    "cartel": "carteles/comic-barcelona-2027.png",
+    "cartel": "",
+    "cartelOrigenUrl": "",
+    "cartelProvisional": true,
     "enlaceExterno": "https://www.comic-barcelona.com/es/inicio.cfm",
-    "cartelOrigenUrl": "https://www.comic-barcelona.com/IMAGES/LOGOS/44CB/44cb-bn.png",
-    "cartelProvisional": false
+    "fuenteUrl": "https://www.comic-barcelona.com/es/inicio.cfm",
+    "ultimaActualizacion": "2026-12-19T08:00:00Z",
+    "invitados": []
   }
 ]
