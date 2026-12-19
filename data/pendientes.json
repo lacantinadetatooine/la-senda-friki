@@ -259,5 +259,68 @@
     "fuente": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTU5KZk1NZ29kV0RZTWtVRVRHYUV4QVZnZThFT2FuNE5CQWZwdzBGZDQzZVh4R0pHRGRELURjbjgyYzZ3WE5ZOTNfWWRYVDY3MjVyd2xSOHcwOWgtOUtFWGFCM3pqcVY3d1lmcEwtXzJYTDJQanN2RjFjLVJJTVFrano4c3BkZ3BtblpuSnRMN0xWSFQ4RTM1bWoteUJicjBW?oc=5",
     "titulo_detectado": "Japan Weekend Valencia 2026 llena Feria Valencia de anime y cosplay - Noticias Ciudadanas",
     "fecha_publicacion": "Sat, 21 Nov 2026 12:36:48 GMT"
+  },
+  {
+    "id_temporal": "rss-4163af82f3",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNdy02cmhIMHpGdlBRMm9kTEhkaXlpWkRhcXpaUWJZNlJYd21kczlGNndOY0ZwODc5RnB1eV9IakM0YVN2SGRlQWhNWGc5QU4yLTByWHZOQU4xR0M5bF9ZLW0tOHUzYzZNT3dYQ2cwY1Vkbm5BUldXTmxnTGpPZEt5VDlPcWhxMmdWTUl1U3dJOF9BRGNzdXhGZmFWVEVCRjZ6TXdGQ0pJOXE1WFN4cHdZWUNJQ2hMZXU4aldzREVySV9kbWdYT1p1SkNLalRoRGtsOVo5N0t4eElHY2vSAeABQVVfeXFMUHAxbTRMQkVxZ0R3QVdUandlYXNwR2RJbGNrSnVfZHdteDlncmFCUFNmRXY5OVJOMmZZNXEzSzZuMUI1aWlEcnFjVGIxT3hHb05Sd2FneTNJcjhrU3N4OWRiYlh3RENpSjJXQ0IxMVkzVVZWVEFmUXFkcUlRZkk3Uk1CVDdDaUNub2VfNWVRay1RQ1Jmam1JdTYxOXJQVWRGckE0Z2QzZzRncUdHb1E2M1pUMUFRQ3MxM0lveHhiWlQtZnd6OW9ybUxaLVBmcHdhS09lVGJpT1g0OVhXQ0VsV0k?oc=5",
+    "titulo_detectado": "El Salón del Cómic celebrará 25 años de viñetas en una nueva edición con 70 autores, talleres y videojuegos: fechas y lugar - Aragón Digital",
+    "fecha_publicacion": "Thu, 03 Dec 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-d1bf58ac0f",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "\"salón del manga\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxQcWNFMmpMWFI5ZlZWMGVkbF96V3FjMlUzb1VXRTNFdmFUZkFuWENZYmFjMU05Vlo2SEQ2akhud1YyUDVfTUNrNDdnOWlaZ0w4UEtmeUFUcmgzQU5DenBGV3RwY3VpdE9ZV0J4UUthZkl2dUEtMmpfNmZUWDlVRzFjN2d2OEJzdGp5OExBVWJCUmdoZGJ1bTgwSVNpUHVvXzlBemtEUWNWU0dSTTdJQ2dQMnBfVnhlS0U0THh0cVE3a2t1N2NfdzFzbWVnZGozbGJPYUlGUFJFQmtfS0NVVTdGcFRxUklVRkRPZkhTZDd4YlZSSHPSAYcCQVVfeXFMT1BKNmIwNktXRXo1OUNfXzUtVmlKWUc5ODd5MGR1VEd4YXc0UGRtdVNUUV82TnVuTDVERURIOHdRUkFIN2k4MlRJM1ByV0N2NmNVSGpFY240dk1MZzFXekR4NTB6LU80QlBsRDFCeHRSSVprSVVVblE1Z2UtRUVUY05RdFFEMWZmWUxDWFpGYjJtOU5jQWVIY09OaTg4WjdNMFlGWG9uOUlWaTZuOHlJNzE4TmJOUGNNOEIwSEYtSnlUX2Y4NE1rdDhHeTl5OS1UelNEaGtMd2wzUDV0dHhOUVplaWJpNV9tMVk2NVFnMTNyNVpGdEtQLXNlaUY1WEdzZ0RYR29wdUU?oc=5",
+    "titulo_detectado": "Los ‘otakus’ vuelven a Barcelona a lo grande: el Salón del Manga se muda a la Fira de Gran Via para ganar metros - EL PAÍS",
+    "fecha_publicacion": "Wed, 07 Dec 2022 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-a9a33cc685",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "\"comic con\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMingFBVV95cUxQdXhZWUVaaVowTkl6SFFTOXAzQndmWVotNUZXbWs1akE0cUo4VjVJU0gxc29UcWdqekh0NVpldjRZTFRJYkFnczE4QlJfbjNBcUFXczZyaGM1S1kwUjdrTnp2d2x1WkFZQ25saVZodVFOdEpXUnFCVWVJeEpZZmIwQURfa3pkaEtha285OGpMWDJseXgxTWZhSGFxVVNOZw?oc=5",
+    "titulo_detectado": "Todos los anuncios de Marvel Studios en la San Diego Comic-Con 2026 - Tomos y Grapas",
+    "fecha_publicacion": "Sun, 26 Jul 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-76b65d2d9c",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB5UzJmcGtSUGc4VjFhb1JaYlBpWlQzaFhBSFpraTh3Z1JJWEFmUkZOZmYxR2VwS0c2ZHp2LUlMLVZWbXZjU1Q0bzBnVHEzTzkzNm9qdVNDeDFGbmVTVEFfQ2FEWnk0NUxDM3lUUjBB?oc=5",
+    "titulo_detectado": "Japan Weekend Madrid 2027 - www.madridcitytourism.com",
+    "fecha_publicacion": "Tue, 27 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-9005b01fa4",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQSnRzQS1Ec1pILUlCTkdheFUzWXJpRFpNQ2pteUxsd3R0TV9JOUQ2Ym5JbmU1djBkbFhLcW44UGl3TXp3cXFmNTAtWEM1R0dMdURSbWxhSGpqcUpFZy04OXhsb29Pb1VaWVRLemNSalZiQ0I2RzByOVV6WlZDYnpNYnF0NnRrWjlSR0E?oc=5",
+    "titulo_detectado": "Japan Weekend 2026: anime, cosplay y cultura asiática en Feria Valencia - Visit Valencia",
+    "fecha_publicacion": "Thu, 19 Nov 2026 07:36:33 GMT"
+  },
+  {
+    "id_temporal": "rss-aec765b2f9",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaVVPNjh4WFpGMkc0SVdrRWhLa0I0WmFUTU5vUHVkMTJWTGxsQnpCNDM1ZU15WFpYOG95a2VaQzdhTGNMRjQ2Y2ViNHlkNU1kaFc4LVl3UmFiX25KbGFGLXRvWXNyM2NwX1FHeTk4RThkcWZXQW9CZWxHbm5UOElDLTdhU2xaLW9DRWctUnhHX0hKeFFFTGhkQS03T3ltemstMHRZR1RJR0M0ZXdpU0s5UjNScGI1bm9WTkE?oc=5",
+    "titulo_detectado": "Miriam Bonastre, autora del cartel oficial 2027: “Un toque retro que une generaciones” - Salón del Cómic de Valencia",
+    "fecha_publicacion": "Tue, 03 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-b9fa877db6",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:04 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPQ0Y5bFdPVUd3cmszYUVZMUhwSmZBdXQ3eDh2clhCc1FiTDNib1h1dnZYV1dtSE1NTVpsb0JHTHNpWDZUempPeEdaQXg0N2hNS2VhOE52Z2F1TEU3dm9CdUEtQU9obzlubEkxeHlReEFVWjllU3JzT0ZpZjZpQ093Nkdwc3owZnI2QThYZnZaUVplZ2x3VmxBandYZ0RCbzJhR0dCWnkxN3BhYW4xcE5vcDJZVHlUeWV3aU4yV2tfS0ZLd0NIVnAwLThFX1FtaDMxYjZKRFFCaDBXRnhSZ2ZEZQ?oc=5",
+    "titulo_detectado": "Ya arrancó la cuenta regresiva: los primeros autores españoles que vienen a la Feria del Libro 2027 - Fm Cordillerana Junin",
+    "fecha_publicacion": "Fri, 18 Dec 2026 15:08:43 GMT"
   }
 ]
