@@ -2,8 +2,12 @@ name: Barrido Semanal La Senda Friki
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: "0 6 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: barrido-semanal
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -19,14 +23,18 @@ jobs:
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Ejecutar bot de descubrimiento
         run: python scripts/bot_descubrimiento.py
 
       - name: Guardar cambios en el repositorio
         run: |
-          git config --global user.name "La Senda Friki Bot"
-          git config --global user.email "bot@lasendafriki.local"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/pendientes.json logs/ultimo_barrido.json
-          git diff --staged --quiet || (git commit -m "Actualización semanal de pendientes" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: actualización semanal de pendientes"
+            git pull --rebase
+            git push
+          fi
