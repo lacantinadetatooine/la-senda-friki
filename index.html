@@ -400,6 +400,25 @@
       return ESTILOS_CATEGORIA[cat] || ESTILOS_CATEGORIA.comic;
     }
 
+    function esFechaConfirmada(ev) {
+      const est = String(ev.estado || 'CONFIRMADO').trim().toUpperCase();
+      return est === 'CONFIRMADO';
+    }
+
+    function textoEstadoFecha(ev) {
+      if (esFechaConfirmada(ev)) return 'CONFIRMADO';
+      const est = String(ev.estado || '').trim().toUpperCase();
+      if (est === 'ORIENTATIVO' || est === 'ESTIMADO' || est === 'APROXIMADO') return 'FECHAS ORIENTATIVAS';
+      return 'FECHAS PENDIENTES DE CONFIRMAR';
+    }
+
+    function claseEstadoBadge(ev) {
+      if (esFechaConfirmada(ev)) {
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+      }
+      return 'bg-amber-400/25 text-amber-800 dark:text-amber-200';
+    }
+
     function etiquetaProvisional(ev, compacta) {
       if (!ev.cartelProvisional) return '';
       const texto = compacta ? 'Pendiente' : 'Pendiente actualizar';
@@ -481,12 +500,12 @@
             <div class="flex-1 min-w-0 space-y-2.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${esc(ev.estado || 'CONFIRMADO')}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${claseEstadoBadge(ev)}">${esc(textoEstadoFecha(ev))}</span>
                 ${ev.cartelProvisional ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-800 dark:text-amber-200">Cartel pendiente de publicar</span>` : ''}
               </div>
               <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${esc(ev.descripcion || 'Sin descripción adicional.')}</p>
               <div class="text-xs space-y-1 text-on-surface-variant">
-                <div><strong class="text-on-surface">Fechas:</strong> ${esc(fechasTxt)}</div>
+                <div><strong class="text-on-surface">Fechas:</strong> ${esc(fechasTxt)}${!esFechaConfirmada(ev) ? ' <span class="text-amber-600 dark:text-amber-300 font-semibold">(orientativas / pendientes de confirmar)</span>' : ''}</div>
                 <div><strong class="text-on-surface">Lugar:</strong> ${esc(ev.recinto)} · ${esc(ev.ciudad)} (${esc(ev.comunidad)})</div>
               </div>
               <div class="flex flex-wrap gap-1.5 pt-1">
@@ -707,8 +726,8 @@
                           <h4 class="font-bold text-sm sm:text-base text-on-surface truncate">${esc(ev.nombre)}</h4>
                           <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
                         </div>
-                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
-                        <p class="text-xs font-semibold text-secondary mt-0.5">${esc(formatearRangoFechas(ev))}</p>
+                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${esc(ev.recinto)} ·${esc(ev.ciudad)}</p>
+                        <p class="text-xs font-semibold ${esFechaConfirmada(ev) ? 'text-secondary' : 'text-amber-600 dark:text-amber-300'} mt-0.5">${esc(formatearRangoFechas(ev))}${!esFechaConfirmada(ev) ? ' · Orientativa' : ''}</p>
                       </div>
                       <span class="text-xs font-semibold text-on-surface-variant shrink-0 flex items-center gap-0.5">
                         ${abierto ? 'Menos' : 'Ficha'}
@@ -842,7 +861,7 @@
 
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
-                  <span class="text-xs font-semibold text-secondary">${esc(formatearRangoFechas(ev))}</span>
+                  <span class="text-xs font-semibold ${esFechaConfirmada(ev) ? 'text-secondary' : 'text-amber-600 dark:text-amber-300'}">${esc(formatearRangoFechas(ev))}${!esFechaConfirmada(ev) ? ' · Orientativa' : ''}</span>
                 </div>
 
                 <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
@@ -886,76 +905,4 @@
       document.getElementById('btnFavoritos').addEventListener('click', alternarSoloFavoritos);
       document.getElementById('btnProximoEvento').addEventListener('click', irAlProximoEvento);
       document.getElementById('btnCerrarDiasCal').addEventListener('click', () => {
-        diasAbiertosCal.clear();
-        eventosCalExpandidosIds.clear();
-        renderizarCalendario();
-      });
-      document.getElementById('btnMesPrev').addEventListener('click', () => cambiarMesRelativo(-1));
-      document.getElementById('btnMesNext').addEventListener('click', () => cambiarMesRelativo(1));
-      document.getElementById('btnContraerTodos').addEventListener('click', () => {
-        eventosExpandidosIds.clear();
-        actualizarBotonContraerTodos();
-        aplicarFiltros();
-      });
-      document.getElementById('btnVistaGrid').addEventListener('click', () => cambiarVista('grid'));
-      document.getElementById('btnVistaLista').addEventListener('click', () => cambiarVista('compact'));
-      document.getElementById('btnResetFiltros').addEventListener('click', resetearFiltros);
-      document.getElementById('inputBuscar').addEventListener('input', aplicarFiltros);
-      document.getElementById('selectCategoria').addEventListener('change', aplicarFiltros);
-      document.getElementById('selectComunidad').addEventListener('change', aplicarFiltros);
-
-      document.body.addEventListener('click', (e) => {
-        const el = e.target.closest('[data-action]');
-        if (!el) return;
-        const accion = el.dataset.action;
-        if (accion === 'toggle-dia') {
-          const key = el.dataset.key;
-          if (diasAbiertosCal.has(key)) diasAbiertosCal.delete(key);
-          else diasAbiertosCal.add(key);
-          renderizarCalendario();
-        } else if (accion === 'toggle-ev-cal') {
-          const k = `${el.dataset.key}__${el.dataset.id}`;
-          if (eventosCalExpandidosIds.has(k)) eventosCalExpandidosIds.delete(k);
-          else eventosCalExpandidosIds.add(k);
-          renderizarDesplegablesCalendario();
-        } else if (accion === 'toggle-ev') {
-          const id = el.dataset.id;
-          if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
-          else eventosExpandidosIds.add(id);
-          actualizarBotonContraerTodos();
-          aplicarFiltros();
-        } else if (accion === 'fav') {
-          toggleFavorito(el.dataset.id);
-        }
-      });
-    }
-
-    async function cargarEventos() {
-      const badge = document.getElementById('estadoFuente');
-      try {
-        const resp = await fetch(URL_EVENTOS);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        if (!Array.isArray(data)) throw new Error('Formato inesperado');
-        eventos = data.filter(ev => parsearRangoFechas(ev) !== null);
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>Agenda cargada';
-      } catch (err) {
-        eventos = [];
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>Error al cargar datos';
-        document.getElementById('sinResultados').classList.remove('hidden');
-        document.getElementById('sinResultados').querySelector('p').textContent = 'No se pudieron cargar los eventos. Recarga la página en unos segundos.';
-      }
-
-      eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
-      poblarComunidades();
-      actualizarContadoresFavoritos();
-      renderizarCalendario();
-      aplicarFiltros();
-    }
-
-    actualizarIconoTema();
-    vincularEventosUI();
-    cargarEventos();
-  </script>
-</body>
-</html>
+        diasAbiertosCal.clear
