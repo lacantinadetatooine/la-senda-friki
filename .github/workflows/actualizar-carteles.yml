@@ -8,6 +8,10 @@ on:
     - cron: "0 9 * * 1"
   workflow_dispatch:
 
+concurrency:
+  group: actualizar-carteles
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -22,18 +26,24 @@ jobs:
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Instalar librerías
-        run: pip install requests beautifulsoup4
+        run: pip install requests beautifulsoup4 pillow
 
-      - name: Buscar y guardar carteles
+      - name: Buscar y optimizar carteles
         run: python scripts/actualizar_carteles.py
+
+      - name: Validar data/eventos.json
+        run: python scripts/validar_eventos.py
 
       - name: Guardar cambios en GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add carteles/ data/eventos.json
-          git diff --cached --quiet || git commit -m "chore: actualizar carteles automáticamente"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: actualizar carteles automáticamente"
+            git pull --rebase
+            git push
+          fi
