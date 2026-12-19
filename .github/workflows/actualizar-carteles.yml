@@ -31,6 +31,9 @@ jobs:
       - name: Instalar librerías
         run: pip install requests beautifulsoup4 pillow
 
+      - name: Verificar fechas en webs oficiales
+        run: python scripts/verificar_fechas_oficiales.py
+
       - name: Buscar y optimizar carteles
         run: python scripts/actualizar_carteles.py
 
