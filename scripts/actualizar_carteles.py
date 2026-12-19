@@ -49,18 +49,21 @@ def es_url_descartable(url_img: str) -> bool:
     return any(p in u for p in PALABRAS_DESCARTAR)
 
 
-def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> bool:
+def es_imagen_de_anio_anterior(url_img: str, texto_extra: str, anio_evento: int | None) -> tuple[bool, str]:
     if not anio_evento:
-        return False
+        return False, ""
     # Ignora carpetas de fecha de subida como /uploads/2026/11/ o /2026/12/
     url_limpia = re.sub(r"/\d{4}/\d{2}/", "/", url_img)
     muestra = f"{url_limpia} {texto_extra}"
     anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
     if not anios_encontrados:
-        return False
+        return False, ""
     if anio_evento in anios_encontrados:
-        return False
-    return any(a < anio_evento for a in anios_encontrados)
+        return False, ""
+    anteriores = sorted({a for a in anios_encontrados if a < anio_evento})
+    if anteriores:
+        return True, f"años detectados {anteriores} (esperado {anio_evento}) en: {muestra[:120]}"
+    return False, ""
 
 
 def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
@@ -69,7 +72,6 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
         r.raise_for_status()
         soup = BeautifulSoup(r.text, "html.parser")
         base_url = r.url
-        titulo_pagina = soup.title.get_text(" ", strip=True) if soup.title else ""
 
         # 1. Priorizar imágenes marcadas como cartel o poster (descartando logos)
         for img in soup.find_all("img"):
@@ -82,7 +84,7 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
             alt = img.get("alt", "")
             texto_img = f"{src} {alt}".lower()
             if "cartel" in texto_img or "poster" in texto_img:
-                return url_cand, f"{alt} {titulo_pagina}"
+                return url_cand, alt
 
         # 2. Meta og:image o twitter:image (descartando logos)
         for selector in [
@@ -95,7 +97,7 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
             if tag and tag.get("content"):
                 url_cand = urljoin(base_url, tag["content"].strip())
                 if not es_url_descartable(url_cand):
-                    return url_cand, titulo_pagina
+                    return url_cand, ""
 
         # 3. Imagen con palabras clave de portada/hero (sin logos)
         claves = ("portada", "banner", "hero", "salon", "comic", "manga")
@@ -109,7 +111,7 @@ def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:
             alt = img.get("alt", "")
             texto_img = f"{src} {alt}".lower()
             if any(c in texto_img for c in claves):
-                return url_cand, f"{alt} {titulo_pagina}"
+                return url_cand, alt
     except Exception as e:
         print(f"  [Aviso] No se pudo leer HTML de {url_web}: {e}")
     return None, ""
@@ -231,15 +233,18 @@ def main():
             print(f"  [Sin cartel válido] Se mantiene sin logo/imagen genérica para {ev.get('nombre')}.")
             continue
 
-        provisional_detectado = es_imagen_de_anio_anterior(url_img, texto_contexto, anio_evento)
+        provisional_detectado, motivo = es_imagen_de_anio_anterior(url_img, texto_contexto, anio_evento)
 
         if cartel_actual and os.path.exists(cartel_actual) and url_img == url_origen_anterior:
             if es_provisional_actual != provisional_detectado:
                 ev["cartelProvisional"] = provisional_detectado
                 cambios += 1
+                print(f"  [Estado actualizado] Misma imagen -> provisional={provisional_detectado}")
+            else:
+                print(f"  [Sin cambios] Misma imagen (provisional={provisional_detectado}) {motivo}")
             continue
 
-        print(f"  [Encontrada] {url_img} (provisional={provisional_detectado})")
+        print(f"  [Encontrada] {url_img} (provisional={provisional_detectado}) {motivo}")
         ruta_guardada = descargar_y_guardar_imagen(url_img, os.path.join(CARPETA_CARTELES, ev_id))
         if ruta_guardada:
             ev["cartel"] = ruta_guardada.replace("\\", "/")
