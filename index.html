@@ -4,11 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>La Senda Friki — Calendario y Agenda de Salones</title>
+  <meta name="description" content="Calendario actualizado de salones y convenciones de cómic, manga y gaming en España y Andorra." />
+  <meta property="og:title" content="La Senda Friki — Calendario y Agenda de Salones" />
+  <meta property="og:description" content="Consulta fechas, recintos y webs oficiales de los salones de cómic, manga y gaming." />
+  <meta property="og:type" content="website" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
 
   <script>
     (function () {
@@ -101,35 +105,34 @@
 
 <body class="min-h-screen flex flex-col justify-between antialiased transition-colors duration-200">
 
-  <!-- ==================== CABECERA ==================== -->
   <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-outline/60">
     <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
       <a href="#top" class="flex items-center gap-3 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 flex items-center justify-center shadow-sm">
-          <span class="material-symbols-outlined text-[20px]">explore</span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
         </div>
         <div class="flex flex-col leading-none">
           <span class="font-display text-lg text-on-surface">La Senda Friki</span>
-          <span class="text-[11px] text-on-surface-variant mt-0.5">España • Agenda de Salones</span>
+          <span class="text-[11px] text-on-surface-variant mt-0.5">España y Andorra • Agenda</span>
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-on-surface-variant">
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-on-surface-variant" aria-label="Navegación principal">
         <a href="#calendario" class="hover:text-on-surface transition-colors">Calendario</a>
         <a href="#agenda" class="hover:text-on-surface transition-colors">Agenda</a>
-        <button onclick="alternarSoloFavoritos()" class="hover:text-on-surface transition-colors flex items-center gap-1 cursor-pointer">
-          <span class="material-symbols-outlined text-[18px]">favorite</span>
+        <button id="btnNavFavoritos" type="button" class="hover:text-on-surface transition-colors flex items-center gap-1 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
           Favoritos (<span id="navFavCount">0</span>)
         </button>
       </nav>
 
       <div class="flex items-center gap-2">
         <span id="estadoFuente" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant micro-border">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
           Cargando...
         </span>
-        <button onclick="alternarTema()" title="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface flex items-center justify-center micro-border transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-[19px]" id="iconoTema">dark_mode</span>
+        <button id="btnTema" type="button" aria-label="Cambiar modo claro u oscuro" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface flex items-center justify-center micro-border transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[19px]" id="iconoTema" aria-hidden="true">dark_mode</span>
         </button>
       </div>
     </div>
@@ -137,16 +140,15 @@
 
   <main id="top" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10 space-y-10">
 
-    <!-- ==================== CALENDARIO VISUAL MENSUAL ==================== -->
-    <section id="calendario" class="lsf-card rounded-3xl overflow-hidden">
+    <section id="calendario" class="lsf-card rounded-3xl overflow-hidden" aria-label="Calendario mensual de salones">
       <div class="p-5 md:p-7 border-b border-outline/60 bg-surface-low flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant micro-border">
-            <span class="material-symbols-outlined text-[14px] text-secondary">calendar_month</span>
+            <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">calendar_month</span>
             Calendario Visual
           </div>
           <h1 id="calMesTitulo" class="text-3xl sm:text-4xl md:text-5xl font-display text-on-surface leading-none pt-1">
-            Febrero 2027
+            Calendario
           </h1>
           <p class="text-xs md:text-sm text-on-surface-variant">
             Haz clic en cualquier día con cartel para desplegar los eventos justo debajo. Puedes abrir varios días a la vez.
@@ -154,25 +156,25 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button onclick="irAlProximoEvento()" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface micro-border transition-colors cursor-pointer">
+          <button id="btnProximoEvento" type="button" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface micro-border transition-colors cursor-pointer">
             Próximo evento
           </button>
-          <button id="btnCerrarDiasCal" onclick="contraerTodosDiasCal()" class="hidden px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-secondary micro-border transition-colors cursor-pointer">
+          <button id="btnCerrarDiasCal" type="button" class="hidden px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-secondary micro-border transition-colors cursor-pointer">
             Contraer días
           </button>
           <div class="flex items-center bg-surface-container rounded-xl p-1 micro-border">
-            <button onclick="cambiarMesRelativo(-1)" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer" title="Mes anterior">
-              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            <button id="btnMesPrev" type="button" aria-label="Mes anterior" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
             </button>
-            <span id="calMesLabel" class="px-3 text-xs font-semibold text-on-surface select-none min-w-[105px] text-center">Feb 2027</span>
-            <button onclick="cambiarMesRelativo(1)" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer" title="Mes siguiente">
-              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            <span id="calMesLabel" class="px-3 text-xs font-semibold text-on-surface select-none min-w-[105px] text-center">---</span>
+            <button id="btnMesNext" type="button" aria-label="Mes siguiente" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container/60 border-b border-outline/50 py-2">
+      <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container/60 border-b border-outline/50 py-2" aria-hidden="true">
         <div>Lun</div>
         <div>Mar</div>
         <div>Mié</div>
@@ -183,12 +185,10 @@
       </div>
 
       <div id="calGrid" class="grid grid-cols-7 gap-px bg-outline/30 p-px"></div>
-
       <div id="calDesplegables" class="divide-y divide-outline/50 bg-surface-low/60"></div>
     </section>
 
-    <!-- ==================== AGENDA / LISTA DE EVENTOS ==================== -->
-    <section id="agenda" class="space-y-5">
+    <section id="agenda" class="space-y-5" aria-label="Lista de salones y convenciones">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 class="text-2xl md:text-3xl font-display text-on-surface">Salones y Convenciones</h2>
@@ -211,53 +211,54 @@
 
       <div class="lsf-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div class="relative flex-1 min-w-[200px]">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
           <input
             id="inputBuscar"
             type="text"
+            aria-label="Buscar evento por nombre, ciudad o recinto"
             placeholder="Buscar por nombre, ciudad o recinto..."
-            oninput="aplicarFiltros()"
             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
           />
         </div>
 
-        <select id="selectCategoria" onchange="aplicarFiltros()" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
+        <select id="selectCategoria" aria-label="Filtrar por temática" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
           <option value="todas">Todas las temáticas</option>
           <option value="comic">Cómic</option>
           <option value="manga">Manga &amp; Anime</option>
           <option value="gaming">Gaming</option>
+          <option value="cultura">Cultura</option>
         </select>
 
-        <select id="selectComunidad" onchange="aplicarFiltros()" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
+        <select id="selectComunidad" aria-label="Filtrar por comunidad" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
           <option value="todas">Todas las comunidades</option>
         </select>
 
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             id="btnFavoritos"
-            onclick="alternarSoloFavoritos()"
+            type="button"
+            aria-pressed="false"
             class="px-3.5 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-sm font-medium text-on-surface micro-border flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span class="material-symbols-outlined text-[18px]">favorite</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
             <span class="hidden sm:inline">Favoritos</span>
           </button>
 
           <button
             id="btnContraerTodos"
-            onclick="contraerTodosEventos()"
+            type="button"
             class="hidden px-3 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-xs font-semibold text-secondary micro-border flex items-center gap-1 transition-colors cursor-pointer"
-            title="Contraer todas las fichas abiertas"
           >
-            <span class="material-symbols-outlined text-[17px]">unfold_less</span>
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">unfold_less</span>
             <span>Contraer (<span id="numAbiertos">0</span>)</span>
           </button>
 
           <div class="flex items-center bg-surface-low rounded-xl p-1 micro-border">
-            <button id="btnVistaGrid" onclick="cambiarVista('grid')" title="Vista tarjetas" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]">grid_view</span>
+            <button id="btnVistaGrid" type="button" aria-label="Vista en tarjetas" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
             </button>
-            <button id="btnVistaLista" onclick="cambiarVista('compact')" title="Vista compacta" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]">view_list</span>
+            <button id="btnVistaLista" type="button" aria-label="Vista en lista compacta" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_list</span>
             </button>
           </div>
         </div>
@@ -266,9 +267,9 @@
       <div id="contenedorEventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
 
       <div id="sinResultados" class="hidden text-center py-14 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
-        <span class="material-symbols-outlined text-4xl text-on-surface-variant">event_busy</span>
+        <span class="material-symbols-outlined text-4xl text-on-surface-variant" aria-hidden="true">event_busy</span>
         <p class="text-base font-semibold text-on-surface">No hay eventos con esos filtros</p>
-        <button onclick="resetearFiltros()" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
+        <button id="btnResetFiltros" type="button" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
           Ver todos los eventos
         </button>
       </div>
@@ -280,7 +281,7 @@
     <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant">
       <div class="flex items-center gap-2">
         <span class="font-display text-base text-on-surface">La Senda Friki</span>
-        <span>• Circuito de salones, cómic, manga y gaming en España.</span>
+        <span>• Circuito de salones, cómic, manga y gaming en España y Andorra.</span>
       </div>
       <div class="flex items-center gap-4">
         <a href="https://github.com/lacantinadetatooine/la-senda-friki" target="_blank" rel="noopener noreferrer" class="hover:text-on-surface transition-colors">GitHub ↗</a>
@@ -290,60 +291,27 @@
   </footer>
 
   <script>
-    const URL_EVENTOS_GITHUB = 'data/eventos.json';
-
-    const DATOS_RESPALDO = [
-      {
-        id: 'japan-weekend-madrid-feb-2027',
-        nombre: 'Japan Weekend Madrid (Febrero 2027)',
-        fechas: '13 - 14 Febrero 2027',
-        fechaInicioISO: '2027-02-13T10:00:00',
-        fechaFinISO: '2027-02-14T20:00:00',
-        comunidad: 'Comunidad de Madrid',
-        ciudad: 'Madrid Capital',
-        recinto: 'IFEMA Madrid · Pabellón 9',
-        categoria: 'manga',
-        estado: 'CONFIRMADO',
-        badges: ['Manga', 'Anime', 'Cultura Japonesa'],
-        descripcion: 'El mayor evento de cultura pop japonesa, manga, anime y cosplay en IFEMA Madrid.',
-        cartel: '',
-        cartelProvisional: false,
-        enlaceExterno: 'https://www.japanweekend.com/madrid/'
-      }
-    ];
+    const URL_EVENTOS = 'data/eventos.json';
 
     const IMAGENES_FALLBACK = {
       comic: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
       manga: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80',
-      gaming: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80'
+      gaming: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
+      cultura: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80'
     };
 
     const ESTILOS_CATEGORIA = {
-      comic: {
-        etiqueta: 'Cómic',
-        pill: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
-      },
-      manga: {
-        etiqueta: 'Manga',
-        pill: 'bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-200'
-      },
-      gaming: {
-        etiqueta: 'Gaming',
-        pill: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200'
-      }
+      comic: { etiqueta: 'Cómic', pill: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' },
+      manga: { etiqueta: 'Manga', pill: 'bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-200' },
+      gaming: { etiqueta: 'Gaming', pill: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200' },
+      cultura: { etiqueta: 'Cultura', pill: 'bg-violet-100 text-violet-900 dark:bg-violet-500/20 dark:text-violet-200' }
     };
 
     const MESES_NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const MESES_MAP = {
-      'enero': 0, 'ene': 0, 'febrero': 1, 'feb': 1, 'marzo': 2, 'mar': 2,
-      'abril': 3, 'abr': 3, 'mayo': 4, 'may': 4, 'junio': 5, 'jun': 5,
-      'julio': 6, 'jul': 6, 'agosto': 7, 'ago': 7, 'septiembre': 8, 'sep': 8, 'set': 8,
-      'octubre': 9, 'oct': 9, 'noviembre': 10, 'nov': 10, 'diciembre': 11, 'dic': 11
-    };
 
     let eventos = [];
-    let favoritos = JSON.parse(localStorage.getItem('lsf-favoritos') || '[]');
+    let favoritos = leerFavoritos();
     let soloFavoritos = false;
     let vistaActual = 'grid';
 
@@ -355,21 +323,72 @@
     let calAnio = hoy.getFullYear();
     let calMes = hoy.getMonth();
 
-    function actualizarIconoTema() {
-      const esOscuro = document.documentElement.classList.contains('dark');
-      document.getElementById('iconoTema').textContent = esOscuro ? 'light_mode' : 'dark_mode';
+    function esc(texto) {
+      return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
-    function alternarTema() {
-      const esOscuro = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('lsf-theme', esOscuro ? 'dark' : 'light');
-      actualizarIconoTema();
+
+    function urlSegura(url, permitirRelativa = false) {
+      const limpia = String(url ?? '').trim();
+      if (!limpia) return '#';
+      if (limpia.startsWith('https://')) return limpia;
+      if (permitirRelativa && /^[a-zA-Z0-9_./-]+$/.test(limpia) && !limpia.includes('..')) return limpia;
+      return '#';
+    }
+
+    function leerFavoritos() {
+      try {
+        const data = JSON.parse(localStorage.getItem('lsf-favoritos') || '[]');
+        return Array.isArray(data) ? data.filter(x => typeof x === 'string') : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function parsearFechaISO(isoStr, esFin) {
+      if (typeof isoStr !== 'string') return null;
+      const soloFecha = isoStr.slice(0, 10);
+      const m = soloFecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      const anio = Number(m[1]);
+      const mes = Number(m[2]) - 1;
+      const dia = Number(m[3]);
+      return esFin
+        ? new Date(anio, mes, dia, 23, 59, 59, 999)
+        : new Date(anio, mes, dia, 0, 0, 0, 0);
+    }
+
+    function parsearRangoFechas(ev) {
+      const inicio = parsearFechaISO(ev.fechaInicioISO, false);
+      const fin = parsearFechaISO(ev.fechaFinISO || ev.fechaInicioISO, true);
+      if (!inicio || !fin) return null;
+      return { inicio, fin };
+    }
+
+    function formatearRangoFechas(ev) {
+      const rango = parsearRangoFechas(ev);
+      if (!rango) return 'Fechas por confirmar';
+      const { inicio, fin } = rango;
+      const d1 = inicio.getDate();
+      const d2 = fin.getDate();
+      const m1 = MESES_NOMBRES[inicio.getMonth()];
+      const m2 = MESES_NOMBRES[fin.getMonth()];
+      const a1 = inicio.getFullYear();
+      const a2 = fin.getFullYear();
+
+      if (a1 === a2 && m1 === m2 && d1 === d2) return `${d1} ${m1} ${a1}`;
+      if (a1 === a2 && m1 === m2) return `${d1} - ${d2} ${m1} ${a1}`;
+      if (a1 === a2) return `${d1} ${m1} - ${d2} ${m2} ${a1}`;
+      return `${d1} ${m1} ${a1} - ${d2} ${m2} ${a2}`;
     }
 
     function obtenerCartelAuto(ev) {
-      if (ev.cartel && ev.cartel.trim() !== '') return ev.cartel.trim();
-      if (ev.enlaceExterno && ev.enlaceExterno.startsWith('http')) {
-        return `https://api.microlink.io?url=${encodeURIComponent(ev.enlaceExterno)}&embed=image.url`;
-      }
+      const ruta = urlSegura(ev.cartel, true);
+      if (ruta !== '#') return ruta;
       return IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
     }
 
@@ -384,59 +403,25 @@
     function etiquetaProvisional(ev, compacta) {
       if (!ev.cartelProvisional) return '';
       const texto = compacta ? 'Pendiente' : 'Pendiente actualizar';
-      return `
-        <span class="absolute bottom-1 left-1 right-1 text-[8px] sm:text-[9px] font-bold text-center px-1 py-0.5 rounded bg-amber-400/95 text-stone-950 leading-tight shadow-sm pointer-events-none">
-          ${texto}
-        </span>
-      `;
+      return `<span class="absolute bottom-1 left-1 right-1 text-[10px] font-bold text-center px-1 py-0.5 rounded bg-amber-400/95 text-stone-950 leading-tight shadow-sm pointer-events-none">${esc(texto)}</span>`;
     }
 
-    function parsearRangoFechas(ev) {
-      if (ev.fechaInicioISO) {
-        const ini = new Date(ev.fechaInicioISO);
-        const fin = ev.fechaFinISO ? new Date(ev.fechaFinISO) : new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), 23, 59, 59);
-        if (!isNaN(ini) && !isNaN(fin)) {
-          return {
-            inicio: new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), 0, 0, 0),
-            fin: new Date(fin.getFullYear(), fin.getMonth(), fin.getDate(), 23, 59, 59)
-          };
-        }
-      }
+    function actualizarIconoTema() {
+      const esOscuro = document.documentElement.classList.contains('dark');
+      document.getElementById('iconoTema').textContent = esOscuro ? 'light_mode' : 'dark_mode';
+    }
 
-      const txt = (ev.fechas || '').toLowerCase().trim();
-      const matchAnio = txt.match(/\b(20\d{2})\b/);
-      const anioDef = matchAnio ? parseInt(matchAnio[1], 10) : (ev.anio || hoy.getFullYear());
-
-      const matchRango = txt.match(/(\d{1,2})\s*[-—–]\s*(\d{1,2})\s+([a-záéíóú]+)/i);
-      if (matchRango) {
-        const d1 = parseInt(matchRango[1], 10);
-        const d2 = parseInt(matchRango[2], 10);
-        let m = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
-        for (const [k, v] of Object.entries(MESES_MAP)) {
-          if (matchRango[3].startsWith(k)) { m = v; break; }
-        }
-        return { inicio: new Date(anioDef, m, d1, 0, 0, 0), fin: new Date(anioDef, m, d2, 23, 59, 59) };
-      }
-
-      const matchSimple = txt.match(/(\d{1,2})\s+([a-záéíóú]+)/i);
-      if (matchSimple) {
-        const d = parseInt(matchSimple[1], 10);
-        let m = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
-        for (const [k, v] of Object.entries(MESES_MAP)) {
-          if (matchSimple[2].startsWith(k)) { m = v; break; }
-        }
-        return { inicio: new Date(anioDef, m, d, 0, 0, 0), fin: new Date(anioDef, m, d, 23, 59, 59) };
-      }
-
-      const mesDef = typeof ev.mesIdx === 'number' ? ev.mesIdx : 0;
-      return { inicio: new Date(anioDef, mesDef, 1, 0, 0, 0), fin: new Date(anioDef, mesDef, 28, 23, 59, 59) };
+    function alternarTema() {
+      const esOscuro = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lsf-theme', esOscuro ? 'dark' : 'light');
+      actualizarIconoTema();
     }
 
     function eventosEnFecha(anio, mes, dia) {
       const f = new Date(anio, mes, dia, 12, 0, 0);
       return eventos.filter(ev => {
-        const { inicio, fin } = parsearRangoFechas(ev);
-        return f >= inicio && f <= fin;
+        const rango = parsearRangoFechas(ev);
+        return rango && f >= rango.inicio && f <= rango.fin;
       });
     }
 
@@ -445,11 +430,10 @@
     }
 
     function actualizarContadoresFavoritos() {
-      document.getElementById('navFavCount').textContent = favoritos.length;
+      document.getElementById('navFavCount').textContent = String(favoritos.length);
     }
 
-    function toggleFavorito(id, e) {
-      if (e) e.stopPropagation();
+    function toggleFavorito(id) {
       if (favoritos.includes(id)) favoritos = favoritos.filter(x => x !== id);
       else favoritos.push(id);
       localStorage.setItem('lsf-favoritos', JSON.stringify(favoritos));
@@ -461,6 +445,7 @@
     function alternarSoloFavoritos() {
       soloFavoritos = !soloFavoritos;
       const btn = document.getElementById('btnFavoritos');
+      btn.setAttribute('aria-pressed', String(soloFavoritos));
       btn.classList.toggle('bg-rose-500', soloFavoritos);
       btn.classList.toggle('text-white', soloFavoritos);
       btn.classList.toggle('bg-surface-low', !soloFavoritos);
@@ -472,9 +457,10 @@
       const est = estiloCategoria(ev.categoria);
       const img = obtenerCartelAuto(ev);
       const fallback = obtenerFallback(ev);
+      const fechasTxt = formatearRangoFechas(ev);
       const queryMapa = encodeURIComponent(`${ev.recinto}, ${ev.ciudad}, España`);
       const urlMapa = `https://maps.google.com/maps?q=${queryMapa}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-      const urlWeb = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
+      const urlWeb = urlSegura(ev.enlaceExterno, false);
       const esFav = favoritos.includes(ev.id);
 
       return `
@@ -482,61 +468,76 @@
           <div class="flex flex-col sm:flex-row gap-4">
             <div class="relative w-full sm:w-36 h-48 shrink-0">
               <img
-                src="${img}"
-                alt="${ev.nombre}"
+                src="${esc(img)}"
+                alt="Cartel de ${esc(ev.nombre)}"
+                width="144"
+                height="192"
                 loading="lazy"
-                onerror="this.onerror=null; this.src='${fallback}';"
-                class="w-full h-full object-cover rounded-xl micro-border bg-surface-low"
+                data-fallback="${esc(fallback)}"
+                class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
               />
               ${etiquetaProvisional(ev, false)}
             </div>
             <div class="flex-1 min-w-0 space-y-2.5">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${ev.estado || 'CONFIRMADO'}</span>
-                ${ev.cartelProvisional ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-800 dark:text-amber-200">Cartel anterior · Pendiente de publicar el oficial</span>` : ''}
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${esc(ev.estado || 'CONFIRMADO')}</span>
+                ${ev.cartelProvisional ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/25 text-amber-800 dark:text-amber-200">Cartel pendiente de publicar</span>` : ''}
               </div>
-              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${ev.descripcion || 'Sin descripción adicional.'}</p>
+              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${esc(ev.descripcion || 'Sin descripción adicional.')}</p>
               <div class="text-xs space-y-1 text-on-surface-variant">
-                <div><strong class="text-on-surface">Fechas:</strong> ${ev.fechas}</div>
-                <div><strong class="text-on-surface">Lugar:</strong> ${ev.recinto} · ${ev.ciudad} (${ev.comunidad})</div>
+                <div><strong class="text-on-surface">Fechas:</strong> ${esc(fechasTxt)}</div>
+                <div><strong class="text-on-surface">Lugar:</strong> ${esc(ev.recinto)} · ${esc(ev.ciudad)} (${esc(ev.comunidad)})</div>
               </div>
               <div class="flex flex-wrap gap-1.5 pt-1">
-                ${(ev.badges || []).map(b => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant micro-border">${b}</span>`).join('')}
+                ${(Array.isArray(ev.badges) ? ev.badges : []).map(b => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant micro-border">${esc(b)}</span>`).join('')}
               </div>
             </div>
           </div>
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[11px] font-semibold text-on-surface-variant">
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]">map</span>Ubicación</span>
-              <a href="https://www.google.com/maps/search/?api=1&query=${queryMapa}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-primary hover:underline">Abrir en Google Maps ↗</a>
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>Ubicación</span>
+              <a href="https://www.google.com/maps/search/?api=1&query=${queryMapa}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Abrir en Google Maps ↗</a>
             </div>
             <div class="w-full h-44 rounded-xl overflow-hidden micro-border bg-surface-low">
-              <iframe width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${urlMapa}"></iframe>
+              <iframe title="Mapa de ubicación de ${esc(ev.nombre)}" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(urlMapa)}"></iframe>
             </div>
           </div>
 
           <div class="flex items-center gap-2 pt-1">
-            <a
-              href="${urlWeb}"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="event.stopPropagation()"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
-            >
-              Web Oficial
-              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-            </a>
+            ${urlWeb !== '#' ? `
+              <a
+                href="${esc(urlWeb)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+              >
+                Web Oficial
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              </a>
+            ` : ''}
             <button
-              onclick="toggleFavorito('${ev.id}', event)"
+              type="button"
+              data-action="fav"
+              data-id="${esc(ev.id)}"
+              aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}"
               class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high micro-border flex items-center gap-1 text-xs font-semibold cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface'}"
             >
-              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
             </button>
           </div>
         </div>
       `;
+    }
+
+    function activarFallbacksImagenes(raiz) {
+      raiz.querySelectorAll('img.lsf-img').forEach(img => {
+        img.addEventListener('error', function () {
+          const fb = this.dataset.fallback;
+          if (fb && this.src !== fb) this.src = fb;
+        }, { once: true });
+      });
     }
 
     function cambiarMesRelativo(delta) {
@@ -548,32 +549,18 @@
 
     function irAlProximoEvento() {
       const ahoraSinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-      const proximo = eventos.find(ev => parsearRangoFechas(ev).fin >= ahoraSinHora) || eventos[0];
+      const proximo = eventos.find(ev => {
+        const r = parsearRangoFechas(ev);
+        return r && r.fin >= ahoraSinHora;
+      }) || eventos[0];
       if (proximo) {
-        const ini = parsearRangoFechas(proximo).inicio;
-        calAnio = ini.getFullYear();
-        calMes = ini.getMonth();
-        diasAbiertosCal.add(claveDia(calAnio, calMes, ini.getDate()));
+        const r = parsearRangoFechas(proximo);
+        if (r) {
+          calAnio = r.inicio.getFullYear();
+          calMes = r.inicio.getMonth();
+          diasAbiertosCal.add(claveDia(calAnio, calMes, r.inicio.getDate()));
+        }
       }
-      renderizarCalendario();
-    }
-
-    function alternarDiaCalendario(key) {
-      if (diasAbiertosCal.has(key)) diasAbiertosCal.delete(key);
-      else diasAbiertosCal.add(key);
-      renderizarCalendario();
-    }
-
-    function alternarEventoEnCal(diaKey, id) {
-      const k = `${diaKey}__${id}`;
-      if (eventosCalExpandidosIds.has(k)) eventosCalExpandidosIds.delete(k);
-      else eventosCalExpandidosIds.add(k);
-      renderizarDesplegablesCalendario();
-    }
-
-    function contraerTodosDiasCal() {
-      diasAbiertosCal.clear();
-      eventosCalExpandidosIds.clear();
       renderizarCalendario();
     }
 
@@ -588,7 +575,7 @@
 
       let html = '';
       for (let i = 0; i < offset; i++) {
-        html += `<div class="min-h-[82px] sm:min-h-[104px] bg-surface-low/50 p-1.5"></div>`;
+        html += `<div class="min-h-[82px] sm:min-h-[104px] bg-surface-low/50 p-1.5" aria-hidden="true"></div>`;
       }
 
       for (let d = 1; d <= diasMes; d++) {
@@ -605,15 +592,20 @@
           html += `
             <button
               type="button"
-              onclick="alternarDiaCalendario('${key}')"
+              data-action="toggle-dia"
+              data-key="${esc(key)}"
+              aria-expanded="${abierto}"
+              aria-label="${d} de ${MESES_NOMBRES[calMes]}: ${evs.length} evento(s). ${abierto ? 'Ocultar' : 'Mostrar'}"
               class="relative min-h-[82px] sm:min-h-[104px] text-left bg-surface-card hover:bg-surface-high/60 p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden cursor-pointer transition-all ${abierto ? 'ring-2 ring-inset ring-secondary bg-surface-high/50' : ''} ${esHoy ? 'ring-2 ring-inset ring-amber-400' : ''}"
             >
               <img
-                src="${img}"
+                src="${esc(img)}"
                 alt=""
+                width="160"
+                height="104"
                 loading="lazy"
-                onerror="this.onerror=null; this.src='${fallback}';"
-                class="absolute inset-0 w-full h-full object-cover opacity-25 dark:opacity-35 pointer-events-none"
+                data-fallback="${esc(fallback)}"
+                class="lsf-img absolute inset-0 w-full h-full object-cover opacity-25 dark:opacity-35 pointer-events-none"
               />
               <div class="relative z-10 flex items-center justify-between gap-1">
                 <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-surface-card/90 text-on-surface shadow-xs">${d}</span>
@@ -621,9 +613,9 @@
               </div>
               <div class="relative z-10 space-y-0.5 mt-1">
                 <div class="text-[10px] sm:text-[11px] font-bold text-on-surface leading-tight line-clamp-2 drop-shadow-xs">
-                  ${evPrincipal.nombre}
+                  ${esc(evPrincipal.nombre)}
                 </div>
-                <span class="inline-flex items-center text-[9px] font-bold uppercase tracking-wider text-secondary">
+                <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-secondary">
                   ${abierto ? 'Ocultar ▲' : 'Ver ▼'}
                 </span>
               </div>
@@ -639,13 +631,13 @@
       }
 
       grid.innerHTML = html;
+      activarFallbacksImagenes(grid);
       renderizarDesplegablesCalendario();
     }
 
     function renderizarDesplegablesCalendario() {
       const cont = document.getElementById('calDesplegables');
       const btnCerrar = document.getElementById('btnCerrarDiasCal');
-
       const claves = [...diasAbiertosCal].sort();
       btnCerrar.classList.toggle('hidden', claves.length === 0);
 
@@ -663,13 +655,13 @@
           <div class="expand-down p-4 sm:p-6 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary text-[20px]">event_available</span>
+                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">event_available</span>
                 <h3 class="text-sm sm:text-base font-bold text-on-surface">
                   ${d} de ${MESES_NOMBRES[m - 1]} de ${a}
                   <span class="text-xs font-normal text-on-surface-variant ml-1">(${evs.length} ${evs.length === 1 ? 'evento' : 'eventos'})</span>
                 </h3>
               </div>
-              <button onclick="alternarDiaCalendario('${key}')" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface-variant hover:text-on-surface micro-border cursor-pointer">
+              <button type="button" data-action="toggle-dia" data-key="${esc(key)}" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface-variant hover:text-on-surface micro-border cursor-pointer">
                 Cerrar ▲
               </button>
             </div>
@@ -683,30 +675,39 @@
 
                 return `
                   <article class="bg-surface-card rounded-2xl micro-border p-4 transition-all">
-                    <div onclick="alternarEventoEnCal('${key}', '${ev.id}')" class="flex items-center gap-3.5 cursor-pointer">
+                    <button
+                      type="button"
+                      data-action="toggle-ev-cal"
+                      data-key="${esc(key)}"
+                      data-id="${esc(ev.id)}"
+                      aria-expanded="${abierto}"
+                      class="w-full text-left flex items-center gap-3.5 cursor-pointer"
+                    >
                       <div class="relative w-14 h-16 shrink-0">
                         <img
-                          src="${img}"
-                          alt="${ev.nombre}"
+                          src="${esc(img)}"
+                          alt="Cartel de ${esc(ev.nombre)}"
+                          width="56"
+                          height="64"
                           loading="lazy"
-                          onerror="this.onerror=null; this.src='${fallback}';"
-                          class="w-full h-full object-cover rounded-xl micro-border bg-surface-low"
+                          data-fallback="${esc(fallback)}"
+                          class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
                         />
                         ${etiquetaProvisional(ev, true)}
                       </div>
                       <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                          <h4 class="font-bold text-sm sm:text-base text-on-surface truncate">${ev.nombre}</h4>
-                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
+                          <h4 class="font-bold text-sm sm:text-base text-on-surface truncate">${esc(ev.nombre)}</h4>
+                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
                         </div>
-                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${ev.recinto} · ${ev.ciudad}</p>
-                        <p class="text-xs font-semibold text-secondary mt-0.5">${ev.fechas}</p>
+                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
+                        <p class="text-xs font-semibold text-secondary mt-0.5">${esc(formatearRangoFechas(ev))}</p>
                       </div>
                       <span class="text-xs font-semibold text-on-surface-variant shrink-0 flex items-center gap-0.5">
                         ${abierto ? 'Menos' : 'Ficha'}
-                        <span class="material-symbols-outlined text-[18px]">${abierto ? 'expand_less' : 'expand_more'}</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${abierto ? 'expand_less' : 'expand_more'}</span>
                       </span>
-                    </div>
+                    </button>
                     ${abierto ? generarHtmlDetalleDesplegable(ev) : ''}
                   </article>
                 `;
@@ -715,25 +716,14 @@
           </div>
         `;
       }).join('');
-    }
 
-    function alternarExpansionEvento(id) {
-      if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
-      else eventosExpandidosIds.add(id);
-      actualizarBotonContraerTodos();
-      aplicarFiltros();
-    }
-
-    function contraerTodosEventos() {
-      eventosExpandidosIds.clear();
-      actualizarBotonContraerTodos();
-      aplicarFiltros();
+      activarFallbacksImagenes(cont);
     }
 
     function actualizarBotonContraerTodos() {
       const btn = document.getElementById('btnContraerTodos');
       const num = document.getElementById('numAbiertos');
-      num.textContent = eventosExpandidosIds.size;
+      num.textContent = String(eventosExpandidosIds.size);
       btn.classList.toggle('hidden', eventosExpandidosIds.size === 0);
     }
 
@@ -799,49 +789,69 @@
         const fallback = obtenerFallback(ev);
         const esFav = favoritos.includes(ev.id);
         const abierto = eventosExpandidosIds.has(ev.id);
-        const urlWeb = ev.enlaceExterno && ev.enlaceExterno.startsWith('http') ? ev.enlaceExterno : '#';
+        const urlWeb = urlSegura(ev.enlaceExterno, false);
         const spanClase = (vistaActual === 'grid' && abierto) ? 'md:col-span-2 lg:col-span-3' : '';
 
         return `
-          <article id="card-${ev.id}" class="lsf-card rounded-2xl p-4 sm:p-5 transition-all ${spanClase} ${abierto ? 'ring-1 ring-secondary/50' : ''}">
-            <div onclick="alternarExpansionEvento('${ev.id}')" class="flex items-start gap-4 cursor-pointer">
-              <div class="relative w-16 h-20 sm:w-20 sm:h-24 shrink-0">
+          <article id="card-${esc(ev.id)}" class="lsf-card rounded-2xl p-4 sm:p-5 transition-all ${spanClase} ${abierto ? 'ring-1 ring-secondary/50' : ''}">
+            <div class="flex items-start gap-4">
+              <button
+                type="button"
+                data-action="toggle-ev"
+                data-id="${esc(ev.id)}"
+                aria-expanded="${abierto}"
+                class="relative w-16 h-20 sm:w-20 sm:h-24 shrink-0 cursor-pointer"
+              >
                 <img
-                  src="${img}"
-                  alt="${ev.nombre}"
+                  src="${esc(img)}"
+                  alt="Cartel de ${esc(ev.nombre)}"
+                  width="80"
+                  height="96"
                   loading="lazy"
-                  onerror="this.onerror=null; this.src='${fallback}';"
-                  class="w-full h-full object-cover rounded-xl micro-border bg-surface-low"
+                  data-fallback="${esc(fallback)}"
+                  class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
                 />
                 ${etiquetaProvisional(ev, true)}
-              </div>
+              </button>
               <div class="flex-1 min-w-0 space-y-1">
                 <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-bold text-on-surface text-sm sm:text-base leading-snug">${ev.nombre}</h3>
                   <button
-                    onclick="toggleFavorito('${ev.id}', event)"
+                    type="button"
+                    data-action="toggle-ev"
+                    data-id="${esc(ev.id)}"
+                    aria-expanded="${abierto}"
+                    class="text-left font-bold text-on-surface text-sm sm:text-base leading-snug cursor-pointer"
+                  >${esc(ev.nombre)}</button>
+                  <button
+                    type="button"
+                    data-action="fav"
+                    data-id="${esc(ev.id)}"
+                    aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}"
                     class="shrink-0 -mt-1 -mr-1 p-1.5 rounded-lg hover:bg-surface-high transition-colors cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface-variant hover:text-rose-500'}"
-                    title="Guardar en favoritos"
                   >
-                    <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
                   </button>
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${est.etiqueta}</span>
-                  <span class="text-xs font-semibold text-secondary">${ev.fechas}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
+                  <span class="text-xs font-semibold text-secondary">${esc(formatearRangoFechas(ev))}</span>
                 </div>
 
-                <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${ev.recinto} · ${ev.ciudad}</p>
+                <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
 
                 <div class="flex items-center justify-between pt-2">
-                  <span class="text-xs font-semibold text-on-surface-variant flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    data-action="toggle-ev"
+                    data-id="${esc(ev.id)}"
+                    aria-expanded="${abierto}"
+                    class="text-xs font-semibold text-on-surface-variant flex items-center gap-0.5 cursor-pointer"
+                  >
                     ${abierto ? 'Contraer ficha' : 'Desplegar ficha'}
-                    <span class="material-symbols-outlined text-[18px]">${abierto ? 'expand_less' : 'expand_more'}</span>
-                  </span>
-                  <a href="${urlWeb}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-xs font-semibold text-primary hover:underline">
-                    Web ↗
-                  </a>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${abierto ? 'expand_less' : 'expand_more'}</span>
+                  </button>
+                  ${urlWeb !== '#' ? `<a href="${esc(urlWeb)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-primary hover:underline">Web ↗</a>` : ''}
                 </div>
               </div>
             </div>
@@ -850,28 +860,83 @@
           </article>
         `;
       }).join('');
+
+      activarFallbacksImagenes(cont);
     }
 
     function poblarComunidades() {
       const select = document.getElementById('selectComunidad');
       const comunidades = [...new Set(eventos.map(e => e.comunidad).filter(Boolean))].sort();
       select.innerHTML = '<option value="todas">Todas las comunidades</option>' +
-        comunidades.map(c => `<option value="${c}">${c}</option>`).join('');
-      document.getElementById('contadorEventos').textContent = eventos.length;
-      document.getElementById('contadorComunidades').textContent = comunidades.length;
+        comunidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('contadorEventos').textContent = String(eventos.length);
+      document.getElementById('contadorComunidades').textContent = String(comunidades.length);
+    }
+
+    function vincularEventosUI() {
+      document.getElementById('btnTema').addEventListener('click', alternarTema);
+      document.getElementById('btnNavFavoritos').addEventListener('click', alternarSoloFavoritos);
+      document.getElementById('btnFavoritos').addEventListener('click', alternarSoloFavoritos);
+      document.getElementById('btnProximoEvento').addEventListener('click', irAlProximoEvento);
+      document.getElementById('btnCerrarDiasCal').addEventListener('click', () => {
+        diasAbiertosCal.clear();
+        eventosCalExpandidosIds.clear();
+        renderizarCalendario();
+      });
+      document.getElementById('btnMesPrev').addEventListener('click', () => cambiarMesRelativo(-1));
+      document.getElementById('btnMesNext').addEventListener('click', () => cambiarMesRelativo(1));
+      document.getElementById('btnContraerTodos').addEventListener('click', () => {
+        eventosExpandidosIds.clear();
+        actualizarBotonContraerTodos();
+        aplicarFiltros();
+      });
+      document.getElementById('btnVistaGrid').addEventListener('click', () => cambiarVista('grid'));
+      document.getElementById('btnVistaLista').addEventListener('click', () => cambiarVista('compact'));
+      document.getElementById('btnResetFiltros').addEventListener('click', resetearFiltros);
+      document.getElementById('inputBuscar').addEventListener('input', aplicarFiltros);
+      document.getElementById('selectCategoria').addEventListener('change', aplicarFiltros);
+      document.getElementById('selectComunidad').addEventListener('change', aplicarFiltros);
+
+      document.body.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const accion = el.dataset.action;
+        if (accion === 'toggle-dia') {
+          const key = el.dataset.key;
+          if (diasAbiertosCal.has(key)) diasAbiertosCal.delete(key);
+          else diasAbiertosCal.add(key);
+          renderizarCalendario();
+        } else if (accion === 'toggle-ev-cal') {
+          const k = `${el.dataset.key}__${el.dataset.id}`;
+          if (eventosCalExpandidosIds.has(k)) eventosCalExpandidosIds.delete(k);
+          else eventosCalExpandidosIds.add(k);
+          renderizarDesplegablesCalendario();
+        } else if (accion === 'toggle-ev') {
+          const id = el.dataset.id;
+          if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
+          else eventosExpandidosIds.add(id);
+          actualizarBotonContraerTodos();
+          aplicarFiltros();
+        } else if (accion === 'fav') {
+          toggleFavorito(el.dataset.id);
+        }
+      });
     }
 
     async function cargarEventos() {
       const badge = document.getElementById('estadoFuente');
       try {
-        const resp = await fetch(`${URL_EVENTOS_GITHUB}?t=${Date.now()}`);
+        const resp = await fetch(URL_EVENTOS);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
-        eventos = Array.isArray(data) ? data : [];
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Sincronizado con GitHub';
+        if (!Array.isArray(data)) throw new Error('Formato inesperado');
+        eventos = data.filter(ev => parsearRangoFechas(ev) !== null);
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>Agenda cargada';
       } catch (err) {
-        eventos = DATOS_RESPALDO;
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Modo respaldo';
+        eventos = [];
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>Error al cargar datos';
+        document.getElementById('sinResultados').classList.remove('hidden');
+        document.getElementById('sinResultados').querySelector('p').textContent = 'No se pudieron cargar los eventos. Recarga la página en unos segundos.';
       }
 
       eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
@@ -882,6 +947,7 @@
     }
 
     actualizarIconoTema();
+    vincularEventosUI();
     cargarEventos();
   </script>
 </body>
