@@ -940,10 +940,10 @@
       }
 
       eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
-      poblarComunidades();
-      actualizarContadoresFavoritos();
-      irAlProximoEvento();
-      aplicarFiltros();
+   poblarComunidades();
+   actualizarContadoresFavoritos();
+   renderizarCalendario();
+   aplicarFiltros();
     }
 
     actualizarIconoTema();
