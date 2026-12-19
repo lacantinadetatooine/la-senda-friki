@@ -1,9 +1,18 @@
 {
-  "fecha_ejecucion": "2026-12-19T09:04:27Z",
-  "salones_revisados": 1,
+  "fecha_ejecucion": "2026-12-19T09:43:12Z",
+  "salones_revisados": 10,
   "actualizados": [],
   "sin_fechas_futuras": [
-    "sdcc-malaga"
+    "salon-comic-zaragoza",
+    "comic-barcelona",
+    "manga-barcelona",
+    "japan-weekend-madrid",
+    "sdcc-malaga",
+    "salon-comic-valencia",
+    "albanime",
+    "ficzone-granada",
+    "freakcon",
+    "euskal-encounter"
   ],
   "errores": []
 }

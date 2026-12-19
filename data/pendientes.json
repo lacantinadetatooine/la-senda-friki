@@ -322,5 +322,14 @@
     "fuente": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPQ0Y5bFdPVUd3cmszYUVZMUhwSmZBdXQ3eDh2clhCc1FiTDNib1h1dnZYV1dtSE1NTVpsb0JHTHNpWDZUempPeEdaQXg0N2hNS2VhOE52Z2F1TEU3dm9CdUEtQU9obzlubEkxeHlReEFVWjllU3JzT0ZpZjZpQ093Nkdwc3owZnI2QThYZnZaUVplZ2x3VmxBandYZ0RCbzJhR0dCWnkxN3BhYW4xcE5vcDJZVHlUeWV3aU4yV2tfS0ZLd0NIVnAwLThFX1FtaDMxYjZKRFFCaDBXRnhSZ2ZEZQ?oc=5",
     "titulo_detectado": "Ya arrancó la cuenta regresiva: los primeros autores españoles que vienen a la Feria del Libro 2027 - Fm Cordillerana Junin",
     "fecha_publicacion": "Fri, 18 Dec 2026 15:08:43 GMT"
+  },
+  {
+    "id_temporal": "rss-b6d7ad65ae",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-19 09:43 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQcGluVkxRVkQxSXNyVWYtZXVYNkFLckNkSm5jOE05allxc25pMjczYmRsV20yM3IyRVhmVHpBUHNJWkY0WUUzUDVwby15ODNRdndZX2NXZUFMbTlXeWozbWJicmUyNG9Yb2NoWW1vUUF3VmVrNEgycFpibjBIaU5UOGZVM25DdFJtdWlZdmhJSkYwM1dtWWhZQVZnMDF4dDF2VUk2OEc0VUl1dUJfbW5SYUM2SG9xaXM1TkFVY1NDd3RxbHVMTlVPLU8xSEtiWVBQNEFVYXVSSlExLVVLblFNdHhlT2tkLXFZaG5sS294TEt0QTR4Ym5vazY0UllyODRGaDR3VWlXNnhhR2M?oc=5",
+    "titulo_detectado": "AZKUNA ZENTROA – ALHÓNDIGA BILBAO SELECCIONA A AKESI MARTINEZ PARA PARTICIPAR EN LA SEXTA EDICIÓN DE LA RESIDENCIA INTERNACIONAL DEL CÓMIC - Azkuna Zentroa",
+    "fecha_publicacion": "Tue, 01 Sep 2026 07:00:00 GMT"
   }
 ]
