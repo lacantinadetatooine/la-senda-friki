@@ -3,7 +3,6 @@ import os
 import re
 import time
 from datetime import date
-from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
@@ -181,7 +180,17 @@ def main() -> None:
         return
 
     with open(RUTA_FUENTES, "r", encoding="utf-8") as f:
-        fuentes = json.load(f)
+        fuentes_raw = json.load(f)
+
+    if isinstance(fuentes_raw, dict):
+        fuentes = next(
+            (v for v in fuentes_raw.values() if isinstance(v, list)),
+            [],
+        )
+    elif isinstance(fuentes_raw, list):
+        fuentes = fuentes_raw
+    else:
+        fuentes = []
 
     with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
         eventos = json.load(f)
@@ -197,6 +206,8 @@ def main() -> None:
     cambios = 0
 
     for fuente in fuentes:
+        if not isinstance(fuente, dict):
+            continue
         if not fuente.get("automatizar", False):
             continue
 
@@ -225,7 +236,7 @@ def main() -> None:
 
         if not candidatas:
             log["sin_fechas_futuras"].append(fuente_id)
-            print("  [SIN FECHAS] No se encontraron fechas futuras acordes a mes_habitual.")
+            print("  [SIN FECHAS] No se encontraron fechas futuras.")
             continue
 
         # Elegimos el rango más completo de la fecha más próxima
