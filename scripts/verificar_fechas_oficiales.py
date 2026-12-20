@@ -2,6 +2,7 @@ import json
 import re
 import time
 from datetime import date
+from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
@@ -18,7 +19,7 @@ MESES = {
     2: ("febrero", "feb", "febrer", "february"),
     3: ("marzo", "mar", "març", "marc", "march"),
     4: ("abril", "abr", "april", "apr"),
-    5: ("mayo", "may", "maig", "june" if False else "may"),
+    5: ("mayo", "may", "maig"),
     6: ("junio", "jun", "juny", "june"),
     7: ("julio", "jul", "juliol", "july"),
     8: ("agosto", "ago", "agost", "august", "aug"),
@@ -28,19 +29,40 @@ MESES = {
     12: ("diciembre", "dic", "desembre", "des", "december", "dec"),
 }
 
+PALABRAS_SUBPAGINA = (
+    "fecha", "fechas", "date", "dates", "edicion", "edición",
+    "cartel", "entradas", "ticket", "noticia", "news", "programa",
+    "info", "horario", "proxima", "próxima", "cuando", "cuándo",
+)
 
-def limpiar_texto(html: str) -> str:
-    soup = BeautifulSoup(html, "html.parser")
+
+def extraer_texto_completo(soup: BeautifulSoup) -> str:
+    partes = []
+
+    if soup.title and soup.title.string:
+        partes.append(soup.title.string)
+
+    for meta in soup.find_all("meta"):
+        contenido = meta.get("content")
+        if contenido:
+            partes.append(contenido)
+
+    for img in soup.find_all("img"):
+        alt = img.get("alt")
+        if alt:
+            partes.append(alt)
+
     for tag in soup(["script", "style", "noscript"]):
         if tag.name == "script" and (tag.get("type") or "").lower() == "application/ld+json":
             continue
         tag.decompose()
-    texto = soup.get_text(" ", strip=True).lower()
+
+    partes.append(soup.get_text(" ", strip=True))
+    texto = " ".join(partes).lower()
     return re.sub(r"\s+", " ", texto)
 
 
-def fechas_en_jsonld(html: str, ini_iso: str, fin_iso: str) -> bool:
-    soup = BeautifulSoup(html, "html.parser")
+def fechas_en_jsonld(soup: BeautifulSoup, ini_iso: str, fin_iso: str) -> bool:
     for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
         raw = script.string or ""
         if ini_iso in raw:
@@ -91,6 +113,75 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
     return False, "no encontrada en la web oficial"
 
 
+def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, limite: int = 3) -> list[str]:
+    dominio = urlparse(base_url).netloc.lower()
+    candidatas = []
+    vistas = {base_url.rstrip("/")}
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if href.startswith(("#", "mailto:", "tel:", "javascript:")):
+            continue
+        url_abs = urljoin(base_url, href).split("#")[0]
+        parsed = urlparse(url_abs)
+        if parsed.scheme not in ("http", "https") or parsed.netloc.lower() != dominio:
+            continue
+        url_norm = url_abs.rstrip("/")
+        if url_norm in vistas:
+            continue
+
+        texto_enlace = (a.get_text(" ", strip=True) + " " + parsed.path).lower()
+        puntuacion = 0
+        if anio in texto_enlace:
+            puntuacion += 3
+        for kw in PALABRAS_SUBPAGINA:
+            if kw in texto_enlace:
+                puntuacion += 1
+
+        if puntuacion > 0:
+            vistas.add(url_norm)
+            candidatas.append((puntuacion, url_abs))
+
+    candidatas.sort(key=lambda x: x[0], reverse=True)
+    return [u for _, u in candidatas[:limite]]
+
+
+def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
+    ini_iso = d_ini.isoformat()
+    fin_iso = d_fin.isoformat()
+
+    r = requests.get(url, headers=HEADERS, timeout=20, allow_redirects=True)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+
+    if fechas_en_jsonld(soup, ini_iso, fin_iso):
+        return True, f"JSON-LD en {url}"
+
+    texto = extraer_texto_completo(soup)
+    ok, motivo = confirmar_fecha_en_texto(texto, d_ini, d_fin)
+    if ok:
+        return True, f"{motivo} en {url}"
+
+    # Si no apareció en portada, probamos hasta 3 subpáginas relevantes
+    subpaginas = buscar_subpaginas_relevantes(soup, r.url, str(d_ini.year), limite=3)
+    for sub_url in subpaginas:
+        time.sleep(0.8)
+        try:
+            rs = requests.get(sub_url, headers=HEADERS, timeout=15, allow_redirects=True)
+            rs.raise_for_status()
+            soup_sub = BeautifulSoup(rs.text, "html.parser")
+            if fechas_en_jsonld(soup_sub, ini_iso, fin_iso):
+                return True, f"JSON-LD en {sub_url}"
+            texto_sub = extraer_texto_completo(soup_sub)
+            ok_sub, motivo_sub = confirmar_fecha_en_texto(texto_sub, d_ini, d_fin)
+            if ok_sub:
+                return True, f"{motivo_sub} en {sub_url}"
+        except Exception:
+            continue
+
+    return False, "no encontrada en portada ni en subpáginas relevantes"
+
+
 def main():
     with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
         eventos = json.load(f)
@@ -119,21 +210,10 @@ def main():
             continue
 
         print(f"[Verificando] {nombre} ({ini_iso}..{fin_iso}) -> {url}")
-        time.sleep(1.2)
-
-        confirmado = False
-        motivo = ""
+        time.sleep(1.0)
 
         try:
-            r = requests.get(url, headers=HEADERS, timeout=20, allow_redirects=True)
-            r.raise_for_status()
-            html = r.text
-            if fechas_en_jsonld(html, ini_iso, fin_iso):
-                confirmado = True
-                motivo = "JSON-LD schema.org/Event"
-            else:
-                texto = limpiar_texto(html)
-                confirmado, motivo = confirmar_fecha_en_texto(texto, d_ini, d_fin)
+            confirmado, motivo = verificar_url(url, d_ini, d_fin)
         except Exception as e:
             confirmado = False
             motivo = f"error al acceder a la web ({e})"
