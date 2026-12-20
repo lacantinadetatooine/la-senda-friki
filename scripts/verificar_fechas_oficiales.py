@@ -18,7 +18,7 @@ MESES = {
     2: ("febrero", "feb", "febrer", "february"),
     3: ("marzo", "mar", "març", "marc", "march"),
     4: ("abril", "abr", "april", "apr"),
-    5: ("mayo", "may", "maig"),
+    5: ("mayo", "may", "maig", "june" if False else "may"),
     6: ("junio", "jun", "juny", "june"),
     7: ("julio", "jul", "juliol", "july"),
     8: ("agosto", "ago", "agost", "august", "aug"),
@@ -32,7 +32,6 @@ MESES = {
 def limpiar_texto(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "noscript"]):
-        # Conservamos el JSON-LD antes de borrar scripts
         if tag.name == "script" and (tag.get("type") or "").lower() == "application/ld+json":
             continue
         tag.decompose()
@@ -56,41 +55,35 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
     d1, d2 = d_ini.day, d_fin.day
     meses_pat = "|".join(MESES[m_ini])
 
-    # 1. Formato ISO exacto: 2027-12-03
     if d_ini.isoformat() in texto:
         return True, f"ISO {d_ini.isoformat()}"
 
-    # 2. Formato numérico: 03/12/2027, 3-12-2027, 3.12.2027
     num_pat = rf"\b0?{d1}\s*[/\-\.]\s*0?{m_ini}\s*[/\-\.]\s*{anio}\b"
     if re.search(num_pat, texto):
         return True, f"numérico {d1}/{m_ini}/{anio}"
 
-    # 3. Rango textual en español / catalán / inglés (mismo mes):
-    # "3 al 6 de diciembre de 2027", "3 - 6 desembre 2027", "3 y 4 de abril 2027", "3, 4, 5 y 6 de diciembre de 2027"
     if d1 != d2 and d_ini.month == d_fin.month:
         rango_pat = (
             rf"\b0?{d1}\b"
             rf"(?:\s*(?:al|a|y|i|and|\-|–|—|,)\s*\d{{1,2}})*"
             rf"\s*(?:al|a|y|i|and|\-|–|—|,)\s*0?{d2}\b"
             rf"(?:\s*(?:de|d'|del|of))?\s*(?:{meses_pat})\b"
-            rf".{{0,20}}\b{anio}\b"
+            rf".{{0,25}}\b{anio}\b"
         )
         if re.search(rango_pat, texto):
             return True, f"rango textual {d1}-{d2} ({m_ini}/{anio})"
 
-    # 4. Día único textual: "20 de marzo de 2027", "20 març 2027"
     if d1 == d2:
         unico_pat = (
-            rf"\b0?{d1}\b(?:\s*(?:de|d'|del|of))?\s*(?:{meses_pat})\b.{{0,20}}\b{anio}\b"
+            rf"\b0?{d1}\b(?:\s*(?:de|d'|del|of))?\s*(?:{meses_pat})\b.{{0,25}}\b{anio}\b"
         )
         if re.search(unico_pat, texto):
             return True, f"fecha única {d1} ({m_ini}/{anio})"
 
-    # 5. Rango entre dos meses distintos: "28 de febrero al 2 de marzo de 2027"
     if d_ini.month != d_fin.month:
         meses_fin_pat = "|".join(MESES[d_fin.month])
         cruce_pat = (
-            rf"\b0?{d1}\b.{{0,12}}(?:{meses_pat}).{{0,18}}\b0?{d2}\b.{{0,12}}(?:{meses_fin_pat}).{{0,20}}\b{anio}\b"
+            rf"\b0?{d1}\b.{{0,12}}(?:{meses_pat}).{{0,18}}\b0?{d2}\b.{{0,12}}(?:{meses_fin_pat}).{{0,25}}\b{anio}\b"
         )
         if re.search(cruce_pat, texto):
             return True, f"rango entre meses ({d1}/{m_ini} - {d2}/{d_fin.month}/{anio})"
@@ -106,6 +99,10 @@ def main():
 
     for ev in eventos:
         nombre = ev.get("nombre", ev.get("id", "evento"))
+        if ev.get("estadoBloqueado") is True:
+            print(f"[Bloqueado] {nombre}: estado fijado manualmente ({ev.get('estado')}).")
+            continue
+
         url = (ev.get("enlaceExterno") or "").strip()
         ini_iso = str(ev.get("fechaInicioISO") or "")[:10]
         fin_iso = str(ev.get("fechaFinISO") or ini_iso)[:10]
@@ -146,8 +143,6 @@ def main():
 
         if estado_actual != nuevo_estado:
             ev["estado"] = nuevo_estado
-            if not confirmado:
-                ev["cartelProvisional"] = True
             cambios += 1
             print(f"  [CAMBIO] {estado_actual or 'VACÍO'} -> {nuevo_estado} ({motivo})")
         else:
