@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 from datetime import date
@@ -7,6 +8,10 @@ import requests
 from bs4 import BeautifulSoup
 
 RUTA_EVENTOS = "data/eventos.json"
+RUTA_FALLOS = "logs/fallos_verificacion.json"
+FALLOS_PARA_DEGRADAR = 2
+
+ESTADOS_PROTEGIDOS = {"CANCELADO", "APLAZADO"}
 
 HEADERS = {
     "User-Agent": "LaSendaFrikiBot/1.0 (+https://github.com/lacantinadetatooine/la-senda-friki)",
@@ -34,6 +39,24 @@ PALABRAS_SUBPAGINA = (
     "cartel", "entradas", "ticket", "noticia", "news", "programa",
     "info", "horario", "proxima", "próxima", "cuando", "cuándo",
 )
+
+
+def cargar_fallos() -> dict[str, int]:
+    if not os.path.exists(RUTA_FALLOS):
+        return {}
+    try:
+        with open(RUTA_FALLOS, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def guardar_fallos(fallos: dict[str, int]) -> None:
+    os.makedirs(os.path.dirname(RUTA_FALLOS), exist_ok=True)
+    with open(RUTA_FALLOS, "w", encoding="utf-8") as f:
+        json.dump(fallos, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 def extraer_texto_completo(soup: BeautifulSoup) -> str:
@@ -147,6 +170,7 @@ def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, 
 
 
 def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
+    """Devuelve (confirmado, motivo). Lanza excepción si hay fallo de red/HTTP en la portada."""
     ini_iso = d_ini.isoformat()
     fin_iso = d_fin.isoformat()
 
@@ -162,7 +186,6 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
     if ok:
         return True, f"{motivo} en {url}"
 
-    # Si no apareció en portada, probamos hasta 3 subpáginas relevantes
     subpaginas = buscar_subpaginas_relevantes(soup, r.url, str(d_ini.year), limite=3)
     for sub_url in subpaginas:
         time.sleep(0.8)
@@ -186,12 +209,20 @@ def main():
     with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
         eventos = json.load(f)
 
+    fallos = cargar_fallos()
     cambios = 0
 
     for ev in eventos:
-        nombre = ev.get("nombre", ev.get("id", "evento"))
+        ev_id = str(ev.get("id") or "").strip()
+        nombre = ev.get("nombre", ev_id or "evento")
+        estado_actual = str(ev.get("estado") or "").strip().upper()
+
         if ev.get("estadoBloqueado") is True:
-            print(f"[Bloqueado] {nombre}: estado fijado manualmente ({ev.get('estado')}).")
+            print(f"[Bloqueado] {nombre}: estado fijado manualmente ({estado_actual}).")
+            continue
+
+        if estado_actual in ESTADOS_PROTEGIDOS:
+            print(f"[Protegido] {nombre}: se mantiene en {estado_actual}.")
             continue
 
         url = (ev.get("enlaceExterno") or "").strip()
@@ -215,18 +246,37 @@ def main():
         try:
             confirmado, motivo = verificar_url(url, d_ini, d_fin)
         except Exception as e:
-            confirmado = False
-            motivo = f"error al acceder a la web ({e})"
+            print(f"  [ERROR RED] Se mantiene {estado_actual or 'SIN ESTADO'} ({e})")
+            continue
 
-        nuevo_estado = "CONFIRMADO" if confirmado else "ORIENTATIVO"
-        estado_actual = str(ev.get("estado") or "").strip().upper()
-
-        if estado_actual != nuevo_estado:
-            ev["estado"] = nuevo_estado
-            cambios += 1
-            print(f"  [CAMBIO] {estado_actual or 'VACÍO'} -> {nuevo_estado} ({motivo})")
+        if confirmado:
+            if ev_id in fallos:
+                fallos.pop(ev_id, None)
+            if estado_actual != "CONFIRMADO":
+                ev["estado"] = "CONFIRMADO"
+                cambios += 1
+                print(f"  [CAMBIO] {estado_actual or 'VACÍO'} -> CONFIRMADO ({motivo})")
+            else:
+                print(f"  [OK] CONFIRMADO ({motivo})")
         else:
-            print(f"  [SIN CAMBIOS] {nuevo_estado} ({motivo})")
+            if estado_actual == "CONFIRMADO":
+                cuenta = fallos.get(ev_id, 0) + 1
+                fallos[ev_id] = cuenta
+                if cuenta >= FALLOS_PARA_DEGRADAR:
+                    ev["estado"] = "ORIENTATIVO"
+                    cambios += 1
+                    print(f"  [CAMBIO] CONFIRMADO -> ORIENTATIVO tras {cuenta} verificaciones sin fecha ({motivo})")
+                else:
+                    print(f"  [AVISO] No encontrada ({cuenta}/{FALLOS_PARA_DEGRADAR}); se mantiene CONFIRMADO ({motivo})")
+            else:
+                if estado_actual != "ORIENTATIVO":
+                    ev["estado"] = "ORIENTATIVO"
+                    cambios += 1
+                    print(f"  [CAMBIO] {estado_actual or 'VACÍO'} -> ORIENTATIVO ({motivo})")
+                else:
+                    print(f"  [SIN CAMBIOS] ORIENTATIVO ({motivo})")
+
+    guardar_fallos(fallos)
 
     if cambios > 0:
         with open(RUTA_EVENTOS, "w", encoding="utf-8") as f:
