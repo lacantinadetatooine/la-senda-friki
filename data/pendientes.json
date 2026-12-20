@@ -331,5 +331,41 @@
     "fuente": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQcGluVkxRVkQxSXNyVWYtZXVYNkFLckNkSm5jOE05allxc25pMjczYmRsV20yM3IyRVhmVHpBUHNJWkY0WUUzUDVwby15ODNRdndZX2NXZUFMbTlXeWozbWJicmUyNG9Yb2NoWW1vUUF3VmVrNEgycFpibjBIaU5UOGZVM25DdFJtdWlZdmhJSkYwM1dtWWhZQVZnMDF4dDF2VUk2OEc0VUl1dUJfbW5SYUM2SG9xaXM1TkFVY1NDd3RxbHVMTlVPLU8xSEtiWVBQNEFVYXVSSlExLVVLblFNdHhlT2tkLXFZaG5sS294TEt0QTR4Ym5vazY0UllyODRGaDR3VWlXNnhhR2M?oc=5",
     "titulo_detectado": "AZKUNA ZENTROA – ALHÓNDIGA BILBAO SELECCIONA A AKESI MARTINEZ PARA PARTICIPAR EN LA SEXTA EDICIÓN DE LA RESIDENCIA INTERNACIONAL DEL CÓMIC - Azkuna Zentroa",
     "fecha_publicacion": "Tue, 01 Sep 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-f9ae5017fb",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-20 07:54 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9icUdJMEVUNTFucTYtNDR0LVZRRGtXem9vUFA5UExSb21uRjlSQTlWQVlQQVFQQ2d2My0tMVQxbGN4VjlSM3gzQk1uZ3J4RmRhTGxtVGtlUjIyeG5TbGpvR2h4YkItR0xyYnh3bjV3Y2c1TlRN?oc=5",
+    "titulo_detectado": "El Salón del Cómic de Zaragoza sopla 25 velas con 70 autores y entradas a 2 €: fechas y dónde es - Qué.es",
+    "fecha_publicacion": "Thu, 10 Dec 2026 20:12:25 GMT"
+  },
+  {
+    "id_temporal": "rss-1a5689b3f0",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-20 07:54 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQYmhCVmVHSkxBbXRCY051ZmI3ckVqRkJuVlVwRlJ4VEloUE0wVHpNbzJjakhPUGRmY0hCb3gxS2dvelAtUnAyU09qRjFWMFl2dV9zNEp3QkRxekJTM1dDZU1STVFhRGpXNmxIbklMSHNHZkVtUmJNUFVTSzFLYTF6Ym1nQjZaNE5GQVN3VDJ0Nm56RUVUNEpaWGw5MVRuYnd3eHU0bnRYNWd5QVYtYkh2WWNLa0lNcFBua2lNdl8ybw?oc=5",
+    "titulo_detectado": "España adelanta los primeros nombres de su delegación para la Feria del Libro de Buenos Aires 2027 - Publishnews",
+    "fecha_publicacion": "Fri, 18 Dec 2026 13:04:56 GMT"
+  },
+  {
+    "id_temporal": "rss-9418f139bd",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-20 07:54 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNb2VKVWQwaDhqUU1vaTlNZExMQk04TDR4bHdCbWg4MlkxNGhKOUI1R2tDYU5oM2Z5RUp1ZldJcHo3NmttcVkzNmxFUUJKSnl4Y3hDbV9QVkxMbzNyeUVnbzgxZmRPM3lSeEVkZDgxMzVDbGJJMEpBRkRDNURVbWVaeElvc2F3VTlsOWRWZXQ1aHJCTkYxamktb2ZtUGtKYmxER1lhUVlqb3hGU0pZV1dSNXRlcXBiN3Q4bnY2c3E3RWYyTklvVTVyRlljNnI2UEN2YUFGaTB30gHwAUFVX3lxTE83Rmp5VmlWM0xVSHBFU2ZGbE5HNHUxWkhEOHFoN3pJYkhnN3hpQlliQkxhQmYtNnVNcE5vVlZySE9nS2ZKOXEwbXdVR0Frbkg2ckJkaFQxeG5wcUUxdW4xM21uSG54cVhFYXdKY2FYRkRUWWNZX1RNaHZUQlBfakYzNGtZOGhiY3ljNTlvcERzUVFhQ2ZwcGhqTGkwam5GdG85RjZLQVcxS2xTbDBWRzlDMml1bFlVcUVPSkNJOTZyWjdDVzZnd3loeUd0UnF0enRsa3RFU0xndjMxanBFaDRiU1JYTjNnN1JoZGF6UnVVVw?oc=5",
+    "titulo_detectado": "Rosa Montero y Manuel Rivas participarán en la próxima Feria del Libro de Buenos Aires - Infobae",
+    "fecha_publicacion": "Thu, 17 Dec 2026 22:02:00 GMT"
+  },
+  {
+    "id_temporal": "rss-6f62569d5d",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-20 07:54 UTC",
+    "consulta": "feria cómic españa 2027",
+    "fuente": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQQW9zOE5kNWlhS0ZjbjltQU9Rc09qbXdhMlNQUFY4SEMzUk51N3QxLWZWc01VWjZyZHJ4MGFhZS1IYUc4NDZXSk5pTXlZTHlCMFFEd0xyZHRzZkVrcFNDQWpNZUdDOG9ERU5Jd3BsTXV1UDUzUGRYZ21KWTl5V2xaU1pGUU9LT3ZnRWNEQnA2SEEyb2tNNF9LMVV0N0NCMld6QjllUTBHb2REOXFiUDNJbVRlbnFqU0xveXNKSGxqb1Y3RFdyZGJCUXhfMHkzOFMyMk1mS2I0cm8tN3FLZGxwYVNFWGZ4bnMwMlM5RVktVk1KYVlMTlp6TU94RkkxUV90M3I0Rml5ZHhDZw?oc=5",
+    "titulo_detectado": "Las grandes ferias que no hay que perderse en 2027 en París y en Île-de-France - Sortir à Paris",
+    "fecha_publicacion": "Thu, 17 Dec 2026 13:43:44 GMT"
   }
 ]
