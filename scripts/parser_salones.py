@@ -122,11 +122,22 @@ def distancia_mes(m1: int, m2: int) -> int:
     return min(diff, 12 - diff)
 
 
-def filtrar_por_mes_habitual(candidatas: list[tuple[date, date]], mes_habitual: int | None) -> list[tuple[date, date]]:
-    if not mes_habitual:
+def filtrar_por_mes_habitual(candidatas: list[tuple[date, date]], mes_habitual) -> list[tuple[date, date]]:
+    if not mes_habitual or not candidatas:
         return candidatas
-    cercanas = [c for c in candidatas if distancia_mes(c[0].month, int(mes_habitual)) <= 1]
-    return cercanas
+
+    # Admite un solo mes (3) o varios ([2, 3])
+    meses = mes_habitual if isinstance(mes_habitual, list) else [mes_habitual]
+    meses = [int(m) for m in meses if m]
+
+    cercanas = [
+        c for c in candidatas
+        if any(distancia_mes(c[0].month, m) <= 1 for m in meses)
+    ]
+
+    # Si hay fechas en la ventana habitual, se priorizan esas.
+    # Si el evento cambió de mes y solo hay otras fechas futuras, no se bloquea.
+    return cercanas if cercanas else candidatas
 
 
 def buscar_evento_existente(eventos: list[dict], fuente_id: str, url_fuente: str, d_ini: date) -> dict | None:
