@@ -750,3 +750,212 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
+#secciones {
+  max-width: 540px;
+  margin: 0 0 24px;
+}
+#secciones button {
+  min-height: 44px;
+}
+#firmas h2,
+#mochila h2 {
+  margin-bottom: 8px;
+}
+#avisoFirmas,
+#mochila > p {
+  max-width: 690px;
+}
+.controles-firmas {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  margin: 14px 0 10px;
+}
+.controles-firmas :is(input, select) {
+  background: var(--panel);
+}
+#firmas .check {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+}
+#totalFirmas {
+  margin-top: 12px;
+  font-weight: 650;
+}
+#invitados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
+  gap: 16px;
+  margin-top: 9px;
+}
+.firma,
+.bolsa {
+  padding: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+}
+.firma {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.firma h3 {
+  margin-top: 12px;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.firma p,
+.bolsa p {
+  margin: 4px 0 0;
+}
+.estado-si,
+.estado-no,
+.marca-cruce {
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 9px;
+}
+.estado-si {
+  color: #165741;
+  background: #d7f4df;
+}
+.estado-no {
+  background: var(--muted);
+  color: var(--dim);
+}
+.marca-cruce {
+  color: var(--accent);
+  background: var(--muted);
+  width: fit-content;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.firma .obras {
+  margin: 12px 0 0;
+  color: var(--fg);
+  font-size: 14px;
+}
+.evento-privado {
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--accent);
+  margin: 17px 0 0;
+  font-weight: 700;
+}
+.evento-privado:hover,
+.fuente-firma a:hover {
+  text-decoration: underline;
+}
+.coincide {
+  margin: 15px 0 0;
+  background: var(--muted);
+  border-radius: 13px;
+  padding: 12px;
+  width: 100%;
+  display: grid;
+  gap: 4px;
+}
+.coincide small {
+  color: var(--warm);
+  font-weight: 700;
+}
+.coincide button {
+  margin-top: 5px;
+  background: var(--panel);
+  font-size: 13px;
+  padding: 9px;
+}
+.fuente-firma {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: space-between;
+  color: var(--dim);
+  margin-top: auto;
+  padding-top: 20px;
+}
+.fuente-firma a,
+.fuente-firma small {
+  font-size: 12px;
+}
+.sin-firmas {
+  grid-column: 1/-1;
+  margin: 14px 0;
+  padding: 25px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+}
+.bolsa {
+  margin-top: 20px;
+}
+.bolsa .evento-privado {
+  margin-top: 0;
+  font-size: 19px;
+}
+.bolsa progress {
+  width: 100%;
+  margin: 16px 0 4px;
+  display: block;
+  accent-color: var(--accent);
+  height: 11px;
+}
+.bolsa > strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.objeto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.objeto .check {
+  padding: 15px 0;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+.objeto input {
+  width: 22px;
+  height: 22px;
+}
+.objeto small {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 460;
+}
+.objeto button {
+  padding: 5px;
+}
+.objeto input:checked + span strong {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+@media (max-width: 620px) {
+  .controles-firmas {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .controles-firmas select {
+    font-size: 14px;
+  }
+  .firma,
+  .bolsa {
+    padding: 17px;
+  }
+  #secciones button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  #secciones {
+    margin-bottom: 20px;
+  }
+}

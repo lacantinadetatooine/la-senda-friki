@@ -1,3 +1,4 @@
+import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, visible = true) => ($(id).hidden = !visible);
@@ -114,6 +115,7 @@ function limpiar() {
   version++;
   editorId++;
   piezas = [];
+  cerrarFirmas();
   edicion = null;
   fotoNueva = undefined;
   filtro = "";
@@ -204,14 +206,19 @@ function cabecera() {
     { beta: "Beta", premium: "Premium", gratis: "Gratis" }[perfil.plan],
   );
   show("bloqueado", !activo());
-  show("coleccion", activo());
+  show("secciones", activo());
+  show("coleccion", activo() && seccion === "coleccion");
+  show("mochila", activo() && seccion === "mochila");
+  show("firmas", activo() && seccion === "firmas");
+  const firmadas = piezas.filter((p) => p.firmada).length;
   txt(
     "recuento",
     activo()
       ? piezas.length +
-          " piezas · " +
-          piezas.filter((p) => p.firmada).length +
-          " firmadas"
+          (piezas.length === 1 ? " pieza" : " piezas") +
+          " · " +
+          firmadas +
+          (firmadas === 1 ? " firmada" : " firmadas")
       : "Cuenta gratuita",
   );
 }
@@ -223,8 +230,13 @@ async function refrescar() {
   const lista = activo() ? await pasaporte("lista") : [];
   if (n !== version) return;
   piezas = lista;
+  if (activo()) {
+    await obtenerFirmas(n);
+    if (n !== version) return;
+  } else cerrarFirmas();
   cabecera();
   pintar();
+  if (activo()) mostrarSeccion(seccion);
 }
 async function iniciar() {
   const { data, error } = await api.auth.getUser();
@@ -426,6 +438,9 @@ function pintar() {
       poster = el("span", null, "poster"),
       datos = el("span", null, "info");
     poster.append(icon(clases[p.tipo][1]));
+    if (cruces.some((r) => r.coincidencias.some((c) => c.pieza.id === p.id))) {
+      datos.append(el("span", "Ver en Firmas", "marca-cruce"));
+    }
     datos.append(
       el(
         "em",
@@ -480,7 +495,7 @@ function previsualizar(src) {
   show("foto", !!src);
   show("quitar", !!src);
 }
-async function abrir(p = null) {
+async function abrir(p = null, sugerencia = null) {
   aviso();
   const id = ++editorId;
   edicion = p;
@@ -498,7 +513,8 @@ async function abrir(p = null) {
   for (const ev of agenda) sel.add(new Option(ev.nombre, ev.id));
   if (p?.evento && !agenda.some((e) => e.id === p.evento))
     sel.add(new Option(p.evento, p.evento));
-  sel.value = p?.evento || "";
+  sel.value = sugerencia?.evento.id || p?.evento || "";
+  if (sugerencia) campo("pieza", "firma").value = sugerencia.persona.nombre;
   previsualizar(null);
   txt("estadoFoto", "Foto opcional. Se reducirá antes de guardarla.");
   $("guardar").disabled = false;
@@ -614,6 +630,8 @@ $("pieza").onsubmit = (e) => {
       return;
     }
     await pasaporte("guardar", pieza);
+    if (seccion === "firmas" && pieza.evento && !pieza.firmada)
+      seccion = "mochila";
     $("editor").close();
     filtro = "";
     $("estado").value = "";
@@ -726,6 +744,262 @@ async function arranque() {
   if (data.session) await iniciar();
   else acceso();
 }
+let seccion = "coleccion",
+  cruces = [],
+  preparadas = new Set(),
+  hoy = "",
+  revisionIncompleta = false,
+  falloFirmas = false;
+const secciones = {
+  coleccion: "misPiezas",
+  firmas: "misFirmas",
+  mochila: "miMochila",
+};
+function cerrarFirmas() {
+  seccion = "coleccion";
+  cruces = [];
+  preparadas.clear();
+  hoy = "";
+  for (const id of ["invitados", "equipaje", "eventoFirma"])
+    $(id).replaceChildren();
+  $("buscarFirma").value = "";
+  $("soloMias").checked = false;
+  txt("totalFirmas", "");
+  txt("avisoFirmas", "");
+  txt("misFirmas", "Firmas");
+  txt("miMochila", "Mochila");
+  for (const id of ["firmas", "mochila", "coleccion", "secciones"])
+    show(id, false);
+}
+async function obtenerFirmas(n) {
+  try {
+    const datos = await rpc("lsf_firmas");
+    if (n !== version) return;
+    const r = cruzar(agenda, piezas, datos);
+    cruces = r.resultados;
+    revisionIncompleta = !!r.pendientes.length;
+    preparadas = new Set(datos.preparadas);
+    hoy = datos.hoy;
+    falloFirmas = false;
+  } catch (e) {
+    if (n !== version) return;
+    if (e.code === "42501" || e.status === 401) throw e;
+    falloFirmas = true;
+    cruces = [];
+    preparadas.clear();
+    hoy = "";
+  }
+  const sel = $("eventoFirma"),
+    anterior = sel.value;
+  sel.replaceChildren(new Option("Todos los eventos", ""));
+  for (const e of agenda)
+    if (cruces.some((r) => r.evento.id === e.id))
+      sel.add(new Option(e.nombre, e.id));
+  if (cruces.some((r) => r.evento.id === anterior)) sel.value = anterior;
+  const conCruce = cruces.filter((r) => r.coincidencias.length).length;
+  txt("misFirmas", conCruce ? "Firmas · " + conCruce : "Firmas");
+}
+const fechaCorta = (iso) =>
+  new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(iso + "T12:00:00"));
+function fechasEvento(e) {
+  const inicio = fechaCorta(e.fechaInicioISO);
+  return e.fechaInicioISO === e.fechaFinISO
+    ? inicio
+    : inicio + " – " + fechaCorta(e.fechaFinISO);
+}
+function enlaceEvento(e) {
+  const a = el("a", e.nombre, "evento-privado");
+  a.href = "evento.html?id=" + encodeURIComponent(e.id);
+  return a;
+}
+function pintarFirmas() {
+  const root = $("invitados");
+  root.replaceChildren();
+  const aviso = falloFirmas
+    ? "No se pudo consultar la lista. Recarga para intentarlo de nuevo."
+    : revisionIncompleta
+      ? "Hay ediciones en revisión. Solo mostramos las que coinciden con la agenda actual."
+      : "La asistencia de un invitado no garantiza que firme tu pieza. Comprueba las condiciones en la web oficial.";
+  txt("avisoFirmas", aviso);
+  const q = normal($("buscarFirma").value),
+    solo = $("soloMias").checked,
+    evento = $("eventoFirma").value;
+  const visibles = cruces.filter(
+    (r) =>
+      (!evento || r.evento.id === evento) &&
+      (!solo || r.coincidencias.length) &&
+      (!q || r.texto.includes(q)),
+  );
+  txt(
+    "totalFirmas",
+    visibles.length === 1 ? "1 invitado" : visibles.length + " invitados",
+  );
+  if (!visibles.length && !falloFirmas) {
+    root.append(
+      el(
+        "p",
+        solo
+          ? "Sin coincidencias por ahora. Comprueba el nombre completo del artista o apunta la saga en la ficha de tu pieza."
+          : "No hay invitados verificados con estos criterios.",
+        "sin-firmas",
+      ),
+    );
+  }
+  for (const r of visibles) {
+    const { persona: p, evento: e } = r;
+    const card = el("article", null, "panel firma");
+    const estado = r.antigua
+      ? "Pendiente de nueva comprobación"
+      : p.firma || "Firma por confirmar";
+    const cab = el("div", null, "fila");
+    cab.append(
+      el("span", estado, p.firma && !r.antigua ? "estado-si" : "estado-no"),
+    );
+    card.append(cab, el("h3", p.nombre));
+    if (p.funcion) card.append(el("p", p.funcion, "peque"));
+    const titulos = [...new Set([...p.sagas, ...p.obras])];
+    if (titulos.length) card.append(el("p", titulos.join(" · "), "obras"));
+    card.append(
+      enlaceEvento(e),
+      el("p", fechasEvento(e) + " · " + e.ciudad, "peque"),
+    );
+    for (const { pieza, razon } of r.coincidencias) {
+      const bloque = el("div", null, "coincide");
+      bloque.append(el("small", razon), el("strong", pieza.titulo));
+      const b = el(
+        "button",
+        pieza.evento ? "Ver en mi mochila" : "Preparar para este evento",
+      );
+      b.onclick = () =>
+        pieza.evento ? mostrarSeccion("mochila") : abrir(pieza, r);
+      bloque.append(b);
+      card.append(bloque);
+    }
+    const pie = el("div", null, "fuente-firma"),
+      a = el("a", "Fuente oficial");
+    a.href = p.fuente;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    pie.append(a, el("small", "Revisado el " + fechaCorta(r.revision)));
+    card.append(pie);
+    root.append(card);
+  }
+}
+function pintarMochila() {
+  const root = $("equipaje");
+  root.replaceChildren();
+  if (falloFirmas) {
+    root.append(
+      el(
+        "p",
+        "No se pudo cargar la mochila. Recarga para intentarlo de nuevo.",
+      ),
+    );
+    return;
+  }
+  const grupos = gruposMochila(piezas, agenda, preparadas, hoy);
+  if (!grupos.length)
+    root.append(
+      el(
+        "p",
+        "Elige un evento en la ficha de una pieza pendiente de firma para añadirla aquí.",
+        "sin-firmas",
+      ),
+    );
+  for (const { evento: e, objetos, listas } of grupos) {
+    const grupo = el("article", null, "panel bolsa");
+    grupo.append(
+      enlaceEvento(e),
+      el(
+        "p",
+        fechasEvento(e) +
+          " · " +
+          e.ciudad +
+          (e.estado === "CONFIRMADO" ? "" : " · Fecha por confirmar"),
+        "peque",
+      ),
+    );
+    const progreso = el("progress");
+    progreso.max = objetos.length;
+    progreso.value = listas;
+    progreso.setAttribute("aria-label", "Piezas preparadas");
+    grupo.append(
+      progreso,
+      el("strong", listas + " de " + objetos.length + " en la mochila"),
+    );
+    for (const p of objetos) {
+      const fila = el("div", null, "objeto");
+      const check = el("input");
+      check.id = "mochila-" + p.id;
+      check.type = "checkbox";
+      check.checked = preparadas.has(p.id);
+      const label = el("label", null, "check");
+      const detalles = el("span");
+      detalles.append(
+        el("strong", p.titulo),
+        el("small", p.firma || clases[p.tipo][0]),
+      );
+      label.append(check, detalles);
+      check.onchange = () => {
+        if (ocupado) {
+          check.checked = !check.checked;
+          return;
+        }
+        const lista = check.checked;
+        tarea(async () => {
+          try {
+            await rpc("lsf_firmas", {
+              operacion: "preparar",
+              pieza_id: p.id,
+              edicion: e.id,
+              lista,
+            });
+            if (!activo()) return;
+            if (lista) preparadas.add(p.id);
+            else preparadas.delete(p.id);
+            pintarMochila();
+            $(check.id)?.focus({ preventScroll: true });
+          } catch (err) {
+            check.checked = !lista;
+            throw err;
+          }
+        });
+      };
+      const editar = el("button", "Editar", "enlace");
+      editar.setAttribute("aria-label", "Editar " + p.titulo);
+      editar.onclick = () => abrir(p);
+      fila.append(label, editar);
+      grupo.append(fila);
+    }
+    root.append(grupo);
+  }
+}
+function mostrarSeccion(id) {
+  if (!activo()) return;
+  seccion = id;
+  for (const [panel, boton] of Object.entries(secciones)) {
+    show(panel, panel === id);
+    $(boton).setAttribute("aria-pressed", String(panel === id));
+  }
+  if (id === "firmas") pintarFirmas();
+  else $("invitados").replaceChildren();
+  if (id === "mochila") pintarMochila();
+  else $("equipaje").replaceChildren();
+}
+for (const [panel, id] of Object.entries(secciones))
+  $(id).onclick = () => {
+    aviso();
+    mostrarSeccion(panel);
+  };
+$("buscarPiezas").onclick = () => mostrarSeccion("coleccion");
+$("buscarFirma").oninput =
+  $("eventoFirma").onchange =
+  $("soloMias").onchange =
+    pintarFirmas;
 arranque().catch(() => {
   limpiar();
   acceso();

@@ -13,9 +13,9 @@
       content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
-    <link rel="stylesheet" href="pasaporte/estilo.css" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=9" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js"></script>
+    <script type="module" src="pasaporte/app.js?v=9"></script>
   </head>
   <body>
     <header>
@@ -426,6 +426,23 @@
             </form>
           </details>
         </div>
+        <div
+          id="secciones"
+          class="tabs"
+          role="group"
+          aria-label="Pasaporte"
+          hidden
+        >
+          <button id="misPiezas" aria-pressed="true" aria-controls="coleccion">
+            Mis piezas
+          </button>
+          <button id="misFirmas" aria-pressed="false" aria-controls="firmas">
+            Firmas
+          </button>
+          <button id="miMochila" aria-pressed="false" aria-controls="mochila">
+            Mochila
+          </button>
+        </div>
         <div id="coleccion" hidden>
           <div class="fila">
             <h2>Mis piezas</h2>
@@ -484,6 +501,35 @@
             <button id="primera" class="enlace">Añadir mi primera pieza</button>
           </div>
         </div>
+        <section id="firmas" hidden>
+          <h2>Invitados y firmas</h2>
+          <p id="avisoFirmas" class="peque"></p>
+          <div class="controles-firmas">
+            <input
+              id="buscarFirma"
+              type="search"
+              autocomplete="off"
+              placeholder="Artista, obra, saga o ciudad"
+              aria-label="Buscar invitados por artista, obra, saga o ciudad"
+            />
+            <select id="eventoFirma" aria-label="Filtrar por evento"></select>
+          </div>
+          <label class="check"
+            ><input id="soloMias" type="checkbox" />Solo coincidencias con mis
+            piezas</label
+          >
+          <p id="totalFirmas" role="status" class="peque"></p>
+          <div id="invitados"></div>
+        </section>
+        <section id="mochila" hidden>
+          <h2>Mi mochila</h2>
+          <p>
+            Marca las piezas que ya tienes preparadas para cada evento. Al
+            conseguir la firma, abre la pieza y marca «Ya tengo la firma».
+          </p>
+          <div id="equipaje"></div>
+          <button id="buscarPiezas" class="enlace">Ver mis piezas</button>
+        </section>
       </section>
       <details id="privacidad">
         <summary>Privacidad y uso de tus fotos</summary>
