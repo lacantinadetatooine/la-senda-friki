@@ -38,24 +38,12 @@ FUENTES = {
 }
 
 # Datos editoriales comprobados en los perfiles. No generan asistencias por sí solos.
-PERFILES = {
-    "tim-dry": ("Actor y músico", ["El retorno del Jedi", "Xtro"]),
-    "simon-williamson": (
-        "Actor y titiritero",
-        ["El retorno del Jedi", "Cristal oscuro", "La tienda de los horrores"],
-    ),
-    "camilo-garcia": (
-        "Actor y director de doblaje",
-        ["Star Wars", "El Señor de los Anillos"],
-    ),
-    "yoshitaka-amano": (
-        "Artista",
-        ["Final Fantasy", "Vampire Hunter D", "Angel’s Egg"],
-    ),
-    "masafumi-takada": (
-        "Compositor",
-        ["Danganronpa", "No More Heroes", "Digimon Story"],
-    ),
+FUNCIONES = {
+    "tim-dry": "Actor y músico",
+    "simon-williamson": "Actor y titiritero",
+    "camilo-garcia": "Actor y director de doblaje",
+    "yoshitaka-amano": "Artista",
+    "masafumi-takada": "Compositor",
 }
 # En Japan Weekend algunas cabeceras se actualizan antes que los perfiles.
 # Las coincidencias nuevas pasan al informe hasta verificar su edición.
@@ -80,13 +68,11 @@ def persona(nombre, fuente, funcion="", firma=None):
     ):
         raise ValueError("Nombre sin identificar")
     ident = clave(nombre)
-    perfil, obras = PERFILES.get(ident, ("", []))
     return dict(
         id=ident,
         nombre=nombre,
         alias=[],
-        funcion=funcion or perfil,
-        obras=obras,
+        funcion=funcion or FUNCIONES.get(ident, ""),
         fuente=fuente,
         firma=firma,
     )

@@ -77,6 +77,11 @@ def main() -> None:
         if estado and estado not in ESTADOS_VALIDOS:
             errores.append(f"[{etiqueta}] estado inválido: {estado}.")
 
+        # El catálogo de créditos se consulta únicamente en el servicio privado.
+        for invitado in ev.get("invitados") or []:
+            if isinstance(invitado, dict) and {"obras", "sagas", "creditos"} & invitado.keys():
+                errores.append(f"[{etiqueta}] hay créditos privados en la agenda pública.")
+
         enlace = str(ev.get("enlaceExterno") or "").strip()
         if enlace and not enlace.startswith("https://"):
             errores.append(f"[{etiqueta}] enlaceExterno debe empezar por https:// ({enlace}).")
