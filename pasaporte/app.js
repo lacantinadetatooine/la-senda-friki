@@ -1,0 +1,772 @@
+import { url, clavePublica } from "./config.js";
+const $ = (id) => document.getElementById(id);
+const show = (id, visible = true) => ($(id).hidden = !visible);
+const txt = (id, text) => ($(id).textContent = text);
+const icon = (name) => $("ico-" + name).content.cloneNode(true);
+const campo = (form, n) => $(form).elements.namedItem(n);
+const el = (tag, text, clase) => {
+  const a = document.createElement(tag);
+  if (text != null) a.textContent = text;
+  if (clase) a.className = clase;
+  return a;
+};
+const clases = {
+  comic: ["Cómic", "book-open"],
+  funko: ["Funko", "box"],
+  carta: ["Carta", "layers"],
+};
+const pagina = new URL("pasaporte.html", location.href).href;
+let api,
+  usuario,
+  perfil,
+  agenda = [],
+  piezas = [],
+  modo = "entrar",
+  google = false,
+  edicion,
+  tipo,
+  filtro = "",
+  fotoNueva,
+  version = 0,
+  editorId = 0;
+let ocupado = false,
+  leyendo = false;
+try {
+  document.documentElement.classList.toggle(
+    "dark",
+    localStorage.getItem("lsf-theme") === "dark",
+  );
+} catch {}
+function aviso(texto = "", error = false) {
+  const a = $("alerta");
+  (
+    document.querySelector("dialog[open]") || document.querySelector("main")
+  ).prepend(a);
+  a.textContent = texto;
+  a.classList.toggle("error", error);
+  a.hidden = !texto;
+}
+function mensaje(e) {
+  const s = e.message || "";
+  if (s.includes("invitacion_invalida"))
+    return "El código no es válido para tu cuenta, ya se usó o ha caducado.";
+  if (s.includes("acceso_existente")) return "El pasaporte ya está activo.";
+  if (s.includes("limite_piezas"))
+    return "Has alcanzado el límite de 30 piezas de esta primera versión.";
+  if (e.code === "42501")
+    return "Tu acceso al pasaporte no está activo. Consulta Mi cuenta.";
+  if (e.code === "invalid_credentials")
+    return "Revisa tu correo y contraseña de La Senda Friki.";
+  if (e.code === "email_not_confirmed")
+    return "Confirma tu dirección de correo antes de entrar.";
+  if (
+    e.code === "email_address_not_authorized" ||
+    e.code === "unexpected_failure" ||
+    s.includes("sending")
+  )
+    return "El servicio de correo está en pruebas y solo admite direcciones autorizadas.";
+  if (e.status === 429)
+    return "Se ha alcanzado el límite de intentos. Espera antes de volver a probar.";
+  if (e.code === "weak_password")
+    return "Usa una contraseña más larga y difícil de adivinar.";
+  if (e.code === "same_password")
+    return "Elige una contraseña distinta a la anterior.";
+  if (e.code === "session_not_found" || e.status === 401)
+    return "Vuelve a iniciar sesión para continuar.";
+  return (
+    e.publico ||
+    "No se ha podido completar la operación. Revisa la conexión e inténtalo de nuevo."
+  );
+}
+async function tarea(fn) {
+  if (ocupado) return;
+  ocupado = true;
+  aviso();
+  const controles = [...document.querySelectorAll("button:not(:disabled)")];
+  controles.forEach((b) => (b.disabled = true));
+  try {
+    await fn();
+  } catch (e) {
+    if (e.code === "42501") {
+      limpiar();
+      if (usuario) {
+        perfil = await rpc("lsf_cuenta").catch(() => ({ plan: "gratis" }));
+        cabecera();
+      }
+    }
+    aviso(mensaje(e), true);
+  } finally {
+    ocupado = false;
+    controles.forEach((b) => (b.disabled = false));
+    $("vaciar").disabled = $("confirmarBorrado").value !== "BORRAR";
+    $("guardar").disabled = leyendo;
+  }
+}
+async function rpc(func, params = {}) {
+  const { data, error } = await api.rpc(func, params);
+  if (error) throw error;
+  return data;
+}
+const pasaporte = (accion, pieza = {}) =>
+  rpc("lsf_pasaporte", { accion, pieza });
+const activo = () => ["beta", "premium"].includes(perfil?.plan);
+function limpiar() {
+  version++;
+  editorId++;
+  piezas = [];
+  edicion = null;
+  fotoNueva = undefined;
+  filtro = "";
+  $("estado").value = "";
+  for (const d of document.querySelectorAll("dialog[open]")) d.close();
+  for (const id of ["pieza", "auth", "perfil", "canjear"]) $(id).reset();
+  for (const id of ["lista", "opciones"]) $(id).replaceChildren();
+  for (const id of ["correo", "vigencia", "saludo", "recuento", "plan"])
+    txt(id, "");
+  $("confirmarBorrado").value = "";
+  $("foto").removeAttribute("src");
+  show("foto", false);
+  show("zona", false);
+  show("cuenta", false);
+}
+function acceso(pantalla = "entrar") {
+  modo = pantalla;
+  const nueva = modo === "registro",
+    recuperar = modo === "recuperar",
+    clave = modo === "clave";
+  show("carga", false);
+  show("entrada");
+  show("zona", false);
+  show("cuenta", false);
+  show("autenticacion");
+  show("tabs", !recuperar && !clave);
+  show("olvido", !clave);
+  show("labelEmail", !clave);
+  show("labelClave", !recuperar);
+  show("google", google && !recuperar && !clave);
+  show("separador", !$("google").hidden);
+  show("beta", nueva || recuperar);
+  for (const id of ["entrar", "registro"])
+    $(id).setAttribute("aria-pressed", String(modo === id));
+  txt(
+    "olvido",
+    recuperar || nueva ? "Volver a entrar" : "He olvidado mi contraseña",
+  );
+  txt(
+    "tituloAuth",
+    nueva
+      ? "Crea tu cuenta"
+      : recuperar
+        ? "Recupera el acceso"
+        : clave
+          ? "Elige otra contraseña"
+          : "Entra en tu cuenta",
+  );
+  txt(
+    "infoAuth",
+    nueva
+      ? "La cuenta es gratuita. El pasaporte requiere Premium o invitación."
+      : recuperar
+        ? "Te enviaremos un enlace si la cuenta está registrada."
+        : clave
+          ? "Elige al menos 10 caracteres."
+          : "Usa tu correo y la contraseña de La Senda Friki.",
+  );
+  txt(
+    "enviar",
+    nueva
+      ? "Crear cuenta"
+      : recuperar
+        ? "Enviar enlace"
+        : clave
+          ? "Guardar contraseña"
+          : "Entrar",
+  );
+  const pass = campo("auth", "clave");
+  pass.disabled = recuperar;
+  pass.value = "";
+  pass.type = "password";
+  pass.autocomplete = nueva || clave ? "new-password" : "current-password";
+  pass.minLength = nueva || clave ? 10 : 1;
+  pass.placeholder = nueva || clave ? "Mínimo 10 caracteres" : "Tu contraseña";
+  campo("auth", "email").disabled = clave;
+  $("ver").replaceChildren(icon("eye"));
+  $("ver").setAttribute("aria-label", "Mostrar contraseña");
+}
+function cabecera() {
+  show("carga", false);
+  show("entrada", false);
+  show("zona");
+  show("cuenta");
+  txt("saludo", perfil.alias ? "Hola, " + perfil.alias : "Mi colección");
+  txt(
+    "plan",
+    { beta: "Beta", premium: "Premium", gratis: "Gratis" }[perfil.plan],
+  );
+  show("bloqueado", !activo());
+  show("coleccion", activo());
+  txt(
+    "recuento",
+    activo()
+      ? piezas.length +
+          " piezas · " +
+          piezas.filter((p) => p.firmada).length +
+          " firmadas"
+      : "Cuenta gratuita",
+  );
+}
+async function refrescar() {
+  const n = ++version;
+  const datos = await rpc("lsf_cuenta");
+  if (n !== version) return;
+  perfil = datos;
+  const lista = activo() ? await pasaporte("lista") : [];
+  if (n !== version) return;
+  piezas = lista;
+  cabecera();
+  pintar();
+}
+async function iniciar() {
+  const { data, error } = await api.auth.getUser();
+  if (error || !data.user) {
+    limpiar();
+    acceso();
+    return;
+  }
+  usuario = data.user;
+  await refrescar();
+}
+async function salir() {
+  const { error } = await api.auth.signOut({ scope: "local" });
+  if (error) throw error;
+  limpiar();
+  usuario = null;
+  perfil = null;
+  acceso();
+  aviso("Has cerrado la sesión.");
+}
+$("entrar").onclick = () => {
+  aviso();
+  acceso();
+};
+$("registro").onclick = () => {
+  aviso();
+  acceso("registro");
+};
+$("olvido").onclick = () => {
+  aviso();
+  acceso(modo === "entrar" ? "recuperar" : "entrar");
+};
+$("ver").onclick = () => {
+  const p = campo("auth", "clave");
+  const visible = p.type === "password";
+  p.type = visible ? "text" : "password";
+  $("ver").replaceChildren(icon(visible ? "eye-off" : "eye"));
+  $("ver").setAttribute(
+    "aria-label",
+    visible ? "Ocultar contraseña" : "Mostrar contraseña",
+  );
+};
+$("google").onclick = () =>
+  tarea(async () => {
+    const { error } = await api.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: pagina },
+    });
+    if (error) throw error;
+  });
+$("auth").onsubmit = (e) => {
+  e.preventDefault();
+  tarea(async () => {
+    const email = campo("auth", "email").value.trim(),
+      password = campo("auth", "clave").value;
+    if (modo === "clave") {
+      const { error } = await api.auth.updateUser({ password });
+      if (error) throw error;
+      await salir();
+      aviso("Contraseña guardada. Entra de nuevo.");
+      return;
+    }
+    if (modo === "recuperar") {
+      const { error } = await api.auth.resetPasswordForEmail(email, {
+        redirectTo: pagina,
+      });
+      if (error) throw error;
+      acceso();
+      aviso(
+        "Si existe una cuenta, recibirás un enlace. Ábrelo en este navegador.",
+      );
+      return;
+    }
+    if (modo === "registro") {
+      const { data, error } = await api.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: pagina },
+      });
+      if (error) throw error;
+      if (!data.session) {
+        acceso();
+        aviso(
+          "Comprueba tu correo y abre el enlace de confirmación. Si ya tenías cuenta, entra con tu contraseña.",
+        );
+        return;
+      }
+    } else {
+      const { error } = await api.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+    $("auth").reset();
+    await iniciar();
+  });
+};
+$("salir").onclick = () => tarea(salir);
+function ajustes() {
+  aviso();
+  txt("correo", usuario.email);
+  txt(
+    "vigencia",
+    activo()
+      ? $("plan").textContent +
+          " hasta el " +
+          new Date(perfil.hasta).toLocaleDateString("es-ES")
+      : "Cuenta gratuita",
+  );
+  campo("perfil", "alias").value = perfil.alias;
+  for (const n of ["avisos", "semanal"]) campo("perfil", n).checked = perfil[n];
+  $("eventos").open = perfil.avisos;
+  $("opciones").replaceChildren();
+  for (const ev of agenda) {
+    const l = el("label", null, "check"),
+      i = el("input");
+    i.type = "checkbox";
+    i.value = ev.id;
+    i.checked = perfil.eventos.includes(ev.id);
+    l.append(i, ev.nombre);
+    $("opciones").append(l);
+  }
+  $("confirmarBorrado").value = "";
+  $("canjear").reset();
+  $("vaciar").disabled = true;
+  $("ajustes").querySelector(".peligro").open = false;
+  $("ajustes").showModal();
+}
+$("cuenta").onclick = $("configurar").onclick = ajustes;
+campo("perfil", "avisos").onchange = (e) => {
+  $("eventos").open = e.target.checked;
+};
+$("perfil").onsubmit = (e) => {
+  e.preventDefault();
+  tarea(async () => {
+    const cambios = campo("perfil", "avisos").checked;
+    const seguidos = agenda.length
+      ? [...$("opciones").querySelectorAll("input:checked")].map((i) => i.value)
+      : perfil.eventos;
+    if (cambios && !seguidos.length) {
+      $("eventos").open = true;
+      aviso("Elige al menos un evento para recibir sus cambios.", true);
+      return;
+    }
+    await rpc("lsf_preferencias", {
+      apodo: campo("perfil", "alias").value.trim(),
+      cambios,
+      boletin: campo("perfil", "semanal").checked,
+      seguidos,
+    });
+    $("ajustes").close();
+    await refrescar();
+    aviso("Preferencias guardadas.");
+  });
+};
+$("confirmarBorrado").oninput = (e) =>
+  ($("vaciar").disabled = e.target.value !== "BORRAR");
+$("vaciar").onclick = () =>
+  tarea(async () => {
+    await rpc("lsf_vaciar_pasaporte", {
+      confirmacion: $("confirmarBorrado").value,
+    });
+    $("ajustes").close();
+    await refrescar();
+    aviso("Colección eliminada.");
+  });
+function grupo(id, valor, seleccion) {
+  $(id).replaceChildren();
+  for (const key of id === "tipos"
+    ? ["", ...Object.keys(clases)]
+    : Object.keys(clases)) {
+    const btn = el("button");
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(valor === key));
+    if (id === "categorias") btn.append(icon(clases[key][1]));
+    btn.append(key ? clases[key][0] + (id === "tipos" ? "s" : "") : "Todo");
+    btn.onclick = () => seleccion(key);
+    $(id).append(btn);
+  }
+}
+const eventoNombre = (id) => agenda.find((e) => e.id === id)?.nombre || id;
+function pintar() {
+  const v = ++version;
+  $("lista").replaceChildren();
+  if (!activo()) return;
+  grupo("tipos", filtro, (key) => {
+    filtro = key;
+    pintar();
+  });
+  show("filtros", piezas.length);
+  show("vacio", !piezas.length);
+  const pendientes = [];
+  const estado = $("estado").value;
+  for (const p of piezas) {
+    if (
+      (filtro && p.tipo !== filtro) ||
+      (estado && p.firmada !== (estado === "firmada"))
+    )
+      continue;
+    const b = el("button", null, "tarjeta"),
+      poster = el("span", null, "poster"),
+      datos = el("span", null, "info");
+    poster.append(icon(clases[p.tipo][1]));
+    datos.append(
+      el(
+        "em",
+        clases[p.tipo][0] + " · " + (p.firmada ? "Firmada" : "Por firmar"),
+      ),
+      el("strong", p.titulo),
+    );
+    for (const texto of [p.obra, p.firma, eventoNombre(p.evento)])
+      if (texto) datos.append(el("span", texto));
+    b.append(poster, datos);
+    b.onclick = () => abrir(p);
+    $("lista").append(b);
+    if (p.conFoto) pendientes.push({ p, poster });
+  }
+  if (piezas.length && !$("lista").children.length)
+    $("lista").append(el("p", "No hay piezas con estos filtros."));
+  async function cargarFotos() {
+    while (pendientes.length && v === version) {
+      const { p, poster } = pendientes.shift();
+      try {
+        const foto = await pasaporte("foto", { id: p.id });
+        if (v !== version) return;
+        if (foto) {
+          const img = el("img");
+          img.src = foto;
+          img.alt = "";
+          poster.replaceChildren(img);
+        }
+      } catch (e) {
+        if (v === version && e.code === "42501") {
+          limpiar();
+          perfil = { plan: "gratis" };
+          cabecera();
+          return;
+        }
+        if (v === version)
+          poster.replaceChildren(el("small", "Foto no disponible"));
+      }
+    }
+  }
+  for (let i = 0; i < 3; i++) cargarFotos();
+}
+$("estado").onchange = pintar;
+function categoria(key) {
+  tipo = key;
+  grupo("categorias", tipo, categoria);
+}
+function previsualizar(src) {
+  const img = $("foto");
+  if (src) img.src = src;
+  else img.removeAttribute("src");
+  show("foto", !!src);
+  show("quitar", !!src);
+}
+async function abrir(p = null) {
+  aviso();
+  const id = ++editorId;
+  edicion = p;
+  fotoNueva = undefined;
+  leyendo = false;
+  $("pieza").reset();
+  categoria(p?.tipo || "comic");
+  txt("titEditor", p ? "Editar pieza" : "Nueva pieza");
+  show("eliminar", !!p);
+  for (const key of ["titulo", "obra", "firma"])
+    campo("pieza", key).value = p?.[key] || "";
+  campo("pieza", "firmada").checked = !!p?.firmada;
+  const sel = campo("pieza", "evento");
+  sel.replaceChildren(new Option("Sin evento asignado", ""));
+  for (const ev of agenda) sel.add(new Option(ev.nombre, ev.id));
+  if (p?.evento && !agenda.some((e) => e.id === p.evento))
+    sel.add(new Option(p.evento, p.evento));
+  sel.value = p?.evento || "";
+  previsualizar(null);
+  txt("estadoFoto", "Foto opcional. Se reducirá antes de guardarla.");
+  $("guardar").disabled = false;
+  $("editor").showModal();
+  $("editor").scrollTop = 0;
+  if (p?.conFoto) {
+    try {
+      const foto = await pasaporte("foto", { id: p.id });
+      if (id === editorId && fotoNueva === undefined && !leyendo)
+        previsualizar(foto);
+    } catch {
+      if (id === editorId && fotoNueva === undefined)
+        txt(
+          "estadoFoto",
+          "No se pudo mostrar la foto. Se conservará al guardar.",
+        );
+    }
+  }
+}
+$("nueva").onclick = $("primera").onclick = () => abrir();
+$("hacer").onclick = () => $("camara").click();
+$("elegir").onclick = () => $("archivo").click();
+$("quitar").onclick = () => {
+  fotoNueva = null;
+  previsualizar(null);
+  txt("estadoFoto", "Se quitará la foto cuando guardes.");
+};
+async function reducir(file) {
+  if (
+    !file.type.startsWith("image/") ||
+    file.type.includes("svg") ||
+    file.size > 20 * 1024 * 1024
+  )
+    throw Error();
+  const img = new Image(),
+    src = URL.createObjectURL(file);
+  try {
+    img.src = src;
+    await img.decode();
+    if (!img.naturalWidth || img.naturalWidth * img.naturalHeight > 55000000)
+      throw Error();
+    const lienzo = document.createElement("canvas"),
+      ctx = lienzo.getContext("2d", { alpha: false });
+    for (const [lado, calidad] of [
+      [1200, 0.86],
+      [960, 0.8],
+      [800, 0.73],
+      [640, 0.7],
+      [480, 0.6],
+    ]) {
+      const factor = Math.min(
+        1,
+        lado / Math.max(img.naturalWidth, img.naturalHeight),
+      );
+      lienzo.width = Math.max(1, Math.round(img.naturalWidth * factor));
+      lienzo.height = Math.max(1, Math.round(img.naturalHeight * factor));
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+      ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      const uri = lienzo.toDataURL("image/jpeg", calidad);
+      if (uri.length < 180000 && uri.startsWith("data:image/jpeg;base64,"))
+        return uri;
+    }
+    throw Error();
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+}
+for (const id of ["camara", "archivo"])
+  $(id).onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    const actual = editorId;
+    leyendo = true;
+    for (const key of ["guardar", "hacer", "elegir", "quitar"])
+      $(key).disabled = true;
+    txt("estadoFoto", "Preparando la foto…");
+    try {
+      const foto = await reducir(file);
+      if (actual !== editorId) return;
+      fotoNueva = foto;
+      previsualizar(foto);
+      txt("estadoFoto", "Foto lista. Se subirá al guardar la pieza.");
+    } catch {
+      if (actual === editorId)
+        txt(
+          "estadoFoto",
+          "No se ha podido abrir. Prueba con un JPG o PNG de hasta 20 MB.",
+        );
+    } finally {
+      if (actual === editorId) {
+        leyendo = false;
+        for (const key of ["guardar", "hacer", "elegir", "quitar"])
+          $(key).disabled = false;
+      }
+    }
+  };
+$("pieza").onsubmit = (e) => {
+  e.preventDefault();
+  if (leyendo) return;
+  tarea(async () => {
+    const pieza = {
+      tipo,
+      id: edicion?.id,
+      firmada: campo("pieza", "firmada").checked,
+      foto: fotoNueva,
+    };
+    for (const n of ["titulo", "obra", "firma", "evento"])
+      pieza[n] = campo("pieza", n).value.trim();
+    if (!pieza.titulo) {
+      aviso("Escribe el nombre de la pieza.", true);
+      return;
+    }
+    await pasaporte("guardar", pieza);
+    $("editor").close();
+    filtro = "";
+    $("estado").value = "";
+    await refrescar();
+    aviso("Pieza guardada.");
+  });
+};
+$("eliminar").onclick = () => {
+  if (edicion && confirm("¿Eliminar esta pieza y su foto?"))
+    tarea(async () => {
+      await pasaporte("borrar", { id: edicion.id });
+      $("editor").close();
+      await refrescar();
+      aviso("Pieza eliminada.");
+    });
+};
+for (const d of document.querySelectorAll("dialog")) {
+  d.querySelector("[data-close]").onclick = () => {
+    if (!ocupado) d.close();
+  };
+  d.oncancel = (e) => {
+    if (ocupado) e.preventDefault();
+  };
+  d.onclose = () => {
+    if (d.contains($("alerta"))) aviso();
+    if (d.id === "editor") {
+      editorId++;
+      edicion = null;
+      fotoNueva = undefined;
+      previsualizar(null);
+      $("pieza").reset();
+      leyendo = false;
+      for (const key of ["guardar", "hacer", "elegir", "quitar"])
+        $(key).disabled = false;
+    }
+  };
+}
+async function arranque() {
+  if (!url || !clavePublica) {
+    show("carga", false);
+    show("entrada");
+    show("pendiente");
+    return;
+  }
+  const parametros = new URLSearchParams(location.search);
+  const code = parametros.get("code");
+  if (location.search || location.hash)
+    history.replaceState(null, "", location.pathname);
+  const store = (k) =>
+    k.includes("code-verifier") ? localStorage : sessionStorage;
+  api = window.supabase.createClient(url, clavePublica, {
+    auth: {
+      flowType: "pkce",
+      detectSessionInUrl: false,
+      storageKey: "lsf-pasaporte-v1",
+      storage: {
+        getItem: (k) => store(k).getItem(k),
+        setItem: (k, v) => store(k).setItem(k, v),
+        removeItem: (k) => store(k).removeItem(k),
+      },
+    },
+  });
+  const eventos = fetch("data/eventos.json", {
+    signal: AbortSignal.timeout(10000),
+  })
+    .then((r) => r.json())
+    .then((data) => {
+      agenda = data.filter((e) => e.estado !== "CANCELADO");
+    })
+    .catch(() => {});
+  const ajustes = fetch(url + "/auth/v1/settings", {
+    headers: { apikey: clavePublica },
+    signal: AbortSignal.timeout(10000),
+  })
+    .then((r) => r.json())
+    .then((s) => {
+      google = !!s.external?.google;
+    })
+    .catch(() => {});
+  await Promise.all([eventos, ajustes]);
+  if (code) {
+    const { data, error } = await api.auth.exchangeCodeForSession(code);
+    if (error) {
+      acceso();
+      aviso(
+        "El enlace ha caducado o se abrió en otro navegador. Prueba a entrar o pide otro enlace.",
+        true,
+      );
+      return;
+    }
+    if (data.redirectType === "recovery") {
+      acceso("clave");
+      return;
+    }
+  }
+  if (parametros.has("error")) {
+    acceso();
+    aviso("No se pudo completar el acceso. Vuelve a intentarlo.", true);
+    return;
+  }
+  api.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_OUT") {
+      limpiar();
+      usuario = null;
+      perfil = null;
+      acceso();
+    }
+  });
+  const { data } = await api.auth.getSession();
+  if (data.session) await iniciar();
+  else acceso();
+}
+arranque().catch(() => {
+  limpiar();
+  acceso();
+  aviso(
+    "No se ha podido conectar con tu cuenta. Vuelve a intentarlo en unos instantes.",
+    true,
+  );
+});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) location.reload();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && usuario && !ocupado) {
+    rpc("lsf_cuenta")
+      .then((datos) => {
+        if (usuario && perfil?.plan !== datos.plan)
+          tarea(async () => {
+            limpiar();
+            await iniciar();
+          });
+      })
+      .catch((e) => {
+        if (e.status === 401 || e.code === "PGRST301") {
+          limpiar();
+          usuario = null;
+          acceso();
+        } else
+          aviso(
+            "Sin conexión. Conserva la pestaña abierta y vuelve a intentar guardar cuando tengas cobertura.",
+            true,
+          );
+      });
+  }
+});
+
+$("canjear").onsubmit = (e) => {
+  e.preventDefault();
+  tarea(async () => {
+    await rpc("lsf_activar_beta", { codigo: $("codigo").value.trim() });
+    $("canjear").reset();
+    await refrescar();
+    aviso("Ya puedes añadir tu primera pieza.");
+  });
+};
