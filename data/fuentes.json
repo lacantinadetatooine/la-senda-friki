@@ -4,7 +4,12 @@
     "\"salón del manga\" españa fechas",
     "\"comic con\" españa fechas",
     "\"japan weekend\" fechas",
-    "feria cómic españa 2027"
+    "feria cómic España {anio}",
+    "feria cómic España {siguiente}",
+    "Andorra (manga OR còmic OR cosplay) festival",
+    "Sant Julià de Lòria saló manga Andorra",
+    "Merkachusta",
+    "Barcelona Halloween (bruixes OR brujas) festival"
   ],
   "eventos_anuales_fijos": [
     {

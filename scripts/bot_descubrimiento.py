@@ -64,6 +64,21 @@ def extraer_titulo_html(html):
     return re.sub(r"\s+", " ", match.group(1)).strip()
 
 
+def relevante(titulo, anio):
+    titulo = titulo.casefold()
+    fechas = re.findall(r"\b20\d{2}\b", titulo)
+    if fechas and max(map(int, fechas)) < anio:
+        return False
+    if re.search(r"país invitado|a una hora de|monterrey|mé[jx]ico|argentina|chile|colombia|san diego comic.con internacional", titulo):
+        return False
+    if "merkachusta" in titulo:
+        return True
+    if "barcelona" in titulo and re.search(r"brujas|bruixes", titulo):
+        return bool(re.search(r"festival|fira|feria", titulo))
+    return bool(re.search(r"sal[oóò]|convenci[oó]n|festival|feria|fira|comic con|japan weekend|expo|freakcon|ficzone", titulo)
+                and re.search(r"c[oóò]mic|manga|anime|cosplay|japan weekend|freakcon|ficzone", titulo))
+
+
 def ejecutar_barrido():
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     fuentes = cargar_json(FUENTES_PATH, {"busquedas_rss": [], "eventos_anuales_fijos": []})
@@ -71,8 +86,11 @@ def ejecutar_barrido():
     pendientes = cargar_json(PENDIENTES_PATH, [])
 
     ids_existentes = {p.get("id_temporal") for p in pendientes}
-    enlaces_oficiales = {e.get("enlaceExterno", "").rstrip("/").lower() for e in eventos if e.get("enlaceExterno")}
-
+    anio_actual = datetime.now(timezone.utc).year
+    ediciones = {(e.get("enlaceExterno", "").rstrip("/").lower(), e["fechaInicioISO"][:4])
+                 for e in eventos}
+    enlaces_rss = {p.get("fuente") for p in pendientes if p.get("tipo_alerta") == "noticia_rss"}
+    rss_ok = 0
     nuevos = []
     errores = []
     revisados_fijos = 0
@@ -81,6 +99,8 @@ def ejecutar_barrido():
 
     # 1. Vigilancia de eventos anuales fijos
     for ev in fuentes.get("eventos_anuales_fijos", []):
+        if not ev.get("automatizar"):
+            continue
         revisados_fijos += 1
         url = ev.get("url_oficial", "").strip()
         if not url:
@@ -90,12 +110,13 @@ def ejecutar_barrido():
             titulo_web = extraer_titulo_html(html)
             print(f"[OK {status}] {ev['nombre']} -> {titulo_web[:70]}")
 
-            # Si menciona un año nuevo (2027 o 2028) lo metemos en pendientes para revisar fechas
-            anio_match = re.search(r"\b(2027|2028)\b", titulo_web)
-            if anio_match:
-                anio = anio_match.group(1)
+            for anio in sorted(set(re.findall(r"\b20[0-9]{2}\b", titulo_web))):
+                if not anio_actual <= int(anio) <= anio_actual + 2:
+                    continue
+                if int(anio) == anio_actual and ev["mes_habitual"] < datetime.now(timezone.utc).month:
+                    continue
                 id_temp = f"fijo-{ev['id_base']}-{anio}"
-                if id_temp not in ids_existentes and url.rstrip("/").lower() not in enlaces_oficiales:
+                if id_temp not in ids_existentes and (url.rstrip("/").lower(), anio) not in ediciones:
                     alerta = {
                         "id_temporal": id_temp,
                         "tipo_alerta": "edicion_detectada",
@@ -108,7 +129,7 @@ def ejecutar_barrido():
                             "ciudad": ev["ciudad"],
                             "mesIdx": ev["mes_habitual"] - 1,
                             "enlaceExterno": url,
-                            "invitados_confirmados": []
+                            "invitados": []
                         }
                     }
                     pendientes.append(alerta)
@@ -123,8 +144,16 @@ def ejecutar_barrido():
     print("\n--- Buscando novedades en RSS ---")
     for consulta in fuentes.get("busquedas_rss", []):
         try:
+            consulta = consulta.format(anio=anio_actual, siguiente=anio_actual + 1)
             resultados = buscar_google_news_rss(consulta)
+            rss_ok += 1
             for item in resultados:
+                titulo = item["titulo"].casefold()
+                if item["enlace"] in enlaces_rss or re.search(r"\b(gana|ganador|palmarés|reseña|crónica)\b", titulo):
+                    continue
+                if not relevante(titulo, anio_actual):
+                    continue
+                enlaces_rss.add(item["enlace"])
                 id_temp = f"rss-{generar_id(item['titulo'])}"
                 if id_temp not in ids_existentes:
                     alerta = {
@@ -150,11 +179,16 @@ def ejecutar_barrido():
     resumen = {
         "fecha_ejecucion": ahora,
         "salones_fijos_revisados": revisados_fijos,
+        "rss_ok": rss_ok,
         "nuevas_alertas": len(nuevos),
         "total_pendientes": len(pendientes),
         "errores": errores
     }
     guardar_json(LOG_PATH, resumen)
+    if not rss_ok:
+        raise SystemExit("Ninguna consulta RSS completada")
+    if errores:
+        print(f"::warning::{len(errores)} errores en el descubrimiento")
 
     print(f"\n=== Fin del barrido: {len(nuevos)} alertas nuevas | {len(errores)} errores ===")
 

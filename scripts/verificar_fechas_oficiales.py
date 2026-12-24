@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 RUTA_EVENTOS = "data/eventos.json"
 RUTA_FALLOS = "logs/fallos_verificacion.json"
-FALLOS_PARA_DEGRADAR = 2
+FALLOS_PARA_AVISAR = 2
 
 ESTADOS_PROTEGIDOS = {"CANCELADO", "APLAZADO"}
 
@@ -85,13 +85,39 @@ def extraer_texto_completo(soup: BeautifulSoup) -> str:
     return re.sub(r"\s+", " ", texto)
 
 
-def fechas_en_jsonld(soup: BeautifulSoup, ini_iso: str, fin_iso: str) -> bool:
-    for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
-        raw = script.string or ""
-        if ini_iso in raw:
-            if not fin_iso or fin_iso == ini_iso or fin_iso in raw:
+def objetos_evento(obj):
+    if isinstance(obj, list):
+        for item in obj:
+            yield from objetos_evento(item)
+    elif isinstance(obj, dict):
+        tipos = obj.get("@type", [])
+        if isinstance(tipos, str):
+            tipos = [tipos]
+        if isinstance(tipos, list) and any(str(t).endswith("Event") for t in tipos):
+            yield obj
+        for valor in obj.values():
+            yield from objetos_evento(valor)
+
+
+def fechas_en_jsonld(soup, ini_iso, fin_iso):
+    for script in soup.find_all("script", type="application/ld+json"):
+        try:
+            datos = json.loads(script.string or "")
+        except ValueError:
+            continue
+        for evento in objetos_evento(datos):
+            inicio = str(evento.get("startDate"))[:10]
+            fin = str(evento.get("endDate") or inicio)[:10]
+            if (inicio, fin) == (ini_iso, fin_iso):
+                estado = str(evento.get("eventStatus", "")).split("/")[-1]
+                if estado in {"EventCancelled", "EventPostponed", "EventRescheduled"}:
+                    raise CambioDetectado(estado)
                 return True
     return False
+
+
+class CambioDetectado(Exception):
+    pass
 
 
 def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
@@ -100,11 +126,11 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
     d1, d2 = d_ini.day, d_fin.day
     meses_pat = "|".join(MESES[m_ini])
 
-    if d_ini.isoformat() in texto:
+    if d_ini == d_fin and d_ini.isoformat() in texto:
         return True, f"ISO {d_ini.isoformat()}"
 
     num_pat = rf"\b0?{d1}\s*[/\-\.]\s*0?{m_ini}\s*[/\-\.]\s*{anio}\b"
-    if re.search(num_pat, texto):
+    if d_ini == d_fin and re.search(num_pat, texto):
         return True, f"numérico {d1}/{m_ini}/{anio}"
 
     if d1 != d2 and d_ini.month == d_fin.month:
@@ -118,7 +144,7 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
         if re.search(rango_pat, texto):
             return True, f"rango textual {d1}-{d2} ({m_ini}/{anio})"
 
-    if d1 == d2:
+    if d_ini == d_fin:
         unico_pat = (
             rf"\b0?{d1}\b(?:\s*(?:de|d'|del|of))?\s*(?:{meses_pat})\b.{{0,25}}\b{anio}\b"
         )
@@ -134,6 +160,36 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
             return True, f"rango entre meses ({d1}/{m_ini} - {d2}/{d_fin.month}/{anio})"
 
     return False, "no encontrada en la web oficial"
+
+
+def rango_en_cabecera(soup, inicio, fin):
+    """Solo se admite un rango sin año si la edición se puede corroborar."""
+    if inicio >= fin or (inicio.year, inicio.month) != (fin.year, fin.month):
+        return False
+    meses = "|".join(MESES[inicio.month])
+    patron = (rf"^(?:del?\s+)?0?{inicio.day}\s*(?:al|a|[-–—])\s*0?{fin.day}"
+              rf"\s+(?:de\s+)?(?:{meses})\.?\s*(?:$|[·|•])")
+    cabeceras = [h.get_text(" ", strip=True).casefold() for h in soup.select("h1,h2,h3,h4,h5,h6")]
+    ediciones = set()
+    rango = False
+    for texto in cabeceras:
+        if re.search(r"\b(?:cancelad[oa]|aplazad[oa]|pospuest[oa])\b", texto):
+            return False
+        ediciones.update(re.findall(r"\b(?:carteles?|edición|edicio|edició|cartel oficial)\s+(20\d{2})\b", texto))
+        if re.match(patron, texto) and not re.search(r"\b20\d{2}\b", texto):
+            rango = True
+    return rango and ediciones == {str(inicio.year)}
+
+
+def es_pagina_visita(ruta):
+    return bool(re.search(r"/(?:visitar|visitantes|entradas|horarios|fechas|tickets)(?:/|$)", ruta.lower()))
+
+
+def corrobora_fin(soup, fin):
+    texto = soup.get_text(" ", strip=True)
+    fechas = set(re.findall(rf"\b0?{fin.day}/0?{fin.month}/(20\d{{2}})\b", texto))
+    return fechas == {str(fin.year)} and not re.search(
+        r"\b(?:cancelad[oa]|aplazad[oa]|pospuest[oa])\b", texto, re.I)
 
 
 def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, limite: int = 3) -> list[str]:
@@ -154,7 +210,7 @@ def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, 
             continue
 
         texto_enlace = (a.get_text(" ", strip=True) + " " + parsed.path).lower()
-        puntuacion = 0
+        puntuacion = 10 if es_pagina_visita(parsed.path) else 0
         if anio in texto_enlace:
             puntuacion += 3
         for kw in PALABRAS_SUBPAGINA:
@@ -186,6 +242,7 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
     if ok:
         return True, f"{motivo} en {url}"
 
+    rango = rango_en_cabecera(soup, d_ini, d_fin)
     subpaginas = buscar_subpaginas_relevantes(soup, r.url, str(d_ini.year), limite=3)
     for sub_url in subpaginas:
         time.sleep(0.8)
@@ -195,10 +252,16 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
             soup_sub = BeautifulSoup(rs.text, "html.parser")
             if fechas_en_jsonld(soup_sub, ini_iso, fin_iso):
                 return True, f"JSON-LD en {sub_url}"
+            if (rango and es_pagina_visita(urlparse(rs.url).path)
+                    and urlparse(rs.url).netloc == urlparse(r.url).netloc
+                    and corrobora_fin(soup_sub, d_fin)):
+                return True, f"rango en portada, edición {d_ini.year} y fecha final en {rs.url}"
             texto_sub = extraer_texto_completo(soup_sub)
             ok_sub, motivo_sub = confirmar_fecha_en_texto(texto_sub, d_ini, d_fin)
             if ok_sub:
                 return True, f"{motivo_sub} en {sub_url}"
+        except CambioDetectado:
+            raise
         except Exception:
             continue
 
@@ -245,8 +308,11 @@ def main():
 
         try:
             confirmado, motivo = verificar_url(url, d_ini, d_fin)
+        except CambioDetectado as e:
+            print(f"::warning::Revisar {ev_id} en {url} por {e}")
+            continue
         except Exception as e:
-            print(f"  [ERROR RED] Se mantiene {estado_actual or 'SIN ESTADO'} ({e})")
+            print(f"::warning::[ERROR RED] Se mantiene {estado_actual or 'SIN ESTADO'} ({e})")
             continue
 
         if confirmado:
@@ -262,12 +328,10 @@ def main():
             if estado_actual == "CONFIRMADO":
                 cuenta = fallos.get(ev_id, 0) + 1
                 fallos[ev_id] = cuenta
-                if cuenta >= FALLOS_PARA_DEGRADAR:
-                    ev["estado"] = "ORIENTATIVO"
-                    cambios += 1
-                    print(f"  [CAMBIO] CONFIRMADO -> ORIENTATIVO tras {cuenta} verificaciones sin fecha ({motivo})")
+                if cuenta >= FALLOS_PARA_AVISAR:
+                    print(f"::warning::{ev_id} conserva CONFIRMADO. Revisar {url} tras {cuenta} comprobaciones sin fecha")
                 else:
-                    print(f"  [AVISO] No encontrada ({cuenta}/{FALLOS_PARA_DEGRADAR}); se mantiene CONFIRMADO ({motivo})")
+                    print(f"  [AVISO] Se mantiene CONFIRMADO ({motivo})")
             else:
                 if estado_actual != "ORIENTATIVO":
                     ev["estado"] = "ORIENTATIVO"
