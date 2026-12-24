@@ -81,7 +81,7 @@ def extraer_fechas_candidatas(texto: str, hoy: date) -> list[tuple[date, date]]:
 
     # 2. Rangos en el mismo mes: "13 y 14 de febrero de 2027", "26-28 feb 2027"
     pat_rango = re.compile(
-        rf"\b(\d{{1,2}})\s*(?:al|a|y|i|and|\-|–|—|,)\s*(\d{{1,2}})\s*(?:de|d'|del|of)?\s*({PAT_MES})\b[^\d]{{0,15}}(20\d{{2}})\b"
+        rf"\b(\d{{1,2}})(?:\s*[-,–—]\s*\d{{1,2}})*\s*(?:al|a|y|i|and|\-|–|—|,)\s*(\d{{1,2}})\s*(?:de|d'|del|of)?\s*({PAT_MES})\b[^\d]{{0,15}}(20\d{{2}})\b"
     )
     for d1, d2, m, anio in pat_rango.findall(texto):
         a = int(anio)
@@ -175,22 +175,10 @@ def buscar_evento_existente(eventos: list[dict], fuente_id: str, url_fuente: str
 
 
 def main() -> None:
-    if not os.path.exists(RUTA_FUENTES):
-        print(f"[AVISO] No existe {RUTA_FUENTES}. Se omite parser.")
-        return
-
-    with open(RUTA_FUENTES, "r", encoding="utf-8") as f:
-        fuentes_raw = json.load(f)
-
-    if isinstance(fuentes_raw, dict):
-        fuentes = next(
-            (v for v in fuentes_raw.values() if isinstance(v, list)),
-            [],
-        )
-    elif isinstance(fuentes_raw, list):
-        fuentes = fuentes_raw
-    else:
-        fuentes = []
+    with open(RUTA_FUENTES, encoding="utf-8") as f:
+        fuentes = json.load(f)["eventos_anuales_fijos"]
+    if not isinstance(fuentes, list):
+        raise ValueError("Se esperaba una lista de fuentes")
 
     with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
         eventos = json.load(f)
@@ -199,11 +187,11 @@ def main() -> None:
     log = {
         "fecha_ejecucion": hoy.isoformat(),
         "fuentes_revisadas": 0,
-        "actualizados": [],
+        "propuestas": [],
         "sin_fechas_futuras": [],
         "errores": [],
     }
-    cambios = 0
+
 
     for fuente in fuentes:
         if not isinstance(fuente, dict):
@@ -212,11 +200,11 @@ def main() -> None:
             continue
 
         fuente_id = str(fuente.get("id_base") or fuente.get("id") or "").strip()
-        url = str(fuente.get("url") or fuente.get("enlaceExterno") or "").strip()
+        url = str(fuente.get("url_oficial") or fuente.get("url") or fuente.get("enlaceExterno") or "").strip()
         mes_habitual = fuente.get("mes_habitual")
 
         if not fuente_id or not url.startswith("https://"):
-            continue
+            raise ValueError(f"Fuente sin id o URL HTTPS: {fuente_id}")
 
         log["fuentes_revisadas"] += 1
         print(f"[Parser] {fuente_id} -> {url}")
@@ -239,46 +227,34 @@ def main() -> None:
             print("  [SIN FECHAS] No se encontraron fechas futuras.")
             continue
 
-        # Elegimos el rango más completo de la fecha más próxima
-        d_ini, d_fin = candidatas[0]
-        ev = buscar_evento_existente(eventos, fuente_id, url, d_ini)
-
-        if ev is not None:
-            estado_actual = str(ev.get("estado") or "").upper()
-            if not ev.get("fuenteId"):
-                ev["fuenteId"] = fuente_id
-                cambios += 1
-            if ev.get("estadoBloqueado") is True or estado_actual in ESTADOS_PROTEGIDOS:
-                print(f"  [PROTEGIDO] {ev.get('id')} no se modifica.")
+        # Una fecha de inscripción no debe desplazar la edición publicada.
+        for inicio, fin in candidatas:
+            if inicio == fin and any(a <= inicio <= b and a < b for a,b in candidatas):
                 continue
-            ini_nuevo = d_ini.isoformat()
-            fin_nuevo = d_fin.isoformat()
-            if ev.get("fechaInicioISO") != ini_nuevo or ev.get("fechaFinISO") != fin_nuevo:
-                ev["fechaInicioISO"] = ini_nuevo
-                ev["fechaFinISO"] = fin_nuevo
-                ev["estado"] = "ORIENTATIVO"
-                ev["ultimaActualizacion"] = hoy.isoformat()
-                cambios += 1
-                log["actualizados"].append({"id": ev.get("id"), "inicio": ini_nuevo, "fin": fin_nuevo})
-                print(f"  [ACTUALIZADO] {ev.get('id')} -> {ini_nuevo}..{fin_nuevo} (ORIENTATIVO)")
-            else:
-                print(f"  [OK] {ev.get('id')} ya coincide ({ini_nuevo}..{fin_nuevo}).")
-        else:
-            log["sin_fechas_futuras"].append(f"{fuente_id} (fecha detectada {d_ini.isoformat()} sin evento emparejado)")
-            print(f"  [NUEVA DETECTADA] {fuente_id}: {d_ini.isoformat()}..{d_fin.isoformat()} (no se duplica automáticamente).")
+            ev = buscar_evento_existente(eventos, fuente_id, url, inicio)
+            if ev and (ev.get("estadoBloqueado") or ev.get("estado") in ESTADOS_PROTEGIDOS):
+                continue
+            if ev and (ev["fechaInicioISO"], ev["fechaFinISO"]) == (inicio.isoformat(), fin.isoformat()):
+                continue
+            log["propuestas"].append({
+                "fuente": fuente_id, "url": url, "evento": ev["id"] if ev else None,
+                "tipo": "posible_cambio" if ev else "posible_edicion",
+                "inicio": inicio.isoformat(), "fin": fin.isoformat(),
+                "confianza": "requiere_revision"
+            })
 
     os.makedirs(os.path.dirname(RUTA_LOG), exist_ok=True)
     with open(RUTA_LOG, "w", encoding="utf-8") as f:
         json.dump(log, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    if cambios > 0:
-        with open(RUTA_EVENTOS, "w", encoding="utf-8") as f:
-            json.dump(eventos, f, ensure_ascii=False, indent=2)
-            f.write("\n")
-        print(f"Guardado {RUTA_EVENTOS} con {cambios} actualización(es).")
-    else:
-        print("Parser finalizado sin cambios en eventos.json.")
+    revisadas = log["fuentes_revisadas"]
+    errores = len(log["errores"])
+    print(f"{revisadas} fuentes, {errores} errores, {len(log['propuestas'])} propuestas")
+    if revisadas <= errores:
+        raise SystemExit("Ninguna fuente revisada con éxito")
+    if errores:
+        print(f"::warning::{errores} fuentes fallidas. Consulta logs/ultimo_parser.json")
 
 
 if __name__ == "__main__":

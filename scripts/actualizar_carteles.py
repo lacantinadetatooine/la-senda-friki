@@ -64,24 +64,9 @@ def es_cartel_no_confirmado(ev: dict, url_img: str, texto_extra: str, anio_event
     muestra = f"{url_limpia} {texto_extra}"
     anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
 
-    if anios_encontrados:
-        if anio_evento in anios_encontrados:
-            return False, ""
-        anteriores = sorted({a for a in anios_encontrados if a < anio_evento})
-        if anteriores:
-            return True, f"años detectados {anteriores} (esperado {anio_evento})"
-
-    # 3. Si falta más de 9 meses para el evento y la imagen no menciona el año esperado -> provisional
-    ini = str(ev.get("fechaInicioISO") or "")[:10]
-    try:
-        d_ini = date.fromisoformat(ini)
-        dias_restantes = (d_ini - date.today()).days
-        if dias_restantes > 270 and str(anio_evento) not in muestra:
-            return True, f"faltan {dias_restantes} días y la imagen no confirma {anio_evento}"
-    except ValueError:
-        pass
-
-    return False, ""
+    if set(anios_encontrados) == {anio_evento}:
+        return False, ""
+    return True, f"El cartel no identifica claramente la edición {anio_evento}"
 
 
 def buscar_url_imagen_en_html(url_web: str) -> tuple[str | None, str]:

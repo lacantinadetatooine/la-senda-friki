@@ -85,13 +85,39 @@ def extraer_texto_completo(soup: BeautifulSoup) -> str:
     return re.sub(r"\s+", " ", texto)
 
 
-def fechas_en_jsonld(soup: BeautifulSoup, ini_iso: str, fin_iso: str) -> bool:
-    for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
-        raw = script.string or ""
-        if ini_iso in raw:
-            if not fin_iso or fin_iso == ini_iso or fin_iso in raw:
+def objetos_evento(obj):
+    if isinstance(obj, list):
+        for item in obj:
+            yield from objetos_evento(item)
+    elif isinstance(obj, dict):
+        tipos = obj.get("@type", [])
+        if isinstance(tipos, str):
+            tipos = [tipos]
+        if isinstance(tipos, list) and any(str(t).endswith("Event") for t in tipos):
+            yield obj
+        for valor in obj.values():
+            yield from objetos_evento(valor)
+
+
+def fechas_en_jsonld(soup, ini_iso, fin_iso):
+    for script in soup.find_all("script", type="application/ld+json"):
+        try:
+            datos = json.loads(script.string or "")
+        except ValueError:
+            continue
+        for evento in objetos_evento(datos):
+            inicio = str(evento.get("startDate"))[:10]
+            fin = str(evento.get("endDate") or inicio)[:10]
+            if (inicio, fin) == (ini_iso, fin_iso):
+                estado = str(evento.get("eventStatus", "")).split("/")[-1]
+                if estado in {"EventCancelled", "EventPostponed", "EventRescheduled"}:
+                    raise CambioDetectado(estado)
                 return True
     return False
+
+
+class CambioDetectado(Exception):
+    pass
 
 
 def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
@@ -100,11 +126,11 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
     d1, d2 = d_ini.day, d_fin.day
     meses_pat = "|".join(MESES[m_ini])
 
-    if d_ini.isoformat() in texto:
+    if d_ini == d_fin and d_ini.isoformat() in texto:
         return True, f"ISO {d_ini.isoformat()}"
 
     num_pat = rf"\b0?{d1}\s*[/\-\.]\s*0?{m_ini}\s*[/\-\.]\s*{anio}\b"
-    if re.search(num_pat, texto):
+    if d_ini == d_fin and re.search(num_pat, texto):
         return True, f"numérico {d1}/{m_ini}/{anio}"
 
     if d1 != d2 and d_ini.month == d_fin.month:
@@ -118,7 +144,7 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
         if re.search(rango_pat, texto):
             return True, f"rango textual {d1}-{d2} ({m_ini}/{anio})"
 
-    if d1 == d2:
+    if d_ini == d_fin:
         unico_pat = (
             rf"\b0?{d1}\b(?:\s*(?:de|d'|del|of))?\s*(?:{meses_pat})\b.{{0,25}}\b{anio}\b"
         )
@@ -199,6 +225,8 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
             ok_sub, motivo_sub = confirmar_fecha_en_texto(texto_sub, d_ini, d_fin)
             if ok_sub:
                 return True, f"{motivo_sub} en {sub_url}"
+        except CambioDetectado:
+            raise
         except Exception:
             continue
 
@@ -245,8 +273,11 @@ def main():
 
         try:
             confirmado, motivo = verificar_url(url, d_ini, d_fin)
+        except CambioDetectado as e:
+            print(f"::warning::Revisar {ev_id} en {url} por {e}")
+            continue
         except Exception as e:
-            print(f"  [ERROR RED] Se mantiene {estado_actual or 'SIN ESTADO'} ({e})")
+            print(f"::warning::[ERROR RED] Se mantiene {estado_actual or 'SIN ESTADO'} ({e})")
             continue
 
         if confirmado:
