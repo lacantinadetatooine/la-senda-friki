@@ -400,5 +400,95 @@
     "fuente": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBtcThWX01DSmdXSjNXWUtlQmlhOVB4SGFmVjJEUnhyak50eE1HQ09wZ1dlUkdLTGZJNzZ0ZXB1bGt6eWJ1M180SjhSeXNFdkRoT0hYdEpYVGxpQlBMbzItVl9QSnhCcEZTeHlvRUNNajBWSzd1cXdoYk0xXzhQbnc?oc=5",
     "titulo_detectado": "El Ministerio de Cultura presenta el cartel oficial del IV Día del Cómic y del Tebeo en el Salón del Cómic de València - web del Ministerio de Cultura",
     "fecha_publicacion": "Fri, 27 Feb 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-31e758b4e3",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "\"japan weekend\" fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMidEFVX3lxTFByU2J2Qm5LT2dJREM4UlNLbGFlQkdZTmtIZVN6alhYcGE4Ni1MY1U1MmZhMlZQZGZ1M2hDdHFJSzlDdjBUUzBYUGpTeDdONmw0d2ZZWFdoa2l5YlpQUG90NW1LWjU5d0lTMG55UkNnTlBOdzN6?oc=5",
+    "titulo_detectado": "Japan Weekend Madrid Febrero 2026 (14-15 de febrero): invitados y noticias - Ramen Para Dos",
+    "fecha_publicacion": "Wed, 23 Dec 2026 21:01:51 GMT"
+  },
+  {
+    "id_temporal": "rss-b0f914e33f",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "(\"card show\" OR coleccionismo OR TCG) (feria OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMinAJBVV95cUxPNmtTemdLQzZtLUdsVnZmMkZvc3VhYWptMUFEaXFlM3RSODlPbVlIX3VMTi1razA3bjk2dzd0QmR6RUozR08zVi0wT0NNckZFZmRvV2Y4Z0JWVUp4bTJLRDV3b0o1QjdWaGdzZDR6UmpsdmtIY0ZGbW1RWWdHSTUweUJ6WVhxY2xHcWd1Qkgtd21kVFprMTl3V2h5aGpta3Bicmhxd25DOUx0cUl6RTdXd1J1djFwczhVRG5pbXZFaTM4T3dEeGFYNEptNmVUa1p3TTlOUG1PbDNYdFR3bHRNSUpYbHBKOUNqblNhUmNSQTJlX0J0YlVfZkt5LUhUSUo3MDJZbHJSVXJSWVVQeGRTT1lmZnFJOWVaQUVJZtIBnAJBVV95cUxNWVRzSWd5NXhKM0lrdWpoOV9MSlVSSk02aWViT2o5MTN3ZlJ4M3BseGI4dXotVE9hNjRKaTl1aXRkQ0dMSFVxMTVUODhPWDNQYjd5S0Ixd1dpcGVHRUkzSHcyTkdxU1MybUZyWjhvM2V0TWxYd216WXg0Tzc5ZjdnQnQxOUZDTG9kUmp4ZzRQaldWeDZ5eTc3SjB4SlZDaGVLSFhaY2lWWWZ2MFJvT3JPdk94eWxzd2x3amdHc2xLWlpHeE16ekVxYzVtVUsyQVZzbkhqdDUyemYtQ3hjemFTZHJ2dk5WV2FScjVjdjNYQTJFRnY0RGtoU3ViOC1IRTJpQWZWVS1NZjJVbEVrU3M0QnhtbnRsQzJyRTJqWA?oc=5",
+    "titulo_detectado": "El Castillo Sohail de Fuengirola acoge la mayor feria del juguete y coleccionismo de Andalucía con más de 55 expositores - Onda Cero",
+    "fecha_publicacion": "Tue, 27 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-9937d03c76",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "(\"card show\" OR coleccionismo OR TCG) (feria OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQbEh4QUVsNVF6T3dVVFlMNHg2a3B2RG5qVEtFZ1ZoQTJJQlRfWEhmZWFxTmI1cVNZaGJ0N3Jnb1V6a0FHRkVXTWRsQTJWSklud1dPU01IRUlOYTBQb2lnMnhCSzBabzZwNE4wcjU1N0hQUHdvbVhJbk5fYXRSNkdMMExCUG1QLVR0U0plcjJ2YmRveE5UWnRNeXlPZjTSAaIBQVVfeXFMTVBETG9xenZBT3RYMWhIU2RoNlMtUVlmOFB4aXJpNXkybjl4S3ZHckNJUlZuVDhwNXIyNXZtNGF4bTJFLTJXVDJzWWVaeHN2QndkVnVvZG9YOXRQV3luWGI3SXRBNmFtZE5WYlZXNTZjRXJVU1JIcExTVU1yTlRfcTYyTldCM1AyQkVEd2xMWVQ1LUxyUWt0VlNiQ3BjcUZQUFh3?oc=5",
+    "titulo_detectado": "Talleres del Conde se llena de antigüedades y artículos de coleccionismo con la feria \"Langreo Antiq\" - La Nueva España",
+    "fecha_publicacion": "Thu, 26 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-c8527ecd13",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "(\"card show\" OR coleccionismo OR TCG) (feria OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMihgJBVV95cUxQMkZqUVFLbXBIQWFkdS0xNjM2LUZXOHpLNlV3Qk0ya0JjZDVEWE1FSGlOX1djY1hPa0NPcDA2RGM0V1lYNFlUREhpVFNNR1NmTU1qdDlEZFp3WlFlUURVZTdoZE16THJJQWl6VW5KVXV0MTNoSF9XVzEzV250azVHd05IRlFGS2pzTlB1d2tTakRCS2VnYzBxUVEwa2d2QmFtUE1iTGlfRnJCMXROdDFmUmVUTTJBQU1PUlVvZW42YUZiN2ZVbUwwaUJ2a1ZqOEdaMWhFNXVQY3NqQksxV2F0WVFHNkwteXRNZE02QnJ3aGlHWDNYYWc0TUVxN2pNSjYyMGQ1dFRB0gGLAkFVX3lxTFBfN2dlR21NbDFMbUhBaDl2ZEw2UExzRmtWTlByMWQ3ZS13OWZlRmJxcmNfMjVBalAtTlZVWjhvRGVpTGYwbThwVV92RF90WTNxZTVmdDAyWlZMSVFIOHl5ejRBMk5obVVFOGVoNjhJRUhkd0FEM19lRlU0aDl4MnNwMVpqb254c2pfMDZpSmt5LWZzNVBFLW9Ca0diMWFJWFFUcWE4YkZSNlNDUHBadUdxOWRiZnozY3ZGQ2lPenYzcnlVUkh4dDFQTEYzX3B4V0ZQdjFDTGxXM2FYR2hmdGNURzY1QlhDTGJ5R01BZFRWMVpVQ3U3NnhTUTB3N1I1cWNRQmtHS1p6cnFxWQ?oc=5",
+    "titulo_detectado": "Feria de \"tesoros\" para los coleccionistas más espabilados con cartas de Pokémon, monedas, Funko y una Copa del Mundo en Mérida - El Periódico Extremadura",
+    "fecha_publicacion": "Mon, 05 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-7073b35c8f",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "(\"card show\" OR coleccionismo OR TCG) (feria OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPWjhGeW9yRUFiNFBhTk43c3BzTlJkUVlYckMxTi1DSzZzQmRUOTU4NzdmQjFMVjRwY1F1d2t2X0hBQ0hhM3N0ZjNpdlRuYVRVcmdFUjZUOGFzWkdrWkJ4aWNlVFRlTmhuMDV5TTdxTnBLazBLWS1wQkVHLVJnNEVEUDhQV2xMY1FJMzVOYlpnc3p3OWVPME41OGZ5alVLSHc2WUZJSkJuYzZnejBDaUpSRk0wbWVjRGVnS0VFYlV0MjNRaUNlX2kyaTlqQ0oyTEljbVdtQWpBMUF0cVXSAeABQVVfeXFMTnFUQ2l3NlFvVExfN1pBVzhEbW40MEkyYVN0anc2dzg2OEN2YUtFTi1mUFF5OW05SlotWnV4MkdCYy1KUWJqSHRYUWhoQ09EcEFpTVBlNkpoSVB1Ym50UXpMel9DNVd5aEp2Tk1Ha0FGeTU3SGdibnlWT2VkM19PclpDLWZWNGhESkN3eS0yODFVdXdfbWRHdUZ6MnBNWG1nbXNGbHpnX1ljU3k5WWt2ZHZ3MlFrbXk5bm1NZnBjUEFVczFyMEtKbVhIUUJLZTNiNXJEOHRoOURZeHZXbmEybFM?oc=5",
+    "titulo_detectado": "II Feria de Coleccionismo de Mérida reunirá este fin de semana a unos 200 expositores - Región Digital",
+    "fecha_publicacion": "Mon, 05 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-cf3493bf91",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "(\"card show\" OR coleccionismo OR TCG) (feria OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQOGM0dEZ3T2hSMnZhbDhuVHlCTmJ2NmVUekhhR1lkeVZYLXcxRFRqZlhEX2tkQ3Q3ckN4T3hRWGVNZXhka0NkVUR4NDJhWlBzTXNQd1JjZE43dVNKd01JUWZZV2dqaDY4M2JDbW5LeHI2dUoteUFWYlZvOF9HTHpYSUxlaFpXVWF4ZGRudDhDOGNwUWM5dWx4VjItYnZnSFZEdEY3VWktaHdqWlNISUctajVmSnRyZXBxWEpmTkNQQ0TSAcYBQVVfeXFMTTFQY3hFUTVJQXJnUmlRaXRzMklUTTFNSUhvSEtGZ0ktcjJpZXNDdzdGUGxtcXF1YUwzRjd0NS1oRDBvM2U0bGJfbFRqZF9GQ19EMWdzSW5HYjRuejBRa0NfN2MzOE9icjFfbDFMZzRBdFVMUGlJeWp5Q19fOUEtN3BpX2dFZFZJSWpXcVZVdWVIRDFqRm9zQlhxbHp3MmpVM2ZfLV95NXYwVGpCSEh5UDZLRVh1UHEzTzNKSi1PVVBtMC1FS3l3?oc=5",
+    "titulo_detectado": "La XX Feria de Coleccionismo llena de nostalgia el claustro del Colegio San José - El Norte de Castilla",
+    "fecha_publicacion": "Sat, 14 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-698ce08434",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "\"Comunidad de Madrid\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOWkRZcjc3aEFoaGVEZExkbDNzb0NRalppb1c3NGlULUYyRFhxZEZzT251RmVOeXlrcF9vZDNkT3Q4SEpMdTk5aE1oTHlwa2J0UGFvYjFySGFXTFltZS1PNXRjaGd0UlhCTGtzSTFHbnZhYTc2cnF5MHhpcGg3UWZvWHJwN29FTWgzNjNvckNySjhvSXMtcTIxSmYzOWstSFBEWEtNazFnRGNNQlRtTFhjdDlB?oc=5",
+    "titulo_detectado": "Madrid celebra la II Feria del Cómic con entrada gratuita y 10% de descuento en compras - madridinforma.es",
+    "fecha_publicacion": "Fri, 04 Sep 2026 00:02:30 GMT"
+  },
+  {
+    "id_temporal": "rss-b774c62bbb",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "\"Comunidad de Madrid\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxOcVFmN1hGUmdUWTdScjZwNHAzVUNCVUxrclpKR2VZc2F6ZW4zNm1MZGJrWnM1aVU5YnpGS0pRdi0wVHNHU1RPRUZfSW5qcDhnbG9hQk8xQTRydUV0ZTZRa2EwcTBBOWtQMXZJWEVHWTJPTVBqZXktLUhhR0NsUnpKbzZZWU0tbkNwWVV1Ym9yRGpQeWQxbi0yZGhaR0tkVEczM3hXMWx3cEQyaWdNSk5oa3BxcFJEa1BXbG9mTUZsMFnSAcYBQVVfeXFMT0Z6UWxiMXpfTV9sYjNyOVFfRFZNUTNCNXpTeC01bXBUY09BXzFiT2tfVHphNlRkZ0xlaU54M0Y1emxCY01XblVSbXZMTm1UUzJQNENLa2JBTjFYV3RPb2g3dERoMWFkZ1ZuUGtNYUxIODdvYm94cTRtdzhfVm9FV21uVVVIZ0xVY1NWdk9fMFFSSkUwSW1ZZU5fSHd0Q3NRbnp4Q0xZcFJaNzZ2eFNCQjVNQXlyMmlmdFdVYTJ5WXpLTEdSbHV3?oc=5",
+    "titulo_detectado": "Madrid celebrará su II Feria del Cómic del 26 al 29 de marzo de 2026 en Matadero - El Diario de Madrid",
+    "fecha_publicacion": "Sun, 29 Mar 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-50612e416a",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "\"Comunidad de Madrid\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4xUmhrV2dKa19kb293eWlOMHByZnhWbDdkVXZURkNPbHVVRVJSWVJiZlhyYkwxZ2JoaHczNmIycVlfWTlKZVNUaVU5OEljc2ttbnVlZWJsVkZiVmtyNDNQcGVyUHExNE5XSlZ1eTdqQVo2T2xsZm9kT2ZR0gF6QVVfeXFMUEdxOG5QUF9xVHBtelhSZUFmZnFxNktERGxmT1dUTWw0Yl9MMWdjVmdERU05T3NzR2hjVkJmbGlfbTJiUmF6bjFiRUN3d2tmOTB5OURpX1MzMmV5bWdCSGZGVXVoVmhTUGRBWVRmelRlclpjcG54TlJZQWc?oc=5",
+    "titulo_detectado": "La Feria del Cómic de Madrid reclama su sitio en el mapa de la tradición europea - El Mundo",
+    "fecha_publicacion": "Wed, 18 Mar 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-bbbe321d1b",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 12:20 UTC",
+    "consulta": "\"Comunidad de Madrid\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQa3QwWnl1YTRCaV8zU3E0UTY4amtNbUc4OHFUb3NDV1ZqV1RQQnAzb05oelB4b2Q2REhnQ3kyaFp0dEh2SU1melE0M0NHdFhmQ2lYeDM0VWVSSTgyVGpLZzRFMVQzLWpDcUFGLTVidEhGdHB1MmVKZHFGSER0MXNEc2trQU84SXhkYm9jU2RXUlNxZUpqcWo3bEVGM25HOV84Rm9HTjRWaUJmeWd3RFVkMmhpSlR3eVdBcm41NkxCZXdiQks1ZEh6aGRTU0JXSUJNZnZ0emIwV0x4UlZhSEZqVHl0cw?oc=5",
+    "titulo_detectado": "La Feria del Cómic de Madrid ya tiene fechas para 2027: vuelve a Matadero con una edición más ambiciosa - Madrid 24 horas",
+    "fecha_publicacion": "Fri, 01 May 2026 07:00:00 GMT"
   }
 ]
