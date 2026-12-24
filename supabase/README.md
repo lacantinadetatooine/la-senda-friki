@@ -13,3 +13,9 @@ El alta normal crea una cuenta gratuita. Los permisos de pago deben proceder de 
 ## Imágenes
 
 Cada cuenta con acceso puede guardar hasta 30 piezas en esta beta. La cámara y el selector de archivos solo se abren al pulsar su botón. El cliente reduce cada imagen y la vuelve a codificar en JPEG sin copiar los metadatos de origen. Se guarda con la ficha en la base privada. No hay contenedor de archivos público. Las imágenes se solicitan por separado. Revisar uso y transferencia antes de ampliar la beta. Borrar la colección sigue disponible al vencer el acceso.
+
+## Firmas y mochila
+
+La función lsf_firmas comprueba el acceso en cada consulta y al marcar una pieza. El catálogo privado se carga por separado del avance público. En esta versión la revisión del catálogo es manual. Comprobar edición, fechas, bajas y fuentes antes de renovar los perfiles. Las pruebas de permisos de supabase/pruebas_firmas.sql se revierten al terminar.
+
+El navegador compara los textos de cada pieza con los créditos de la edición y omite las fotos del cruce. Una firma solicitada por nombre tiene prioridad sobre la obra. El cambio de evento o el registro de la firma desmarcan la pieza preparada. Ejecutar `node --test tests/coincidencias.test.mjs` para comprobar los criterios de coincidencia con ejemplos ficticios.
