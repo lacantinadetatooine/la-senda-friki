@@ -1,5 +1,6 @@
 """Invitados por edición. Las páginas de archivo nunca alimentan el calendario."""
 
+import hashlib
 import re
 import time
 from datetime import date
@@ -37,14 +38,6 @@ FUENTES = {
     ),
 }
 
-# Datos editoriales comprobados en los perfiles. No generan asistencias por sí solos.
-FUNCIONES = {
-    "tim-dry": "Actor y músico",
-    "simon-williamson": "Actor y titiritero",
-    "camilo-garcia": "Actor y director de doblaje",
-    "yoshitaka-amano": "Artista",
-    "masafumi-takada": "Compositor",
-}
 # En Japan Weekend algunas cabeceras se actualizan antes que los perfiles.
 # Las coincidencias nuevas pasan al informe hasta verificar su edición.
 REVISADOS = {
@@ -72,7 +65,7 @@ def persona(nombre, fuente, funcion="", firma=None):
         id=ident,
         nombre=nombre,
         alias=[],
-        funcion=funcion or FUNCIONES.get(ident, ""),
+        funcion=funcion,
         fuente=fuente,
         firma=firma,
     )
@@ -223,10 +216,9 @@ def descargar(url):
     return respuesta.content
 
 
-def actualizar(base=BASE, hoy=None, fetch=None):
+def recopilar(eventos, hoy=None, fetch=None):
+    """Procesa las fichas completas en memoria sin escribirlas en la web."""
     hoy = hoy or date.today()
-    ruta = base / "data/eventos.json"
-    eventos = leer(ruta)
     informe = {"fecha": hoy.isoformat(), "ediciones": []}
     ultimos = {}
     pausados = set()
@@ -289,18 +281,71 @@ def actualizar(base=BASE, hoy=None, fetch=None):
                     "fecha": hoy.isoformat(),
                     "edicion": eid,
                 }
-            print(
-                f"[Invitados] {eid} · {len(nuevos)} publicados · {len(pendientes)} por revisar"
-            )
+            print(f"[Invitados] {eid} · consulta terminada")
         except (requests.RequestException, ValueError) as exc:
             reg["error"] = str(exc)[:180]
             if ev.get("revisionInvitados"):
                 ev["revisionInvitados"]["pendiente"] = True
             print(f"::warning::Invitados de {eid} pendientes de comprobar")
+    return informe
+
+
+def elegir_avance(eid, personas, anterior):
+    """Sorteo reproducible por edición. Mantiene los nombres al recibir nuevas altas."""
+    por_id = {clave(p["nombre"]): p["nombre"] for p in personas if p.get("nombre")}
+    por_id.pop("", None)
+    elegidos = []
+    if anterior and anterior.get("edicion") == eid:
+        for nombre in anterior["nombres"]:
+            ident = clave(nombre)
+            if ident in por_id:
+                elegidos.append(por_id.pop(ident))
+
+    def prioridad(ident):
+        return hashlib.sha256(f"{eid}|{ident}".encode()).digest()
+
+    elegidos.extend(por_id[k] for k in sorted(por_id, key=prioridad))
+    return elegidos[:3]
+
+
+def publicar(eventos, informe, base):
+    """Solo persiste los nombres del avance y contadores de revisión."""
+    por_edicion = {r["id"]: r for r in informe["ediciones"]}
+    for ev in eventos:
+        eid = ev["id"]
+        reg = por_edicion.get(eid)
+        personas = ev.pop("invitados", [])
+        ev.pop("revisionInvitados", None)
+        anterior = ev.pop("avanceInvitados", None)
+        if ev.get("estado") != "CONFIRMADO":
+            continue
+        if reg is None or "error" in reg:
+            if anterior and anterior["edicion"] == eid:
+                ev["avanceInvitados"] = anterior
+                if reg:
+                    anterior["pendiente"] = True
+            continue
+        nombres = elegir_avance(eid, personas, anterior)
+        if nombres:
+            ev["avanceInvitados"] = {"edicion": eid, "nombres": nombres}
+    publico = {
+        "fecha": informe["fecha"],
+        "ediciones": [
+            {"id": r["id"], "pendientes": len(r["pendientes"]), "error": "error" in r}
+            for r in informe["ediciones"]
+        ],
+    }
+    ruta = base / "data/eventos.json"
     if eventos != leer(ruta):
         guardar(ruta, eventos)
-    guardar(base / "logs/invitados.json", informe)
-    return informe
+    guardar(base / "logs/invitados.json", publico)
+    return publico
+
+
+def actualizar(base=BASE, hoy=None, fetch=None):
+    eventos = leer(base / "data/eventos.json")
+    informe = recopilar(eventos, hoy, fetch)
+    return publicar(eventos, informe, base)
 
 
 if __name__ == "__main__":

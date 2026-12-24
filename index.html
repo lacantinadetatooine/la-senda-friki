@@ -217,23 +217,11 @@
           <input
             id="inputBuscar"
             type="text"
-            aria-label="Buscar por evento, ciudad, recinto o invitado"
-            placeholder="Evento, ciudad o invitado…"
+            aria-label="Buscar por nombre del evento"
+            placeholder="Nombre del evento…"
             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
           />
         </div>
-
-        <select id="selectCategoria" aria-label="Filtrar por temática" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
-          <option value="todas">Todas las temáticas</option>
-          <option value="comic">Cómic</option>
-          <option value="manga">Manga &amp; Anime</option>
-          <option value="gaming">Gaming</option>
-          <option value="cultura">Cultura</option>
-        </select>
-
-        <select id="selectComunidad" aria-label="Filtrar por comunidad" class="px-3.5 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40">
-          <option value="todas">Todas las comunidades</option>
-        </select>
 
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <button
@@ -269,13 +257,13 @@
       <details class="group rounded-xl bg-surface-low micro-border text-sm">
         <summary class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 cursor-pointer list-none text-on-surface">
           <span class="material-symbols-outlined text-secondary text-[18px]" aria-hidden="true">lock</span>
-          <span class="font-semibold">Buscar por obra o saga</span>
+          <span class="font-semibold">Buscar invitados, obras y sagas</span>
           <span class="material-symbols-outlined ml-auto sm:order-last text-on-surface-variant text-[18px] group-open:rotate-180" aria-hidden="true">expand_more</span>
           <span class="w-full sm:w-auto sm:order-0 text-xs text-secondary font-medium pl-[26px] sm:pl-0">Próximamente con suscripción</span>
         </summary>
         <p class="px-4 pb-4 text-on-surface-variant leading-relaxed max-w-3xl">
-          ¿Te gusta Star Wars? Podrás buscar la saga para descubrir qué invitados han trabajado en ella,
-          a qué convenciones asistirán y si han anunciado firmas. La suscripción también incluirá el pasaporte.
+          Busca por artista o por saga y descubre en qué eventos podrás conocer a sus invitados.
+          La suscripción incluirá las listas completas, las firmas anunciadas, los filtros por ubicación y temática y el pasaporte.
         </p>
       </details>
 
@@ -283,7 +271,7 @@
 
       <div id="sinResultados" class="hidden text-center py-14 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
         <span class="material-symbols-outlined text-4xl text-on-surface-variant" aria-hidden="true">event_busy</span>
-        <p class="text-base font-semibold text-on-surface">No hay eventos con esos filtros</p>
+        <p class="text-base font-semibold text-on-surface">No hay eventos con ese nombre o selección</p>
         <button id="btnResetFiltros" type="button" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
           Ver todos los eventos
         </button>
@@ -305,7 +293,7 @@
     </div>
   </footer>
 
-  <script src="invitados.js?v=2"></script>
+  <script src="invitados.js?v=3"></script>
   <script>
     const URL_EVENTOS = 'data/eventos.json';
 
@@ -790,33 +778,20 @@
 
     function resetearFiltros() {
       document.getElementById('inputBuscar').value = '';
-      document.getElementById('selectCategoria').value = 'todas';
-      document.getElementById('selectComunidad').value = 'todas';
       if (soloFavoritos) alternarSoloFavoritos();
       else aplicarFiltros();
     }
 
     function aplicarFiltros() {
       const q = textoBusqueda(document.getElementById('inputBuscar').value);
-      const cat = document.getElementById('selectCategoria').value;
-      const com = document.getElementById('selectComunidad').value;
-
-      const filtrados = eventos.filter(ev => {
-        if (cat !== 'todas' && ev.categoria !== cat) return false;
-        if (com !== 'todas' && ev.comunidad !== com) return false;
-        if (soloFavoritos && !favoritos.includes(ev.id)) return false;
-        if (q) {
-          const texto = textoBusqueda([ev.nombre, ev.ciudad, ev.recinto, ev.comunidad,
-            ...(ev.badges || []), ...invitadosVisibles(ev).map(textoInvitado)].join(' '));
-          if (!texto.includes(q)) return false;
-        }
-        return true;
-      });
-
-      renderizarEventos(filtrados, q);
+      const filtrados = eventos.filter(ev =>
+        (!soloFavoritos || favoritos.includes(ev.id)) &&
+        (!q || textoBusqueda(ev.nombre).includes(q))
+      );
+      renderizarEventos(filtrados);
     }
 
-    function renderizarEventos(lista, consulta = '') {
+    function renderizarEventos(lista) {
       const cont = document.getElementById('contenedorEventos');
       const vacio = document.getElementById('sinResultados');
 
@@ -884,7 +859,6 @@
 
                 <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
 
-                ${abierto ? '' : resumenInvitados(ev, consulta)}
                 <div class="flex items-center justify-between pt-2 mt-auto">
                   <button
                     type="button"
@@ -909,13 +883,10 @@
       activarFallbacksImagenes(cont);
     }
 
-    function poblarComunidades() {
-      const select = document.getElementById('selectComunidad');
-      const comunidades = [...new Set(eventos.map(e => e.comunidad).filter(Boolean))].sort();
-      select.innerHTML = '<option value="todas">Todas las comunidades</option>' +
-        comunidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    function actualizarTotales() {
+      const comunidades = new Set(eventos.map(e => e.comunidad).filter(Boolean));
       document.getElementById('contadorEventos').textContent = String(eventos.length);
-      document.getElementById('contadorComunidades').textContent = String(comunidades.length);
+      document.getElementById('contadorComunidades').textContent = String(comunidades.size);
     }
 
     function vincularEventosUI() {
@@ -939,8 +910,6 @@
       document.getElementById('btnVistaLista').addEventListener('click', () => cambiarVista('compact'));
       document.getElementById('btnResetFiltros').addEventListener('click', resetearFiltros);
       document.getElementById('inputBuscar').addEventListener('input', aplicarFiltros);
-      document.getElementById('selectCategoria').addEventListener('change', aplicarFiltros);
-      document.getElementById('selectComunidad').addEventListener('change', aplicarFiltros);
 
       document.body.addEventListener('click', (e) => {
         const el = e.target.closest('[data-action]');
@@ -985,7 +954,7 @@
       }
 
       eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
-      poblarComunidades();
+      actualizarTotales();
       actualizarContadoresFavoritos();
       renderizarCalendario();
       aplicarFiltros();

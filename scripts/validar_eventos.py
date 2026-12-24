@@ -27,6 +27,19 @@ def validar_fecha_iso(valor: object) -> bool:
         return False
 
 
+def avance_valido(avance, edicion):
+    nombres = avance.get("nombres")
+    return (
+        avance.keys() <= {"edicion", "nombres", "pendiente"}
+        and avance.get("edicion") == edicion
+        and isinstance(avance.get("pendiente", False), bool)
+        and isinstance(nombres, list)
+        and 1 <= len(nombres) <= 3
+        and all(isinstance(n, str) and 2 <= len(n.strip()) <= 80 for n in nombres)
+        and len({n.casefold() for n in nombres}) == len(nombres)
+    )
+
+
 def main() -> None:
     try:
         with open(RUTA_EVENTOS, "r", encoding="utf-8") as f:
@@ -77,10 +90,12 @@ def main() -> None:
         if estado and estado not in ESTADOS_VALIDOS:
             errores.append(f"[{etiqueta}] estado inválido: {estado}.")
 
-        # El catálogo de créditos se consulta únicamente en el servicio privado.
-        for invitado in ev.get("invitados") or []:
-            if isinstance(invitado, dict) and {"obras", "sagas", "creditos"} & invitado.keys():
-                errores.append(f"[{etiqueta}] hay créditos privados en la agenda pública.")
+        if ev.get("invitados") or "revisionInvitados" in ev:
+            errores.append(f"[{etiqueta}] hay datos de invitados fuera del avance.")
+        if "avanceInvitados" in ev:
+            a = ev["avanceInvitados"]
+            if not isinstance(a, dict) or not avance_valido(a, ev_id):
+                errores.append(f"[{etiqueta}] el avance debe contener hasta tres nombres de esta edición.")
 
         enlace = str(ev.get("enlaceExterno") or "").strip()
         if enlace and not enlace.startswith("https://"):

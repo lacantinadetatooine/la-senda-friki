@@ -12,8 +12,8 @@ HOY = date(2026, 12, 24)
 CIFI = "cifimad-2027-02-26"
 MADRID = "japan-weekend-madrid-feb-2027"
 CARTEL = """<main><h1>Invitados estrella 2027</h1>
-<div class="elementor-inner-column"><h2>Tim Dry</h2>Foto · 20 € Firma · 25 €</div>
-<div class="elementor-inner-column"><h2>Camilo García</h2>Foto · 20 €</div>
+<div class="elementor-inner-column"><h2>Persona Uno</h2>Foto · 20 € Firma · 25 €</div>
+<div class="elementor-inner-column"><h2>Persona Dos</h2>Foto · 20 €</div>
 <h2>Invitados anteriores</h2><h2>Invitada de 2026</h2></main>"""
 CAB = """<header><div class="header-edition"><a class="header-city-name">Madrid</a>
 <strong>13 y 14 de febrero de 2027</strong></div></header>"""
@@ -55,37 +55,93 @@ class Invitados(unittest.TestCase):
         self.addCleanup(printer.stop)
 
     def cargar(self):
-        inv.actualizar(self.base, HOY, self.urls.__getitem__)
+        eventos = inv.leer(self.ruta)
+        inv.recopilar(eventos, HOY, self.urls.__getitem__)
+        inv.guardar(self.ruta, eventos)
         return [ev["invitados"] for ev in inv.leer(self.ruta)]
 
     def test_fuentes_y_firmas(self):
         c, j = self.cargar()
-        self.assertEqual([x["nombre"] for x in c], ["Tim Dry", "Camilo García"])
+        self.assertEqual([x["nombre"] for x in c], ["Persona Uno", "Persona Dos"])
         self.assertIn("25 €", c[0]["firma"])
         self.assertIsNone(c[1]["firma"])
         self.assertIn("ambos días", j[0]["firma"])
         self.assertTrue(j[0]["fuente"].endswith("/yoshitaka-amano/"))
         self.assertEqual([c, j], self.cargar())
 
-    def test_fichas_publicas_sin_creditos(self):
-        for lista in self.cargar():
-            for persona in lista:
-                self.assertEqual(set(persona), {"id", "nombre", "alias", "funcion", "fuente", "firma"})
+    def test_sorteo_estable_ante_reordenacion_y_altas(self):
+        lista = [{"nombre": f"Persona {i}"} for i in range(10)]
+        nombres = inv.elegir_avance(CIFI, lista, None)
+        self.assertEqual(len(set(nombres)), 3)
+        self.assertEqual(nombres, inv.elegir_avance(CIFI, lista[::-1], None))
+        anterior = {"edicion": CIFI, "nombres": nombres}
+        lista += [{"nombre": "Nueva persona"}]
+        self.assertEqual(nombres, inv.elegir_avance(CIFI, lista, anterior))
+        restantes = [x for x in lista if x["nombre"] != nombres[1]]
+        otros = inv.elegir_avance(CIFI, restantes, anterior)
+        self.assertEqual(otros[:2], [nombres[0], nombres[2]])
+        self.assertEqual(len(otros), 3)
+        self.assertNotIn(nombres[1], otros)
+        self.assertEqual(
+            inv.elegir_avance(MADRID, lista, anterior),
+            inv.elegir_avance(MADRID, lista, None),
+        )
 
-    def test_rechaza_creditos_en_datos_publicos(self):
-        self.cargar()
-        eventos = inv.leer(self.ruta)
-        for ev in eventos:
-            ev.update(nombre="Evento", categoria="manga", enlaceExterno=inv.FUENTES[ev["id"]][1])
-        inv.guardar(self.ruta, eventos)
+    def test_solo_avance_publico_y_sin_pistas_en_logs(self):
+        self.urls[inv.FUENTES[CIFI][1]] = CARTEL.replace(
+            "<h2>Invitados anteriores",
+            "".join(
+                f'<div class="elementor-inner-column"><h2>Persona {i}</h2>Firma · 30 €</div>'
+                for i in range(7)
+            )
+            + "<h2>Invitados anteriores",
+        )
+        self.urls[inv.FUENTES[MADRID][1]] = LISTA.replace(
+            "Yoshitaka Amano", "Nombre pendiente"
+        )
+
+        def ejecutar():
+            inv.actualizar(self.base, HOY, self.urls.__getitem__)
+            ev, j = inv.leer(self.ruta)
+            self.assertNotIn("avanceInvitados", j)
+            self.assertNotIn("invitados", ev)
+            self.assertNotIn("revisionInvitados", ev)
+            self.assertEqual(len(ev["avanceInvitados"]["nombres"]), 3)
+            self.assertNotIn("firma", self.ruta.read_text())
+            informe = inv.leer(self.base / "logs/invitados.json")
+            self.assertEqual(informe["ediciones"][1]["pendientes"], 1)
+            for reg in informe["ediciones"]:
+                self.assertEqual(set(reg), {"id", "pendientes", "error"})
+            return ev["avanceInvitados"]
+
+        a = ejecutar()
+        self.assertEqual(a, ejecutar())
+        inv.actualizar(
+            self.base, HOY, lambda url: (_ for _ in ()).throw(requests.Timeout())
+        )
+        b = inv.leer(self.ruta)[0]["avanceInvitados"]
+        self.assertEqual(a["nombres"], b["nombres"])
+        self.assertTrue(b["pendiente"])
+
+    def test_rechaza_fichas_completas_y_avances_invalidos(self):
+        ev = self.eventos[0]
+        ev.update(
+            nombre="Evento", categoria="manga", enlaceExterno=inv.FUENTES[ev["id"]][1]
+        )
+        a = {"edicion": CIFI, "nombres": ["Ana"]}
         with patch.object(validar_eventos, "RUTA_EVENTOS", self.ruta):
+            inv.guardar(self.ruta, [dict(ev, avanceInvitados=a)])
             validar_eventos.main()
-            for campo in ("obras", "sagas", "creditos"):
-                with self.subTest(campo=campo), self.assertRaises(SystemExit):
-                    persona = eventos[0]["invitados"][0]
-                    persona[campo] = ["Obra"]
-                    inv.guardar(self.ruta, eventos)
-                    persona.pop(campo)
+            for cambio in (
+                {"invitados": [{"nombre": "Persona"}]},
+                {"revisionInvitados": {}},
+                {"avanceInvitados": dict(a, firma="25 €")},
+                {"avanceInvitados": dict(a, edicion=MADRID)},
+                {"avanceInvitados": dict(a, nombres=["Ana", "Bea", "Caro", "Dora"])},
+                {"avanceInvitados": dict(a, nombres=[{"nombre": "Ana"}])},
+            ):
+                inv.guardar(self.ruta, [dict(ev, **cambio)])
+                with self.subTest(cambio=cambio), self.assertRaises(SystemExit):
                     validar_eventos.main()
 
     def test_archivo_y_mes_distinto(self):
@@ -123,8 +179,9 @@ class Invitados(unittest.TestCase):
         def desconectado(url):
             raise requests.Timeout()
 
-        inv.actualizar(self.base, HOY, desconectado)
-        for e in inv.leer(self.ruta):
+        eventos = inv.leer(self.ruta)
+        inv.recopilar(eventos, HOY, desconectado)
+        for e in eventos:
             self.assertTrue(e["invitados"])
             self.assertTrue(e["revisionInvitados"]["pendiente"])
 
@@ -133,7 +190,7 @@ class Invitados(unittest.TestCase):
         self.urls[inv.FUENTES[CIFI][1]] = CARTEL.replace(
             "Foto · 20 € Firma", "Cancelada la visita · Firma"
         )
-        self.assertEqual([x["nombre"] for x in self.cargar()[0]], ["Camilo García"])
+        self.assertEqual([x["nombre"] for x in self.cargar()[0]], ["Persona Dos"])
 
     def test_ficzone_limite_historico(self):
         pieza = '<article class="fz-guest"><h3>Artista</h3><a href="/guests/artista">Perfil</a></article>'

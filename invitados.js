@@ -4,49 +4,21 @@ function textoBusqueda(valor) {
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function invitadosVisibles(ev) {
-  if (ev.estado !== 'CONFIRMADO' || ev.revisionInvitados?.edicion !== ev.id) return [];
-  return (ev.invitados || []).filter(p => p && p.nombre && p.fuente);
-}
-
-function textoInvitado(p) {
-  return [p.nombre, ...(p.alias || []), p.funcion].join(' ');
-}
-
-function resumenInvitados(ev, consulta) {
-  const personas = invitadosVisibles(ev);
-  if (!personas.length) return '';
-  const nombres = personas.filter(p => consulta && textoBusqueda(textoInvitado(p)).includes(consulta));
-  const muestra = nombres.length ? nombres : personas;
-  const nombresTxt = muestra.slice(0, 2).map(p => esc(p.nombre)).join(' · ');
-  const resto = muestra.length > 2 ? ' +' + (muestra.length - 2) : '';
-  return `<p class="text-xs text-primary font-medium break-words" data-invitados>${nombresTxt}${resto}</p>`;
-}
-
 function panelInvitados(ev) {
-  const personas = invitadosVisibles(ev);
-  if (!personas.length) return '';
-  const rev = ev.revisionInvitados;
-  const fecha = rev.fecha.split('-').reverse().join('/');
+  const avance = ev.avanceInvitados;
+  if (ev.estado !== 'CONFIRMADO' || avance?.edicion !== ev.id ||
+      !Array.isArray(avance?.nombres) || !avance.nombres.length) return '';
+  const nombres = avance.nombres.slice(0, 3);
   return `<section class="space-y-3 border-t border-outline/50 pt-4" aria-label="Invitados">
-    <div class="flex flex-wrap justify-between items-center gap-2">
-      <h3 class="font-bold text-base text-on-surface">Invitados · ${personas.length}</h3>
-      <span class="text-xs text-on-surface-variant">Revisado el ${esc(fecha)}</span>
+    <h3 class="font-bold text-base text-on-surface">Avance de invitados</h3>
+    <ul class="flex flex-wrap gap-2">${nombres.map(nombre =>
+      `<li class="rounded-lg bg-surface-low micro-border px-3 py-2 text-sm font-semibold text-on-surface break-words max-w-full">${esc(nombre)}</li>`
+    ).join('')}</ul>
+    ${avance.pendiente ? '<p class="text-xs text-on-surface-variant">Avance pendiente de actualizar.</p>' : ''}
+    <div class="flex items-start gap-2 text-sm text-on-surface-variant">
+      <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5" aria-hidden="true">lock</span>
+      <p><strong class="text-secondary">Próximamente con suscripción</strong><br>
+      Consulta la lista completa, sus obras y las firmas anunciadas.</p>
     </div>
-    ${rev.pendiente ? '<p class="text-sm font-semibold text-secondary">No se pudo actualizar la lista. Comprueba la asistencia en la web oficial.</p>' : ''}
-    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${personas.map(p => {
-      const enlace = urlSegura(p.fuente);
-      const firma = rev.pendiente ? null : p.firma;
-      const alias = (p.alias || []).join(' · ');
-      return `<li class="rounded-xl bg-surface-low micro-border flex flex-col gap-1.5 p-3 min-w-0 break-words">
-        <span class="font-bold text-sm text-on-surface">${esc(p.nombre)}</span>
-        ${p.funcion || alias ? `<span class="text-xs font-medium text-primary">${esc([p.funcion, alias].filter(Boolean).join(' · '))}</span>` : ''}
-        <div class="mt-auto pt-2 space-y-1">
-          <p class="text-xs font-semibold ${firma ? 'text-emerald-700 dark:text-emerald-300' : 'text-on-surface-variant'}">${esc(firma || 'Firma por confirmar')}</p>
-          ${enlace !== '#' ? `<a href="${esc(enlace)}" target="_blank" rel="noopener noreferrer" class="inline-block py-1 text-xs font-semibold text-primary hover:underline" aria-label="Fuente oficial de ${esc(p.nombre)}">Fuente oficial <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span></a>` : ''}
-        </div>
-      </li>`;
-    }).join('')}</ul>
-    <p class="text-xs text-on-surface-variant leading-relaxed">Consulta los horarios, las reservas y los objetos que se pueden firmar en la web del evento.</p>
   </section>`;
 }
