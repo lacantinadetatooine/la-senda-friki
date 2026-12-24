@@ -258,6 +258,10 @@ def main():
 
         provisional_detectado, motivo = es_cartel_no_confirmado(ev, url_img, texto_contexto, anio_evento)
 
+        if provisional_detectado and url_img != url_origen_anterior:
+            print(f"  [Revisión] {ev_id}: imagen sin confirmar. Se conserva la ficha actual. {url_img}")
+            continue
+
         if cartel_actual and os.path.exists(cartel_actual) and url_img == url_origen_anterior:
             if es_provisional_actual != provisional_detectado:
                 ev["cartelProvisional"] = provisional_detectado

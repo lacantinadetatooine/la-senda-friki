@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 RUTA_EVENTOS = "data/eventos.json"
 RUTA_FALLOS = "logs/fallos_verificacion.json"
-FALLOS_PARA_DEGRADAR = 2
+FALLOS_PARA_AVISAR = 2
 
 ESTADOS_PROTEGIDOS = {"CANCELADO", "APLAZADO"}
 
@@ -162,6 +162,36 @@ def confirmar_fecha_en_texto(texto: str, d_ini: date, d_fin: date) -> tuple[bool
     return False, "no encontrada en la web oficial"
 
 
+def rango_en_cabecera(soup, inicio, fin):
+    """Solo se admite un rango sin año si la edición se puede corroborar."""
+    if inicio >= fin or (inicio.year, inicio.month) != (fin.year, fin.month):
+        return False
+    meses = "|".join(MESES[inicio.month])
+    patron = (rf"^(?:del?\s+)?0?{inicio.day}\s*(?:al|a|[-–—])\s*0?{fin.day}"
+              rf"\s+(?:de\s+)?(?:{meses})\.?\s*(?:$|[·|•])")
+    cabeceras = [h.get_text(" ", strip=True).casefold() for h in soup.select("h1,h2,h3,h4,h5,h6")]
+    ediciones = set()
+    rango = False
+    for texto in cabeceras:
+        if re.search(r"\b(?:cancelad[oa]|aplazad[oa]|pospuest[oa])\b", texto):
+            return False
+        ediciones.update(re.findall(r"\b(?:carteles?|edición|edicio|edició|cartel oficial)\s+(20\d{2})\b", texto))
+        if re.match(patron, texto) and not re.search(r"\b20\d{2}\b", texto):
+            rango = True
+    return rango and ediciones == {str(inicio.year)}
+
+
+def es_pagina_visita(ruta):
+    return bool(re.search(r"/(?:visitar|visitantes|entradas|horarios|fechas|tickets)(?:/|$)", ruta.lower()))
+
+
+def corrobora_fin(soup, fin):
+    texto = soup.get_text(" ", strip=True)
+    fechas = set(re.findall(rf"\b0?{fin.day}/0?{fin.month}/(20\d{{2}})\b", texto))
+    return fechas == {str(fin.year)} and not re.search(
+        r"\b(?:cancelad[oa]|aplazad[oa]|pospuest[oa])\b", texto, re.I)
+
+
 def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, limite: int = 3) -> list[str]:
     dominio = urlparse(base_url).netloc.lower()
     candidatas = []
@@ -180,7 +210,7 @@ def buscar_subpaginas_relevantes(soup: BeautifulSoup, base_url: str, anio: str, 
             continue
 
         texto_enlace = (a.get_text(" ", strip=True) + " " + parsed.path).lower()
-        puntuacion = 0
+        puntuacion = 10 if es_pagina_visita(parsed.path) else 0
         if anio in texto_enlace:
             puntuacion += 3
         for kw in PALABRAS_SUBPAGINA:
@@ -212,6 +242,7 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
     if ok:
         return True, f"{motivo} en {url}"
 
+    rango = rango_en_cabecera(soup, d_ini, d_fin)
     subpaginas = buscar_subpaginas_relevantes(soup, r.url, str(d_ini.year), limite=3)
     for sub_url in subpaginas:
         time.sleep(0.8)
@@ -221,6 +252,10 @@ def verificar_url(url: str, d_ini: date, d_fin: date) -> tuple[bool, str]:
             soup_sub = BeautifulSoup(rs.text, "html.parser")
             if fechas_en_jsonld(soup_sub, ini_iso, fin_iso):
                 return True, f"JSON-LD en {sub_url}"
+            if (rango and es_pagina_visita(urlparse(rs.url).path)
+                    and urlparse(rs.url).netloc == urlparse(r.url).netloc
+                    and corrobora_fin(soup_sub, d_fin)):
+                return True, f"rango en portada, edición {d_ini.year} y fecha final en {rs.url}"
             texto_sub = extraer_texto_completo(soup_sub)
             ok_sub, motivo_sub = confirmar_fecha_en_texto(texto_sub, d_ini, d_fin)
             if ok_sub:
@@ -293,12 +328,10 @@ def main():
             if estado_actual == "CONFIRMADO":
                 cuenta = fallos.get(ev_id, 0) + 1
                 fallos[ev_id] = cuenta
-                if cuenta >= FALLOS_PARA_DEGRADAR:
-                    ev["estado"] = "ORIENTATIVO"
-                    cambios += 1
-                    print(f"  [CAMBIO] CONFIRMADO -> ORIENTATIVO tras {cuenta} verificaciones sin fecha ({motivo})")
+                if cuenta >= FALLOS_PARA_AVISAR:
+                    print(f"::warning::{ev_id} conserva CONFIRMADO. Revisar {url} tras {cuenta} comprobaciones sin fecha")
                 else:
-                    print(f"  [AVISO] No encontrada ({cuenta}/{FALLOS_PARA_DEGRADAR}); se mantiene CONFIRMADO ({motivo})")
+                    print(f"  [AVISO] Se mantiene CONFIRMADO ({motivo})")
             else:
                 if estado_actual != "ORIENTATIVO":
                     ev["estado"] = "ORIENTATIVO"
