@@ -1,12 +1,8 @@
 {
-  "fecha_ejecucion": "2026-12-24 07:30 UTC",
+  "fecha_ejecucion": "2026-12-24 08:05 UTC",
   "salones_fijos_revisados": 10,
-  "rss_ok": 7,
-  "nuevas_alertas": 3,
+  "rss_ok": 10,
+  "nuevas_alertas": 0,
   "total_pendientes": 44,
-  "errores": [
-    "RSS '\"salón del cómic\" españa fechas': HTTP Error 429: Too Many Requests",
-    "RSS '\"salón del manga\" españa fechas': HTTP Error 429: Too Many Requests",
-    "RSS 'Merkachusta': HTTP Error 429: Too Many Requests"
-  ]
+  "errores": []
 }
