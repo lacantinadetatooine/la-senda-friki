@@ -33,9 +33,22 @@ print(
 print(
     "Ver el [radar de producción](https://lacantinadetatooine.github.io/la-senda-friki/radar.html) tras la publicación. Las pruebas solo muestran resultados aquí."
 )
+pendientes = [x for x in radar["hallazgos"] if x.get("ficha_original")]
+if pendientes:
+    print("### Fichas sin acceso directo")
+    print(
+        "La agenda sigue anunciando estos eventos, pero sus fichas devuelven un error 404. Quedan pendientes de comprobar."
+    )
+    for x in pendientes:
+        nombre = html.escape(" ".join(x["nombre"].split())).replace(chr(96), "'")
+        print(f"- `{nombre}` · [Ver agenda del mes]({x['fuente']})")
+print("### Fechas contrastadas en las webs de los eventos")
 for x in sorted(base, key=lambda c: c["inicio"] or "Z"):
     if x["nivel"] == "Contraste oficial":
         print(f"- Fecha contrastada · {x['nombre']} · {x['inicio']} · {x['ciudad']}")
+print("### Pistas nuevas o actualizadas")
+if not radar["altas"] and not radar["cambios"]:
+    print("Sin cambios en las pistas.")
 for x in radar["hallazgos"]:
     if x["id"] in radar["altas"] + radar["cambios"]:
         nombre = html.escape(x["nombre"]).translate(str.maketrans("[]()", "    "))

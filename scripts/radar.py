@@ -4,7 +4,8 @@ import json
 import re
 import time
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
@@ -20,7 +21,7 @@ else:
 BASE = Path(__file__).resolve().parents[1]
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 AGENDA = "https://eventosfrikis.com/"
-CIRCUITO = "https://www.mangafest.es/"
+CIRCUITO = "https://mangafest.es/"
 TEMAS = [
     (
         "Cartas y coleccionismo",
@@ -292,6 +293,23 @@ def incorporar(base=BASE, hoy=None):
     return altas
 
 
+def pausa_servidor(valor):
+    """Usar los segundos o la fecha HTTP indicada. Sin cabecera, esperar 15 s."""
+    if not valor:
+        return 15
+    try:
+        if valor.strip().isdigit():
+            return max(2, int(valor) + 1)
+        fecha = parsedate_to_datetime(valor)
+        return max(2, (fecha - datetime.now(timezone.utc)).total_seconds() + 1)
+    except (TypeError, ValueError, OverflowError):
+        return 15
+
+
+def url_ficha(x):
+    return x.get("ficha_original", x["fuente"])
+
+
 def rastrear(base=BASE, hoy=None, descargar=None):
     hoy = hoy or date.today()
     iniciales = leer(base / "data/candidatas.json")
@@ -311,7 +329,7 @@ def rastrear(base=BASE, hoy=None, descargar=None):
             (x["inicio"] == c["inicio"] or not x["inicio"])
             and (
                 clave(x["nombre"]) == clave(c["nombre"])
-                or (x["fuente"] != CIRCUITO and x["fuente"] == c["fuente"])
+                or (url_ficha(x) != CIRCUITO and url_ficha(x) == c["fuente"])
             )
             for c in iniciales
         ):
@@ -319,32 +337,56 @@ def rastrear(base=BASE, hoy=None, descargar=None):
     errores, nuevas, cambios = [], [], []
     ok = 0
     pendientes = {}
+    agendas = {}
     bloqueados = set()
     ultimo = {}
 
     def obtener(u):
-        nonlocal ok
         if descargar:
             return descargar(u)
         host = urlsplit(u).hostname
         if host in bloqueados:
             raise ValueError("Consultas en pausa por límite del servidor")
-        time.sleep(max(0, 1.3 - (time.monotonic() - ultimo.get(host, 0))))
-        r = requests.get(
-            u,
-            headers={
-                "User-Agent": "LaSendaFrikiBot/2 (+https://github.com/lacantinadetatooine/la-senda-friki)"
-            },
-            timeout=(4, 10),
-        )
-        ultimo[host] = time.monotonic()
-        if r.status_code == 429:
-            bloqueados.add(host)
-        r.raise_for_status()
-        return r.content
+        for intento in range(2):
+            time.sleep(max(0, 1.3 - (time.monotonic() - ultimo.get(host, 0))))
+            r = requests.get(
+                u,
+                headers={
+                    "User-Agent": "LaSendaFrikiBot/2 (+https://github.com/lacantinadetatooine/la-senda-friki)"
+                },
+                timeout=(4, 10),
+            )
+            ultimo[host] = time.monotonic()
+            if r.status_code != 429:
+                r.raise_for_status()
+                if urlsplit(r.url).scheme != "https":
+                    raise ValueError("La redirección no mantiene HTTPS.")
+                if urlsplit(r.url).path in ("/login_up.php", "/blocked"):
+                    raise ValueError(
+                        "La dirección lleva a un panel de acceso o una página bloqueada."
+                    )
+                return r.content
+            espera = pausa_servidor(r.headers.get("Retry-After"))
+            if intento or espera > 45:
+                bloqueados.add(host)
+                raise ValueError(
+                    "Límite de consultas (HTTP 429). Se aplaza esta fuente y se continúa con las demás."
+                )
+            print(
+                f"[Radar] {host} pide una pausa. Nuevo intento en {espera:.0f} segundos."
+            )
+            time.sleep(espera)
 
     def fallo(u, e):
-        errores.append({"url": u, "error": str(e)[:180]})
+        if isinstance(e, requests.exceptions.SSLError):
+            mensaje = "No se pudo validar la conexión segura. Se omite la página y se mantiene la verificación HTTPS."
+        else:
+            mensaje = str(e)[:180]
+        if urlsplit(u).hostname in bloqueados and any(
+            urlsplit(x["url"]).hostname == urlsplit(u).hostname for x in errores
+        ):
+            return
+        errores.append({"url": u, "error": mensaje})
 
     def registrar(x):
         anterior = pistas.get(x["id"])
@@ -383,6 +425,8 @@ def rastrear(base=BASE, hoy=None, descargar=None):
             raw = obtener(u)
             registros = feed(raw, hoy) if i < 0 else mensual(raw, y, m + 1, hoy)
             for x in registros:
+                if i >= 0:
+                    agendas[x[1]] = u
                 pista(*x)
             ok += 1
         except (requests.RequestException, ValueError, ET.ParseError) as e:
@@ -453,7 +497,7 @@ def rastrear(base=BASE, hoy=None, descargar=None):
                 fallo(c["web"], e)
     detalles = 0
     # Priorizar convenciones sobre talleres o reuniones locales.
-    urls_previas = {x["fuente"] for x in anteriores}
+    urls_previas = {url_ficha(x) for x in anteriores}
 
     def prioridad(url):
         titulo, fechas, _ = pendientes[url]
@@ -483,13 +527,24 @@ def rastrear(base=BASE, hoy=None, descargar=None):
         ):
             continue
         info = {}
+        respaldo = None
         if detalles < 15:
             detalles += 1
             try:
                 info = detalle(obtener(u))
             except (requests.RequestException, ValueError) as e:
-                fallo(u, e)
-        if not info and previa and previa.get("fin") == fechas[1]:
+                # Solo enlazar la agenda si contiene esta misma ficha en este barrido.
+                if (
+                    getattr(getattr(e, "response", None), "status_code", None) == 404
+                    and u in agendas
+                ):
+                    respaldo = agendas[u]
+                    print(
+                        f"[Radar] Ficha no encontrada (404) · {u} · Se conserva la agenda {respaldo}"
+                    )
+                else:
+                    fallo(u, e)
+        if not info and not respaldo and previa and previa.get("fin") == fechas[1]:
             continue
         tema = tema_de(n) or tema_de(info.get("Nombre", contexto))
         if (
@@ -513,8 +568,11 @@ def rastrear(base=BASE, hoy=None, descargar=None):
         )
         if not info:
             razon = "Solo listado en agenda. Falta leer la ficha individual."
+        if respaldo:
+            categoria = "Conflicto" if discordante else "Solo agenda"
+            razon = "La ficha individual no existe (404). La fuente enlaza al listado mensual. Revisar la fecha y comprobar que el evento sigue en pie."
         # Si una ficha cambia de fecha no conservar el registro con la fecha antigua.
-        for antiguo in [x for x, t in pistas.items() if t["fuente"] == u and x != key]:
+        for antiguo in [x for x, t in pistas.items() if url_ficha(t) == u and x != key]:
             del pistas[antiguo]
         registrar(
             dict(
@@ -525,7 +583,8 @@ def rastrear(base=BASE, hoy=None, descargar=None):
                 comunidad="",
                 zona=info.get("zona", ""),
                 pais="",
-                fuente=u,
+                fuente=respaldo or u,
+                **({"ficha_original": u} if respaldo else {}),
                 web=info.get("web", ""),
                 inicio=fechas[0],
                 fin=fechas[1],
