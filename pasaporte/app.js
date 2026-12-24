@@ -210,13 +210,15 @@ function cabecera() {
   show("coleccion", activo() && seccion === "coleccion");
   show("mochila", activo() && seccion === "mochila");
   show("firmas", activo() && seccion === "firmas");
+  const firmadas = piezas.filter((p) => p.firmada).length;
   txt(
     "recuento",
     activo()
       ? piezas.length +
-          " piezas · " +
-          piezas.filter((p) => p.firmada).length +
-          " firmadas"
+          (piezas.length === 1 ? " pieza" : " piezas") +
+          " · " +
+          firmadas +
+          (firmadas === 1 ? " firmada" : " firmadas")
       : "Cuenta gratuita",
   );
 }
@@ -794,10 +796,8 @@ async function obtenerFirmas(n) {
     if (cruces.some((r) => r.evento.id === e.id))
       sel.add(new Option(e.nombre, e.id));
   if (cruces.some((r) => r.evento.id === anterior)) sel.value = anterior;
-  const nPiezas = new Set(
-    cruces.flatMap((r) => r.coincidencias.map((c) => c.pieza.id)),
-  ).size;
-  txt("misFirmas", nPiezas ? "Firmas · " + nPiezas : "Firmas");
+  const conCruce = cruces.filter((r) => r.coincidencias.length).length;
+  txt("misFirmas", conCruce ? "Firmas · " + conCruce : "Firmas");
 }
 const fechaCorta = (iso) =>
   new Intl.DateTimeFormat("es-ES", {
@@ -805,6 +805,12 @@ const fechaCorta = (iso) =>
     month: "short",
     year: "numeric",
   }).format(new Date(iso + "T12:00:00"));
+function fechasEvento(e) {
+  const inicio = fechaCorta(e.fechaInicioISO);
+  return e.fechaInicioISO === e.fechaFinISO
+    ? inicio
+    : inicio + " – " + fechaCorta(e.fechaFinISO);
+}
 function enlaceEvento(e) {
   const a = el("a", e.nombre, "evento-privado");
   a.href = "evento.html?id=" + encodeURIComponent(e.id);
@@ -859,7 +865,7 @@ function pintarFirmas() {
     if (titulos.length) card.append(el("p", titulos.join(" · "), "obras"));
     card.append(
       enlaceEvento(e),
-      el("p", fechaCorta(e.fechaInicioISO) + " · " + e.ciudad, "peque"),
+      el("p", fechasEvento(e) + " · " + e.ciudad, "peque"),
     );
     for (const { pieza, razon } of r.coincidencias) {
       const bloque = el("div", null, "coincide");
@@ -874,7 +880,7 @@ function pintarFirmas() {
       card.append(bloque);
     }
     const pie = el("div", null, "fuente-firma"),
-      a = el("a", "Fuente oficial ↗");
+      a = el("a", "Fuente oficial");
     a.href = p.fuente;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -910,7 +916,7 @@ function pintarMochila() {
       enlaceEvento(e),
       el(
         "p",
-        fechaCorta(e.fechaInicioISO) +
+        fechasEvento(e) +
           " · " +
           e.ciudad +
           (e.estado === "CONFIRMADO" ? "" : " · Fecha por confirmar"),
