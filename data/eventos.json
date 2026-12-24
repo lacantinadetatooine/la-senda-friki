@@ -24,6 +24,66 @@
     "enlaceExterno": "https://www.japanweekend.com/madrid/",
     "fuenteUrl": "https://www.japanweekend.com/madrid/",
     "ultimaActualizacion": "2026-12-19T10:30:00Z",
+    "invitados": [
+      {
+        "id": "yoshitaka-amano",
+        "nombre": "Yoshitaka Amano",
+        "alias": [],
+        "funcion": "Artista",
+        "obras": [
+          "Final Fantasy",
+          "Vampire Hunter D",
+          "Angel’s Egg"
+        ],
+        "fuente": "https://www.japanweekend.com/madrid/invitados/yoshitaka-amano/",
+        "firma": "Firmas anunciadas ambos días"
+      },
+      {
+        "id": "masafumi-takada",
+        "nombre": "Masafumi Takada",
+        "alias": [],
+        "funcion": "Compositor",
+        "obras": [
+          "Danganronpa",
+          "No More Heroes",
+          "Digimon Story"
+        ],
+        "fuente": "https://www.japanweekend.com/madrid/invitados/masafumi-takada/",
+        "firma": "Firmas anunciadas ambos días"
+      }
+    ],
+    "revisionInvitados": {
+      "fuente": "https://www.japanweekend.com/madrid/invitados/",
+      "fecha": "2026-12-24",
+      "edicion": "japan-weekend-madrid-feb-2027"
+    }
+  },
+  {
+    "id": "mangafest-merida-2027-02-20",
+    "nombre": "Mangafest Mérida 2027",
+    "fechaInicioISO": "2027-02-20",
+    "fechaFinISO": "2027-02-21",
+    "comunidad": "Extremadura",
+    "pais": "ES",
+    "ciudad": "Mérida",
+    "recinto": "IFEME",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
+    "categoria": "manga",
+    "estado": "CONFIRMADO",
+    "badges": [
+      "Manga",
+      "Anime",
+      "Videojuegos"
+    ],
+    "descripcion": "El Festival de Cultura Asiática y Videojuegos llega a la Institución Ferial de Mérida (IFEME).",
+    "cartel": "",
+    "cartelOrigenUrl": "",
+    "cartelProvisional": true,
+    "enlaceExterno": "https://mangafest.es/merida/2027/",
+    "fuenteUrl": "https://mangafest.es/merida/2027/",
+    "ultimaActualizacion": "2026-12-24",
     "invitados": []
   },
   {
@@ -52,6 +112,77 @@
     "fuenteUrl": "https://www.saloncomicvalencia.com",
     "ultimaActualizacion": "2026-12-19T10:30:00Z",
     "invitados": []
+  },
+  {
+    "id": "cifimad-2027-02-26",
+    "nombre": "CifiMad 2027",
+    "fechaInicioISO": "2027-02-26",
+    "fechaFinISO": "2027-02-28",
+    "comunidad": "Comunidad de Madrid",
+    "pais": "ES",
+    "ciudad": "Fuenlabrada",
+    "recinto": "Hotel Las Provincias",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
+    "categoria": "cultura",
+    "estado": "CONFIRMADO",
+    "badges": [
+      "Ciencia ficción",
+      "Fantasía",
+      "Cosplay"
+    ],
+    "descripcion": "Convención de ciencia ficción y fantasía con actores, profesionales del doblaje y actividades de cosplay en el Hotel Las Provincias.",
+    "cartel": "",
+    "cartelOrigenUrl": "",
+    "cartelProvisional": true,
+    "enlaceExterno": "https://cifimad.es/",
+    "fuenteUrl": "https://cifimad.es/",
+    "ultimaActualizacion": "2026-12-24",
+    "invitados": [
+      {
+        "id": "tim-dry",
+        "nombre": "Tim Dry",
+        "alias": [],
+        "funcion": "Actor y músico",
+        "obras": [
+          "El retorno del Jedi",
+          "Xtro"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": "Firma anunciada · 25 €"
+      },
+      {
+        "id": "simon-williamson",
+        "nombre": "Simon Williamson",
+        "alias": [],
+        "funcion": "Actor y titiritero",
+        "obras": [
+          "El retorno del Jedi",
+          "Cristal oscuro",
+          "La tienda de los horrores"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": "Firma anunciada · 25 €"
+      },
+      {
+        "id": "camilo-garcia",
+        "nombre": "Camilo García",
+        "alias": [],
+        "funcion": "Actor y director de doblaje",
+        "obras": [
+          "Star Wars",
+          "El Señor de los Anillos"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": null
+      }
+    ],
+    "revisionInvitados": {
+      "fuente": "https://cifimad.es/invitados/",
+      "fecha": "2026-12-24",
+      "edicion": "cifimad-2027-02-26"
+    }
   },
   {
     "id": "japan-weekend-bilbao-feb-2027",
@@ -135,6 +266,34 @@
     "invitados": []
   },
   {
+    "id": "interocio-2027-04-02",
+    "nombre": "InterOcio 2027",
+    "fechaInicioISO": "2027-04-02",
+    "fechaFinISO": "2027-04-04",
+    "comunidad": "Comunidad de Madrid",
+    "pais": "ES",
+    "ciudad": "Madrid",
+    "recinto": "IFEMA Madrid",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
+    "categoria": "cultura",
+    "estado": "CONFIRMADO",
+    "badges": [
+      "Juegos de mesa",
+      "Rol",
+      "Torneos"
+    ],
+    "descripcion": "Tres días en IFEMA para probar novedades de juegos de mesa y rol, participar en torneos y conocer a las editoriales.",
+    "cartel": "",
+    "cartelOrigenUrl": "",
+    "cartelProvisional": true,
+    "enlaceExterno": "https://feriainterocio.com/",
+    "fuenteUrl": "https://feriainterocio.com/",
+    "ultimaActualizacion": "2026-12-24",
+    "invitados": []
+  },
+  {
     "id": "japan-weekend-alicante-2027",
     "nombre": "Japan Weekend Alicante 2027",
     "fechaInicioISO": "2027-04-03",
@@ -159,6 +318,34 @@
     "enlaceExterno": "https://www.japanweekend.com/alicante/",
     "fuenteUrl": "https://www.japanweekend.com/",
     "ultimaActualizacion": "2026-12-19T10:30:00Z",
+    "invitados": []
+  },
+  {
+    "id": "valencia-card-show-2027-04-03",
+    "nombre": "Valencia Card Show 2027",
+    "fechaInicioISO": "2027-04-03",
+    "fechaFinISO": "2027-04-04",
+    "comunidad": "Comunitat Valenciana",
+    "pais": "ES",
+    "ciudad": "València",
+    "recinto": "Feria Valencia",
+    "direccion": "",
+    "lat": null,
+    "lng": null,
+    "categoria": "cultura",
+    "estado": "CONFIRMADO",
+    "badges": [
+      "Cartas",
+      "TCG",
+      "Coleccionismo"
+    ],
+    "descripcion": "La cuarta edición reúne cartas deportivas y juegos de cartas coleccionables en Feria Valencia, con mesas de venta y zonas de intercambio.",
+    "cartel": "",
+    "cartelOrigenUrl": "",
+    "cartelProvisional": true,
+    "enlaceExterno": "https://valencia-cardshow.com/",
+    "fuenteUrl": "https://valencia-cardshow.com/",
+    "ultimaActualizacion": "2026-12-24",
     "invitados": []
   },
   {

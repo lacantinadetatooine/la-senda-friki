@@ -54,3 +54,25 @@ for x in radar["hallazgos"]:
         nombre = html.escape(x["nombre"]).translate(str.maketrans("[]()", "    "))
         print(f"- {x['nivel']} · {nombre} · {x['inicio'] or 'sin fecha'}")
 print(f"- {radar['revisadas']} webs de ediciones anteriores revisadas por rotación")
+
+ruta_invitados = Path("logs/invitados.json")
+if ruta_invitados.exists():
+    registros = json.loads(ruta_invitados.read_text(encoding="utf-8"))["ediciones"]
+    print("### Invitados por edición")
+    print(
+        f"- {len(registros)} ediciones consultadas · {sum(x.get('total', 0) for x in registros)} invitados comprobados · {sum(len(x['pendientes']) for x in registros)} avisos para revisar"
+    )
+    for x in registros:
+        if not any(x.get(k) for k in ("altas", "retirados", "pendientes", "error")):
+            continue
+        print(f"- [{x['id']}]({x['fuente']})")
+        for campo, etiqueta in (
+            ("altas", "Altas"),
+            ("retirados", "Ya no figuran"),
+            ("pendientes", "Revisar antes de publicar"),
+        ):
+            if x.get(campo):
+                texto = html.escape(", ".join(x[campo])).replace(chr(96), "'")
+                print(f"  - {etiqueta} · `{texto}`")
+        if "error" in x:
+            print("  - No se pudo comprobar la lista. Se conserva la última revisión.")

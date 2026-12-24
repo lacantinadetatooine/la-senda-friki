@@ -49,6 +49,8 @@
   </script>
 
   <style>
+    /* Reservar el espacio de cada icono mientras se carga la tipografía. */
+    .material-symbols-outlined { display:inline-block; flex:none; width:1em; overflow:hidden; white-space:nowrap; line-height:1; vertical-align:middle; }
     :root {
       --bg-surface: #fdf9f2;
       --bg-surface-low: #f7f3ec;
@@ -215,8 +217,8 @@
           <input
             id="inputBuscar"
             type="text"
-            aria-label="Buscar evento por nombre, ciudad o recinto"
-            placeholder="Buscar por nombre, ciudad o recinto..."
+            aria-label="Buscar por evento, ciudad, recinto, invitado u obra"
+            placeholder="Evento, ciudad, invitado u obra…"
             class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
           />
         </div>
@@ -290,6 +292,7 @@
     </div>
   </footer>
 
+  <script src="invitados.js"></script>
   <script>
     const URL_EVENTOS = 'data/eventos.json';
 
@@ -512,6 +515,8 @@
               </div>
             </div>
           </div>
+
+          ${panelInvitados(ev)}
 
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-[11px] font-semibold text-on-surface-variant">
@@ -779,7 +784,7 @@
     }
 
     function aplicarFiltros() {
-      const q = document.getElementById('inputBuscar').value.trim().toLowerCase();
+      const q = textoBusqueda(document.getElementById('inputBuscar').value);
       const cat = document.getElementById('selectCategoria').value;
       const com = document.getElementById('selectComunidad').value;
 
@@ -788,16 +793,17 @@
         if (com !== 'todas' && ev.comunidad !== com) return false;
         if (soloFavoritos && !favoritos.includes(ev.id)) return false;
         if (q) {
-          const texto = `${ev.nombre} ${ev.ciudad} ${ev.recinto} ${ev.comunidad} ${(ev.badges || []).join(' ')}`.toLowerCase();
+          const texto = textoBusqueda([ev.nombre, ev.ciudad, ev.recinto, ev.comunidad,
+            ...(ev.badges || []), ...invitadosVisibles(ev).map(textoInvitado)].join(' '));
           if (!texto.includes(q)) return false;
         }
         return true;
       });
 
-      renderizarEventos(filtrados);
+      renderizarEventos(filtrados, q);
     }
 
-    function renderizarEventos(lista) {
+    function renderizarEventos(lista, consulta = '') {
       const cont = document.getElementById('contenedorEventos');
       const vacio = document.getElementById('sinResultados');
 
@@ -865,6 +871,7 @@
 
                 <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
 
+                ${abierto ? '' : resumenInvitados(ev, consulta)}
                 <div class="flex items-center justify-between pt-2 mt-auto">
                   <button
                     type="button"
