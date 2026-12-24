@@ -151,6 +151,54 @@ def relevante(titulo, anio):
     )
 
 
+def mostrar_incidencias_radar(resultado):
+    """Mostrar los fallos en Actions aunque la rama no conserve logs/radar.json."""
+    fallos = resultado["errores"]
+    if not fallos:
+        return
+
+    def texto(valor):
+        return " ".join(str(valor).split()).replace("`", "'")[:350]
+
+    informe = [f"### Incidencias del radar ({len(fallos)})", ""]
+    for i, fallo in enumerate(fallos, 1):
+        url = texto(fallo["url"])
+        error = texto(fallo["error"])
+        if radar.ficha_segura(url):
+            tipo = "Ficha de evento"
+        elif url == radar.AGENDA + "feed/":
+            tipo = "Canal de novedades"
+        elif url.startswith(radar.AGENDA):
+            tipo = "Agenda"
+        elif url == radar.CIRCUITO:
+            tipo = "Circuito de sedes"
+        else:
+            tipo = "Web en seguimiento"
+
+        causa = error
+        for clave, etiqueta in (
+            ("404", "Página no encontrada"),
+            ("429", "Límite de consultas"),
+            ("403", "Acceso denegado"),
+            ("502", "Respuesta incorrecta del servidor"),
+            ("503", "Servicio no disponible"),
+            ("504", "Tiempo de espera agotado"),
+        ):
+            if re.search(rf"^(?:HTTP(?: Error)? )?{clave}\b", error):
+                causa = f"HTTP {clave} · {etiqueta}"
+                break
+        if "timed out" in error.lower():
+            causa = "Tiempo de espera agotado"
+        print(f"[Radar {i}/{len(fallos)}] {tipo} · {url} · {causa}")
+        if causa != error:
+            print(f"  Detalle técnico · {error}")
+        informe.append(f"{i}. **{tipo}** · `{url}` · `{causa}`")
+    destino = os.getenv("GITHUB_STEP_SUMMARY")
+    if destino:
+        with open(destino, "a", encoding="utf-8") as salida:
+            salida.write("\n".join(informe) + "\n\n")
+
+
 def ejecutar_barrido():
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     fuentes = cargar_json(
@@ -160,6 +208,7 @@ def ejecutar_barrido():
     if incorporadas:
         validar_eventos.main()
     resultado = radar.rastrear()
+    mostrar_incidencias_radar(resultado)
     eventos = cargar_json(EVENTOS_PATH, [])
     pendientes = cargar_json(PENDIENTES_PATH, [])
 
@@ -290,8 +339,11 @@ def ejecutar_barrido():
         print(f"::warning::{len(errores)} errores en el descubrimiento")
 
     print(
-        f"\n=== Fin del barrido: {len(nuevos)} alertas nuevas | {len(errores)} errores ==="
+        f"\n[Radar] {len(resultado['altas'])} pistas nuevas | "
+        f"{len(resultado['cambios'])} actualizadas | {len(resultado['errores'])} incidencias"
     )
+    print(f"[Webs fijas y RSS] {len(nuevos)} alertas nuevas | {len(errores)} errores")
+    print(f"=== Incidencias totales del paso 6 — {len(resultado['errores']) + len(errores)} ===")
 
 
 if __name__ == "__main__":
