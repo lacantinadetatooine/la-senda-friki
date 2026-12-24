@@ -10,7 +10,7 @@ function invitadosVisibles(ev) {
 }
 
 function textoInvitado(p) {
-  return [p.nombre, ...(p.alias || []), p.funcion, ...(p.obras || [])].join(' ');
+  return [p.nombre, ...(p.alias || []), p.funcion].join(' ');
 }
 
 function resumenInvitados(ev, consulta) {
@@ -41,7 +41,6 @@ function panelInvitados(ev) {
       return `<li class="rounded-xl bg-surface-low micro-border flex flex-col gap-1.5 p-3 min-w-0 break-words">
         <span class="font-bold text-sm text-on-surface">${esc(p.nombre)}</span>
         ${p.funcion || alias ? `<span class="text-xs font-medium text-primary">${esc([p.funcion, alias].filter(Boolean).join(' · '))}</span>` : ''}
-        ${p.obras?.length ? `<p class="text-xs leading-relaxed text-on-surface-variant">${esc(p.obras.join(' · '))}</p>` : ''}
         <div class="mt-auto pt-2 space-y-1">
           <p class="text-xs font-semibold ${firma ? 'text-emerald-700 dark:text-emerald-300' : 'text-on-surface-variant'}">${esc(firma || 'Firma por confirmar')}</p>
           ${enlace !== '#' ? `<a href="${esc(enlace)}" target="_blank" rel="noopener noreferrer" class="inline-block py-1 text-xs font-semibold text-primary hover:underline" aria-label="Fuente oficial de ${esc(p.nombre)}">Fuente oficial <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span></a>` : ''}

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 import requests
-from scripts import invitados as inv
+from scripts import invitados as inv, validar_eventos
 
 HOY = date(2026, 12, 24)
 CIFI = "cifimad-2027-02-26"
@@ -66,6 +66,27 @@ class Invitados(unittest.TestCase):
         self.assertIn("ambos días", j[0]["firma"])
         self.assertTrue(j[0]["fuente"].endswith("/yoshitaka-amano/"))
         self.assertEqual([c, j], self.cargar())
+
+    def test_fichas_publicas_sin_creditos(self):
+        for lista in self.cargar():
+            for persona in lista:
+                self.assertEqual(set(persona), {"id", "nombre", "alias", "funcion", "fuente", "firma"})
+
+    def test_rechaza_creditos_en_datos_publicos(self):
+        self.cargar()
+        eventos = inv.leer(self.ruta)
+        for ev in eventos:
+            ev.update(nombre="Evento", categoria="manga", enlaceExterno=inv.FUENTES[ev["id"]][1])
+        inv.guardar(self.ruta, eventos)
+        with patch.object(validar_eventos, "RUTA_EVENTOS", self.ruta):
+            validar_eventos.main()
+            for campo in ("obras", "sagas", "creditos"):
+                with self.subTest(campo=campo), self.assertRaises(SystemExit):
+                    persona = eventos[0]["invitados"][0]
+                    persona[campo] = ["Obra"]
+                    inv.guardar(self.ruta, eventos)
+                    persona.pop(campo)
+                    validar_eventos.main()
 
     def test_archivo_y_mes_distinto(self):
         for url in self.urls:
