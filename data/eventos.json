@@ -24,7 +24,39 @@
     "enlaceExterno": "https://www.japanweekend.com/madrid/",
     "fuenteUrl": "https://www.japanweekend.com/madrid/",
     "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "invitados": [
+      {
+        "id": "yoshitaka-amano",
+        "nombre": "Yoshitaka Amano",
+        "alias": [],
+        "funcion": "Artista",
+        "obras": [
+          "Final Fantasy",
+          "Vampire Hunter D",
+          "Angel’s Egg"
+        ],
+        "fuente": "https://www.japanweekend.com/madrid/invitados/yoshitaka-amano/",
+        "firma": "Firmas anunciadas ambos días"
+      },
+      {
+        "id": "masafumi-takada",
+        "nombre": "Masafumi Takada",
+        "alias": [],
+        "funcion": "Compositor",
+        "obras": [
+          "Danganronpa",
+          "No More Heroes",
+          "Digimon Story"
+        ],
+        "fuente": "https://www.japanweekend.com/madrid/invitados/masafumi-takada/",
+        "firma": "Firmas anunciadas ambos días"
+      }
+    ],
+    "revisionInvitados": {
+      "fuente": "https://www.japanweekend.com/madrid/invitados/",
+      "fecha": "2026-12-24",
+      "edicion": "japan-weekend-madrid-feb-2027"
+    }
   },
   {
     "id": "mangafest-merida-2027-02-20",
@@ -107,7 +139,50 @@
     "enlaceExterno": "https://cifimad.es/",
     "fuenteUrl": "https://cifimad.es/",
     "ultimaActualizacion": "2026-12-24",
-    "invitados": []
+    "invitados": [
+      {
+        "id": "tim-dry",
+        "nombre": "Tim Dry",
+        "alias": [],
+        "funcion": "Actor y músico",
+        "obras": [
+          "El retorno del Jedi",
+          "Xtro"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": "Firma anunciada · 25 €"
+      },
+      {
+        "id": "simon-williamson",
+        "nombre": "Simon Williamson",
+        "alias": [],
+        "funcion": "Actor y titiritero",
+        "obras": [
+          "El retorno del Jedi",
+          "Cristal oscuro",
+          "La tienda de los horrores"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": "Firma anunciada · 25 €"
+      },
+      {
+        "id": "camilo-garcia",
+        "nombre": "Camilo García",
+        "alias": [],
+        "funcion": "Actor y director de doblaje",
+        "obras": [
+          "Star Wars",
+          "El Señor de los Anillos"
+        ],
+        "fuente": "https://cifimad.es/invitados/",
+        "firma": null
+      }
+    ],
+    "revisionInvitados": {
+      "fuente": "https://cifimad.es/invitados/",
+      "fecha": "2026-12-24",
+      "edicion": "cifimad-2027-02-26"
+    }
   },
   {
     "id": "japan-weekend-bilbao-feb-2027",

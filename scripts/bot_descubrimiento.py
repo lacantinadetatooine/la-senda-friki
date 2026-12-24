@@ -4,8 +4,9 @@ import urllib.error
 from email.utils import parsedate_to_datetime
 
 if __package__:
-    from . import radar, validar_eventos
+    from . import invitados, radar, validar_eventos
 else:
+    import invitados
     import radar
     import validar_eventos
 import hashlib
@@ -205,8 +206,8 @@ def ejecutar_barrido():
         FUENTES_PATH, {"busquedas_rss": [], "eventos_anuales_fijos": []}
     )
     incorporadas = radar.incorporar()
-    if incorporadas:
-        validar_eventos.main()
+    invitados.actualizar()
+    validar_eventos.main()
     resultado = radar.rastrear()
     mostrar_incidencias_radar(resultado)
     eventos = cargar_json(EVENTOS_PATH, [])
