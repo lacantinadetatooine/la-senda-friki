@@ -4,7 +4,7 @@ import os
 import re
 import time
 from datetime import date
-from urllib.parse import urljoin, quote
+from urllib.parse import urljoin, quote, urlsplit
 import requests
 from bs4 import BeautifulSoup
 
@@ -50,6 +50,18 @@ def es_url_descartable(url_img: str) -> bool:
     return any(p in u for p in PALABRAS_DESCARTAR)
 
 
+def anios_cartel(url, contexto=""):
+    # Solo el nombre del archivo y su descripción. Las carpetas suelen ser la fecha de subida.
+    nombre = urlsplit(url).path.rsplit("/", 1)[-1].lower()
+    anios = {int(a) for a in re.findall(r"(?<!\d)20\d{2}(?!\d)", nombre + " " + contexto)}
+    # Formatos editoriales Cartel-Comic-27-scaled y CartelFeriaComic26_a4.
+    corto = re.fullmatch(r"(?:cartel|poster)[-_]?(?:feria[-_]?)?c[oó]mic[-_]?(\d{2})"
+                         r"(?:-scaled|_a[0-5](?:[_-].*)?)?\.(?:png|webp|jpe?g)", nombre)
+    if corto:
+        anios.add(2000 + int(corto[1]))
+    return anios
+
+
 def es_cartel_no_confirmado(ev: dict, url_img: str, texto_extra: str, anio_evento: int | None) -> tuple[bool, str]:
     if not anio_evento:
         return False, ""
@@ -59,12 +71,7 @@ def es_cartel_no_confirmado(ev: dict, url_img: str, texto_extra: str, anio_event
     if estado and estado != "CONFIRMADO":
         return True, f"estado del evento='{estado}'"
 
-    # 2. Ignora carpetas de fecha de subida como /uploads/2026/11/ o /2026/12/
-    url_limpia = re.sub(r"/\d{4}/\d{2}/", "/", url_img)
-    muestra = f"{url_limpia} {texto_extra}"
-    anios_encontrados = [int(a) for a in re.findall(r"(20\d{2})", muestra)]
-
-    if set(anios_encontrados) == {anio_evento}:
+    if anios_cartel(url_img, texto_extra) == {anio_evento}:
         return False, ""
     return True, f"El cartel no identifica claramente la edición {anio_evento}"
 
@@ -230,6 +237,14 @@ def main():
             else:
                 print(f"[Pendiente] {ev.get('nombre')}: mantiene cartel provisional (estado='{estado}').")
             continue
+
+        # Revisar también imágenes antiguas ya guardadas como definitivas.
+        anios = anios_cartel(url_origen_anterior)
+        if (cartel_actual and os.path.isfile(cartel_actual) and not es_provisional_actual
+                and anios and anios != {anio_evento}):
+            ev["cartelProvisional"] = es_provisional_actual = True
+            cambios += 1
+            print(f"[Revisión] {ev_id}: la imagen guardada corresponde a otra edición o es ambigua.")
 
         if cartel_actual and not es_provisional_actual and os.path.exists(cartel_actual):
             # Re-verifica si falta >9 meses y el origen no menciona el año
