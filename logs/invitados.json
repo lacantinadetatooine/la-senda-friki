@@ -3,117 +3,53 @@
   "ediciones": [
     {
       "id": "japan-weekend-madrid-feb-2027",
-      "fuente": "https://www.japanweekend.com/madrid/invitados/",
-      "pendientes": [],
-      "altas": [
-        "masafumi-takada",
-        "yoshitaka-amano"
-      ],
-      "retirados": [],
-      "total": 2
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "salon-comic-valencia-2027",
-      "fuente": "https://www.saloncomicvalencia.com/invitados/",
-      "pendientes": [],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "cifimad-2027-02-26",
-      "fuente": "https://cifimad.es/invitados/",
-      "pendientes": [],
-      "altas": [
-        "camilo-garcia",
-        "simon-williamson",
-        "tim-dry"
-      ],
-      "retirados": [],
-      "total": 3
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "japan-weekend-bilbao-feb-2027",
-      "fuente": "https://www.japanweekend.com/bilbao/invitados/",
-      "pendientes": [],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "japan-weekend-barcelona-2027",
-      "fuente": "https://www.japanweekend.com/barcelona/invitados/",
-      "pendientes": [
-        "Masakazu Sugimori",
-        "Mayu Maeshima",
-        "ToshiaSan",
-        "Victormame",
-        "Bellatrix Aiden",
-        "Rose Magpie",
-        "Laia Vidal",
-        "Ari B-Rabbit"
-      ],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 8,
+      "error": false
     },
     {
       "id": "japan-weekend-alicante-2027",
-      "fuente": "https://www.japanweekend.com/alicante/invitados/",
-      "pendientes": [
-        "Hiroshi Kitadani",
-        "MindaRyn",
-        "Essie Lop",
-        "Hermione",
-        "Kujalice",
-        "Hummy",
-        "Sara Vivas",
-        "Carlos Ysbert"
-      ],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 8,
+      "error": false
     },
     {
       "id": "valencia-card-show-2027-04-03",
-      "fuente": "https://valencia-cardshow.com/#invitados",
-      "pendientes": [],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "ficzone-granada-2027",
-      "fuente": "https://www.ficzone.com/invitados",
-      "pendientes": [],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "comic-barcelona-2027",
-      "fuente": "https://www.comic-barcelona.com/es/invitados.cfm",
-      "pendientes": [],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 0,
+      "error": false
     },
     {
       "id": "japan-weekend-valencia-may-2027",
-      "fuente": "https://www.japanweekend.com/valencia/invitados/",
-      "pendientes": [
-        "Eva Bau",
-        "Jesús Motos",
-        "Fideitos Cosplay",
-        "Moon Kelpie",
-        "Merian",
-        "Danilo Vaz",
-        "UPIKO",
-        "Arisa Komiya"
-      ],
-      "altas": [],
-      "retirados": [],
-      "total": 0
+      "pendientes": 8,
+      "error": false
     }
   ]
 }

@@ -24,28 +24,12 @@
     "enlaceExterno": "https://www.japanweekend.com/madrid/",
     "fuenteUrl": "https://www.japanweekend.com/madrid/",
     "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": [
-      {
-        "id": "yoshitaka-amano",
-        "nombre": "Yoshitaka Amano",
-        "alias": [],
-        "funcion": "Artista",
-        "fuente": "https://www.japanweekend.com/madrid/invitados/yoshitaka-amano/",
-        "firma": "Firmas anunciadas ambos días"
-      },
-      {
-        "id": "masafumi-takada",
-        "nombre": "Masafumi Takada",
-        "alias": [],
-        "funcion": "Compositor",
-        "fuente": "https://www.japanweekend.com/madrid/invitados/masafumi-takada/",
-        "firma": "Firmas anunciadas ambos días"
-      }
-    ],
-    "revisionInvitados": {
-      "fuente": "https://www.japanweekend.com/madrid/invitados/",
-      "fecha": "2026-12-24",
-      "edicion": "japan-weekend-madrid-feb-2027"
+    "avanceInvitados": {
+      "edicion": "japan-weekend-madrid-feb-2027",
+      "nombres": [
+        "Masafumi Takada",
+        "Yoshitaka Amano"
+      ]
     }
   },
   {
@@ -73,8 +57,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://mangafest.es/merida/2027/",
     "fuenteUrl": "https://mangafest.es/merida/2027/",
-    "ultimaActualizacion": "2026-12-24",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-24"
   },
   {
     "id": "salon-comic-valencia-2027",
@@ -100,8 +83,7 @@
     "cartelProvisional": false,
     "enlaceExterno": "https://www.saloncomicvalencia.com",
     "fuenteUrl": "https://www.saloncomicvalencia.com",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "cifimad-2027-02-26",
@@ -129,36 +111,13 @@
     "enlaceExterno": "https://cifimad.es/",
     "fuenteUrl": "https://cifimad.es/",
     "ultimaActualizacion": "2026-12-24",
-    "invitados": [
-      {
-        "id": "tim-dry",
-        "nombre": "Tim Dry",
-        "alias": [],
-        "funcion": "Actor y músico",
-        "fuente": "https://cifimad.es/invitados/",
-        "firma": "Firma anunciada · 25 €"
-      },
-      {
-        "id": "simon-williamson",
-        "nombre": "Simon Williamson",
-        "alias": [],
-        "funcion": "Actor y titiritero",
-        "fuente": "https://cifimad.es/invitados/",
-        "firma": "Firma anunciada · 25 €"
-      },
-      {
-        "id": "camilo-garcia",
-        "nombre": "Camilo García",
-        "alias": [],
-        "funcion": "Actor y director de doblaje",
-        "fuente": "https://cifimad.es/invitados/",
-        "firma": null
-      }
-    ],
-    "revisionInvitados": {
-      "fuente": "https://cifimad.es/invitados/",
-      "fecha": "2026-12-24",
-      "edicion": "cifimad-2027-02-26"
+    "avanceInvitados": {
+      "edicion": "cifimad-2027-02-26",
+      "nombres": [
+        "Tim Dry",
+        "Camilo García",
+        "Simon Williamson"
+      ]
     }
   },
   {
@@ -185,8 +144,7 @@
     "cartelProvisional": false,
     "enlaceExterno": "https://www.japanweekend.com/bilbao/",
     "fuenteUrl": "https://entradas.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "japan-weekend-barcelona-2027",
@@ -212,8 +170,7 @@
     "cartelProvisional": false,
     "enlaceExterno": "https://www.japanweekend.com/barcelona/",
     "fuenteUrl": "https://www.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "feria-comic-madrid-2027",
@@ -239,8 +196,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://feriacomicmadrid.com/",
     "fuenteUrl": "https://feriacomicmadrid.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "interocio-2027-04-02",
@@ -267,8 +223,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://feriainterocio.com/",
     "fuenteUrl": "https://feriainterocio.com/",
-    "ultimaActualizacion": "2026-12-24",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-24"
   },
   {
     "id": "japan-weekend-alicante-2027",
@@ -294,8 +249,7 @@
     "cartelProvisional": false,
     "enlaceExterno": "https://www.japanweekend.com/alicante/",
     "fuenteUrl": "https://www.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "valencia-card-show-2027-04-03",
@@ -322,8 +276,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://valencia-cardshow.com/",
     "fuenteUrl": "https://valencia-cardshow.com/",
-    "ultimaActualizacion": "2026-12-24",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-24"
   },
   {
     "id": "albanime-2027",
@@ -349,8 +302,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://albanime.com/",
     "fuenteUrl": "https://albanime.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "ficzone-granada-2027",
@@ -376,8 +328,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://ficzone.com/",
     "fuenteUrl": "https://ficzone.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "comic-barcelona-2027",
@@ -403,8 +354,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.comic-barcelona.com/es/inicio.cfm",
     "fuenteUrl": "https://www.comic-barcelona.com/es/inicio.cfm",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "japan-weekend-valencia-may-2027",
@@ -430,8 +380,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.japanweekend.com/valencia/",
     "fuenteUrl": "https://www.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "freakcon-2027",
@@ -458,8 +407,7 @@
     "cartelProvisional": false,
     "enlaceExterno": "https://freakcon.es/",
     "fuenteUrl": "https://freakcon.es/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "euskal-encounter-35-2027",
@@ -485,8 +433,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.euskalencounter.org/",
     "fuenteUrl": "https://www.euskalencounter.org/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "japan-weekend-madrid-sep-2027",
@@ -512,8 +459,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.japanweekend.com/madrid/",
     "fuenteUrl": "https://www.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "japan-weekend-bilbao-oct-2027",
@@ -539,8 +485,7 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.japanweekend.com/bilbao/",
     "fuenteUrl": "https://www.japanweekend.com/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   },
   {
     "id": "manga-barcelona-2027",
@@ -567,7 +512,6 @@
     "cartelProvisional": true,
     "enlaceExterno": "https://www.manga-barcelona.com/",
     "fuenteUrl": "https://www.firabarcelona.com/es/calendario/",
-    "ultimaActualizacion": "2026-12-19T10:30:00Z",
-    "invitados": []
+    "ultimaActualizacion": "2026-12-19T10:30:00Z"
   }
 ]
