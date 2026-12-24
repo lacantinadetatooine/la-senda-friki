@@ -367,5 +367,38 @@
     "fuente": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQQW9zOE5kNWlhS0ZjbjltQU9Rc09qbXdhMlNQUFY4SEMzUk51N3QxLWZWc01VWjZyZHJ4MGFhZS1IYUc4NDZXSk5pTXlZTHlCMFFEd0xyZHRzZkVrcFNDQWpNZUdDOG9ERU5Jd3BsTXV1UDUzUGRYZ21KWTl5V2xaU1pGUU9LT3ZnRWNEQnA2SEEyb2tNNF9LMVV0N0NCMld6QjllUTBHb2REOXFiUDNJbVRlbnFqU0xveXNKSGxqb1Y3RFdyZGJCUXhfMHkzOFMyMk1mS2I0cm8tN3FLZGxwYVNFWGZ4bnMwMlM5RVktVk1KYVlMTlp6TU94RkkxUV90M3I0Rml5ZHhDZw?oc=5",
     "titulo_detectado": "Las grandes ferias que no hay que perderse en 2027 en París y en Île-de-France - Sortir à Paris",
     "fecha_publicacion": "Thu, 17 Dec 2026 13:43:44 GMT"
+  },
+  {
+    "id_temporal": "fijo-manga-barcelona-2026",
+    "tipo_alerta": "edicion_detectada",
+    "detectado_en": "2026-12-24 07:30 UTC",
+    "fuente": "https://www.manga-barcelona.com",
+    "titulo_detectado": "Manga Barcelona 32 [2026]",
+    "datos_propuestos": {
+      "nombre": "Manga Barcelona 2026",
+      "comunidad": "Cataluña",
+      "ciudad": "L'Hospitalet de Llobregat",
+      "mesIdx": 11,
+      "enlaceExterno": "https://www.manga-barcelona.com",
+      "invitados": []
+    }
+  },
+  {
+    "id_temporal": "rss-b216033b38",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 07:30 UTC",
+    "consulta": "feria cómic España 2026",
+    "fuente": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9iY0YtTjhwV2pNaHNKTTJodWg0YkpCVWNIYUVFT1FRdzliQ2xDWTR4YmNmb3NQMXg3eHhoSC01WkxoMkw1dE1sVGcwTWFBYzBoVUs3TEtDaWJFdm5uWmZacXBhWFpGZ0lFajdXNWFjVDB0c0Vo?oc=5",
+    "titulo_detectado": "XXV Salón del Cómic de Zaragoza 2026 - Zona Negativa",
+    "fecha_publicacion": "Thu, 10 Dec 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-eec611b4ea",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-24 07:30 UTC",
+    "consulta": "feria cómic España 2026",
+    "fuente": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBtcThWX01DSmdXSjNXWUtlQmlhOVB4SGFmVjJEUnhyak50eE1HQ09wZ1dlUkdLTGZJNzZ0ZXB1bGt6eWJ1M180SjhSeXNFdkRoT0hYdEpYVGxpQlBMbzItVl9QSnhCcEZTeHlvRUNNajBWSzd1cXdoYk0xXzhQbnc?oc=5",
+    "titulo_detectado": "El Ministerio de Cultura presenta el cartel oficial del IV Día del Cómic y del Tebeo en el Salón del Cómic de València - web del Ministerio de Cultura",
+    "fecha_publicacion": "Fri, 27 Feb 2026 08:00:00 GMT"
   }
 ]

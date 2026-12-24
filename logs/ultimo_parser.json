@@ -1,7 +1,14 @@
 {
-  "fecha_ejecucion": "2026-12-21",
-  "fuentes_revisadas": 0,
-  "actualizados": [],
-  "sin_fechas_futuras": [],
+  "fecha_ejecucion": "2026-12-24",
+  "fuentes_revisadas": 10,
+  "propuestas": [],
+  "sin_fechas_futuras": [
+    "salon-comic-zaragoza",
+    "manga-barcelona",
+    "sdcc-malaga",
+    "salon-comic-valencia",
+    "albanime",
+    "euskal-encounter"
+  ],
   "errores": []
 }
