@@ -764,6 +764,8 @@ function cerrarFirmas() {
     $(id).replaceChildren();
   $("buscarFirma").value = "";
   $("soloMias").checked = false;
+  $("soloFaltan").checked = false;
+  txt("faltan", "");
   txt("totalFirmas", "");
   txt("avisoFirmas", "");
   txt("misFirmas", "Firmas");
@@ -891,6 +893,9 @@ function pintarFirmas() {
 }
 function pintarMochila() {
   const root = $("equipaje");
+  const filtro = $("soloFaltan");
+  show("filtroMochila", false);
+  txt("faltan", "");
   root.replaceChildren();
   if (falloFirmas) {
     root.append(
@@ -910,7 +915,20 @@ function pintarMochila() {
         "sin-firmas",
       ),
     );
+  show("filtroMochila", grupos.length > 0);
+  const faltan = grupos.reduce((n, g) => n + g.objetos.length - g.listas, 0);
+  if (grupos.length)
+    txt(
+      "faltan",
+      faltan === 0
+        ? "¡Todo preparado!" +
+            (filtro.checked ? " Desmarca el filtro para ver tus piezas." : "")
+        : faltan === 1
+          ? "Te falta preparar 1 pieza."
+          : "Te falta preparar " + faltan + " piezas.",
+    );
   for (const { evento: e, objetos, listas } of grupos) {
+    if (filtro.checked && listas === objetos.length) continue;
     const grupo = el("article", null, "panel bolsa");
     grupo.append(
       enlaceEvento(e),
@@ -932,6 +950,7 @@ function pintarMochila() {
       el("strong", listas + " de " + objetos.length + " en la mochila"),
     );
     for (const p of objetos) {
+      if (filtro.checked && preparadas.has(p.id)) continue;
       const fila = el("div", null, "objeto");
       const check = el("input");
       check.id = "mochila-" + p.id;
@@ -962,7 +981,9 @@ function pintarMochila() {
             if (lista) preparadas.add(p.id);
             else preparadas.delete(p.id);
             pintarMochila();
-            $(check.id)?.focus({ preventScroll: true });
+            const siguiente =
+              $(check.id) || root.querySelector("input") || filtro;
+            siguiente.focus({ preventScroll: true });
           } catch (err) {
             check.checked = !lista;
             throw err;
@@ -995,6 +1016,7 @@ for (const [panel, id] of Object.entries(secciones))
     aviso();
     mostrarSeccion(panel);
   };
+$("soloFaltan").onchange = pintarMochila;
 $("buscarPiezas").onclick = () => mostrarSeccion("coleccion");
 $("buscarFirma").oninput =
   $("eventoFirma").onchange =
