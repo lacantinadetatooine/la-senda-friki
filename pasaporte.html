@@ -15,7 +15,7 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="pasaporte/estilo.css?v=9" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=9"></script>
+    <script type="module" src="pasaporte/app.js?v=10"></script>
   </head>
   <body>
     <header>
@@ -527,6 +527,10 @@
             Marca las piezas que ya tienes preparadas para cada evento. Al
             conseguir la firma, abre la pieza y marca «Ya tengo la firma».
           </p>
+          <label class="check" id="filtroMochila" hidden>
+            <input id="soloFaltan" type="checkbox" />Solo lo que me falta
+          </label>
+          <p id="faltan" class="peque" role="status"></p>
           <div id="equipaje"></div>
           <button id="buscarPiezas" class="enlace">Ver mis piezas</button>
         </section>
