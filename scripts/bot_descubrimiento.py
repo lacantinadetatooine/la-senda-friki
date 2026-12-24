@@ -1,13 +1,3 @@
-import html as html_lib
-import time
-import urllib.error
-from email.utils import parsedate_to_datetime
-
-if __package__:
-    from . import radar, validar_eventos
-else:
-    import radar
-    import validar_eventos
 import hashlib
 import json
 import os
@@ -52,40 +42,10 @@ def fetch_url(url, timeout=12):
         return resp.read().decode("utf-8", errors="replace"), resp.status
 
 
-class LimiteRSS(Exception):
-    pass
-
-
-def descargar_rss(url):
-    # Una sola repetición. Si el servidor pide esperar más, posponer todo Google News.
-    for intento in range(2):
-        try:
-            return fetch_url(url)[0]
-        except urllib.error.HTTPError as error:
-            if error.code != 429:
-                raise
-            valor = (error.headers or {}).get("Retry-After", "15")
-            try:
-                espera = (
-                    int(valor)
-                    if valor.isdigit()
-                    else (
-                        parsedate_to_datetime(valor) - datetime.now(timezone.utc)
-                    ).total_seconds()
-                )
-            except (TypeError, ValueError, OverflowError):
-                espera = 15
-            if intento or espera > 45:
-                raise LimiteRSS(
-                    "Google News devuelve 429. Se posponen las consultas restantes."
-                ) from error
-            time.sleep(max(5, espera + 1))
-
-
 def buscar_google_news_rss(consulta):
     query = urllib.parse.quote(consulta)
     url = f"https://news.google.com/rss/search?q={query}&hl=es&gl=ES&ceid=ES:es"
-    xml_data = descargar_rss(url)
+    xml_data, _ = fetch_url(url)
     root = ET.fromstring(xml_data)
     items = []
     for item in root.findall("./channel/item")[:5]:
@@ -101,24 +61,7 @@ def extraer_titulo_html(html):
     match = re.search(r"<title[^>]*>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
     if not match:
         return ""
-    return re.sub(r"\s+", " ", html_lib.unescape(match.group(1))).strip()
-
-
-def busquedas_extra(semana):
-    # Dos consultas adicionales por semana. Cambiamos de temática y territorio.
-    temas = [
-        '"juegos de mesa" (festival OR feria OR jornadas) España',
-        "(convención OR festival) (gaming OR videojuegos OR retro) España",
-        '("card show" OR coleccionismo OR TCG) (feria OR convención) España',
-        '("ciencia ficción" OR cosplay OR "cultura japonesa") (salón OR festival OR convención) España',
-    ]
-    regiones = sorted(
-        {c["comunidad"] for c in radar.leer(radar.BASE / "data/candidatas.json")}
-    )
-    return [
-        temas[semana % len(temas)],
-        f'"{regiones[semana % len(regiones)]}" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)',
-    ]
+    return re.sub(r"\s+", " ", match.group(1)).strip()
 
 
 def relevante(titulo, anio):
@@ -126,101 +69,27 @@ def relevante(titulo, anio):
     fechas = re.findall(r"\b20\d{2}\b", titulo)
     if fechas and max(map(int, fechas)) < anio:
         return False
-    if re.search(
-        r"país invitado|a una hora de|monterrey|mé[jx]ico|argentina|chile|colombia|san diego comic.con internacional",
-        titulo,
-    ):
+    if re.search(r"país invitado|a una hora de|monterrey|mé[jx]ico|argentina|chile|colombia|san diego comic.con internacional", titulo):
         return False
     if "merkachusta" in titulo:
         return True
     if "barcelona" in titulo and re.search(r"brujas|bruixes", titulo):
         return bool(re.search(r"festival|fira|feria", titulo))
-    if radar.tema_de(titulo) and re.search(
-        r"jornadas|convenci[oó]n|festival|feria|fira|card ?show|encuentro|sal[oóò]n",
-        titulo,
-    ):
-        return True
-    return bool(
-        re.search(
-            r"sal[oóò]|convenci[oó]n|festival|feria|fira|comic con|japan weekend|expo|freakcon|ficzone",
-            titulo,
-        )
-        and re.search(
-            r"c[oóò]mic|manga|anime|cosplay|japan weekend|freakcon|ficzone", titulo
-        )
-    )
-
-
-def mostrar_incidencias_radar(resultado):
-    """Mostrar los fallos en Actions aunque la rama no conserve logs/radar.json."""
-    fallos = resultado["errores"]
-    if not fallos:
-        return
-
-    def texto(valor):
-        return " ".join(str(valor).split()).replace("`", "'")[:350]
-
-    informe = [f"### Incidencias del radar ({len(fallos)})", ""]
-    for i, fallo in enumerate(fallos, 1):
-        url = texto(fallo["url"])
-        error = texto(fallo["error"])
-        if radar.ficha_segura(url):
-            tipo = "Ficha de evento"
-        elif url == radar.AGENDA + "feed/":
-            tipo = "Canal de novedades"
-        elif url.startswith(radar.AGENDA):
-            tipo = "Agenda"
-        elif url == radar.CIRCUITO:
-            tipo = "Circuito de sedes"
-        else:
-            tipo = "Web en seguimiento"
-
-        causa = error
-        for clave, etiqueta in (
-            ("404", "Página no encontrada"),
-            ("429", "Límite de consultas"),
-            ("403", "Acceso denegado"),
-            ("502", "Respuesta incorrecta del servidor"),
-            ("503", "Servicio no disponible"),
-            ("504", "Tiempo de espera agotado"),
-        ):
-            if re.search(rf"^(?:HTTP(?: Error)? )?{clave}\b", error):
-                causa = f"HTTP {clave} · {etiqueta}"
-                break
-        if "timed out" in error.lower():
-            causa = "Tiempo de espera agotado"
-        print(f"[Radar {i}/{len(fallos)}] {tipo} · {url} · {causa}")
-        if causa != error:
-            print(f"  Detalle técnico · {error}")
-        informe.append(f"{i}. **{tipo}** · `{url}` · `{causa}`")
-    destino = os.getenv("GITHUB_STEP_SUMMARY")
-    if destino:
-        with open(destino, "a", encoding="utf-8") as salida:
-            salida.write("\n".join(informe) + "\n\n")
+    return bool(re.search(r"sal[oóò]|convenci[oó]n|festival|feria|fira|comic con|japan weekend|expo|freakcon|ficzone", titulo)
+                and re.search(r"c[oóò]mic|manga|anime|cosplay|japan weekend|freakcon|ficzone", titulo))
 
 
 def ejecutar_barrido():
     ahora = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    fuentes = cargar_json(
-        FUENTES_PATH, {"busquedas_rss": [], "eventos_anuales_fijos": []}
-    )
-    incorporadas = radar.incorporar()
-    if incorporadas:
-        validar_eventos.main()
-    resultado = radar.rastrear()
-    mostrar_incidencias_radar(resultado)
+    fuentes = cargar_json(FUENTES_PATH, {"busquedas_rss": [], "eventos_anuales_fijos": []})
     eventos = cargar_json(EVENTOS_PATH, [])
     pendientes = cargar_json(PENDIENTES_PATH, [])
 
     ids_existentes = {p.get("id_temporal") for p in pendientes}
     anio_actual = datetime.now(timezone.utc).year
-    ediciones = {
-        (e.get("enlaceExterno", "").rstrip("/").lower(), e["fechaInicioISO"][:4])
-        for e in eventos
-    }
-    enlaces_rss = {
-        p.get("fuente") for p in pendientes if p.get("tipo_alerta") == "noticia_rss"
-    }
+    ediciones = {(e.get("enlaceExterno", "").rstrip("/").lower(), e["fechaInicioISO"][:4])
+                 for e in eventos}
+    enlaces_rss = {p.get("fuente") for p in pendientes if p.get("tipo_alerta") == "noticia_rss"}
     rss_ok = 0
     nuevos = []
     errores = []
@@ -244,16 +113,10 @@ def ejecutar_barrido():
             for anio in sorted(set(re.findall(r"\b20[0-9]{2}\b", titulo_web))):
                 if not anio_actual <= int(anio) <= anio_actual + 2:
                     continue
-                if (
-                    int(anio) == anio_actual
-                    and ev["mes_habitual"] < datetime.now(timezone.utc).month
-                ):
+                if int(anio) == anio_actual and ev["mes_habitual"] < datetime.now(timezone.utc).month:
                     continue
                 id_temp = f"fijo-{ev['id_base']}-{anio}"
-                if (
-                    id_temp not in ids_existentes
-                    and (url.rstrip("/").lower(), anio) not in ediciones
-                ):
+                if id_temp not in ids_existentes and (url.rstrip("/").lower(), anio) not in ediciones:
                     alerta = {
                         "id_temporal": id_temp,
                         "tipo_alerta": "edicion_detectada",
@@ -266,8 +129,8 @@ def ejecutar_barrido():
                             "ciudad": ev["ciudad"],
                             "mesIdx": ev["mes_habitual"] - 1,
                             "enlaceExterno": url,
-                            "invitados": [],
-                        },
+                            "invitados": []
+                        }
                     }
                     pendientes.append(alerta)
                     nuevos.append(alerta)
@@ -279,21 +142,14 @@ def ejecutar_barrido():
 
     # 2. Descubrimiento por RSS de noticias
     print("\n--- Buscando novedades en RSS ---")
-    consultas = fuentes.get("busquedas_rss", []) + busquedas_extra(
-        datetime.now(timezone.utc).date().toordinal() // 7
-    )
-    for i, consulta in enumerate(consultas):
-        if i:
-            time.sleep(2)
+    for consulta in fuentes.get("busquedas_rss", []):
         try:
             consulta = consulta.format(anio=anio_actual, siguiente=anio_actual + 1)
             resultados = buscar_google_news_rss(consulta)
             rss_ok += 1
             for item in resultados:
                 titulo = item["titulo"].casefold()
-                if item["enlace"] in enlaces_rss or re.search(
-                    r"\b(gana|ganador|palmarés|reseña|crónica)\b", titulo
-                ):
+                if item["enlace"] in enlaces_rss or re.search(r"\b(gana|ganador|palmarés|reseña|crónica)\b", titulo):
                     continue
                 if not relevante(titulo, anio_actual):
                     continue
@@ -307,15 +163,12 @@ def ejecutar_barrido():
                         "consulta": consulta,
                         "fuente": item["enlace"],
                         "titulo_detectado": item["titulo"],
-                        "fecha_publicacion": item["fecha_pub"],
+                        "fecha_publicacion": item["fecha_pub"]
                     }
                     pendientes.append(alerta)
                     nuevos.append(alerta)
                     ids_existentes.add(id_temp)
             print(f"[RSS OK] '{consulta}' -> {len(resultados)} titulares")
-        except LimiteRSS as e:
-            errores.append(str(e) + f" ({len(consultas) - i} sin completar)")
-            break
         except Exception as e:
             msg = f"RSS '{consulta}': {e}"
             print(f"[RSS ERROR] {msg}")
@@ -327,23 +180,17 @@ def ejecutar_barrido():
         "fecha_ejecucion": ahora,
         "salones_fijos_revisados": revisados_fijos,
         "rss_ok": rss_ok,
-        "altas_aprobadas": incorporadas,
         "nuevas_alertas": len(nuevos),
         "total_pendientes": len(pendientes),
-        "errores": errores,
+        "errores": errores
     }
     guardar_json(LOG_PATH, resumen)
-    if not rss_ok and not resultado["fuentes_ok"]:
-        raise SystemExit("No respondió ninguna fuente de descubrimiento ni RSS")
+    if not rss_ok:
+        raise SystemExit("Ninguna consulta RSS completada")
     if errores:
         print(f"::warning::{len(errores)} errores en el descubrimiento")
 
-    print(
-        f"\n[Radar] {len(resultado['altas'])} pistas nuevas | "
-        f"{len(resultado['cambios'])} actualizadas | {len(resultado['errores'])} incidencias"
-    )
-    print(f"[Webs fijas y RSS] {len(nuevos)} alertas nuevas | {len(errores)} errores")
-    print(f"=== Incidencias totales del paso 6 — {len(resultado['errores']) + len(errores)} ===")
+    print(f"\n=== Fin del barrido: {len(nuevos)} alertas nuevas | {len(errores)} errores ===")
 
 
 if __name__ == "__main__":
