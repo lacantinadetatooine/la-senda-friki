@@ -12,13 +12,16 @@
     />
     <title>La Senda Friki · Agenda de eventos</title>
     <meta property="og:title" content="La Senda Friki · Agenda de eventos" />
-    <meta property="og:description" content="Consulta fechas, recintos y webs oficiales de los salones de cómic, manga y gaming en España y Andorra." />
+    <meta
+      property="og:description"
+      content="Consulta fechas, recintos y webs oficiales de los salones de cómic, manga y gaming en España y Andorra."
+    />
     <meta property="og:type" content="website" />
     <link rel="stylesheet" href="ui/senda.css" />
-    <link rel="stylesheet" href="ui/agenda.css" />
+    <link rel="stylesheet" href="ui/agenda.css?v=12" />
     <script src="ui/senda.js"></script>
     <script defer src="invitados.js?v=11"></script>
-    <script defer src="ui/agenda.js"></script>
+    <script defer src="ui/agenda.js?v=12"></script>
   </head>
   <body>
     <header class="topbar">
@@ -27,8 +30,8 @@
           ><span>La Senda Friki<small>España y Andorra</small></span></a
         >
         <nav class="navlinks" aria-label="Navegación principal">
-          <a href="#agenda" class="active" data-icon="agenda">Agenda</a>
-          <a href="#calendario" data-icon="cal">Calendario</a>
+          <a href="#calendario" class="active" data-icon="cal">Calendario</a>
+          <a href="#agenda" data-icon="agenda">Agenda</a>
           <a href="#favoritos" data-icon="fav" id="btnNavFavoritos"
             ><span>Favoritos <span id="navFavCount"></span></span
           ></a>
@@ -44,52 +47,73 @@
     </header>
     <noscript>Activa JavaScript para consultar las convenciones.</noscript>
     <main class="frame layout">
-      <aside id="calendario" aria-label="Calendario mensual">
-        <div class="surface calendar">
-          <div class="between">
-            <div>
-              <span class="label">Calendario</span>
-              <h2 id="calMesTitulo" aria-live="polite"></h2>
-            </div>
+      <section
+        id="calendario"
+        class="calendar surface"
+        aria-label="Calendario mensual"
+      >
+        <div class="calhead">
+          <div class="calname">
             <div class="kit">
-              <button
-                id="btnMesPrev"
-                data-icon="prev"
-                class="round"
-                aria-label="Mes anterior"
-              ></button
-              ><button
-                id="btnMesNext"
-                data-icon="next"
-                class="round"
-                aria-label="Mes siguiente"
-              ></button>
+              <span class="label" data-icon="cal">Calendario</span>
+              <span class="muted" id="calTotal" role="status"></span>
             </div>
+            <h2 id="calMesTitulo" aria-live="polite"></h2>
           </div>
-          <div class="week">
-            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span
-            ><span>Vie</span><span>Sáb</span><span>Dom</span>
+          <div class="kit monthnav">
+            <button
+              id="btnMesPrev"
+              data-icon="prev"
+              class="round"
+              aria-label="Mes anterior"
+            ></button>
+            <button id="btnHoy" class="pill">Hoy</button>
+            <button
+              id="btnMesNext"
+              data-icon="next"
+              class="round"
+              aria-label="Mes siguiente"
+            ></button>
           </div>
-          <div id="calGrid"></div>
-          <div class="between calfoot">
-            <span class="muted" id="calTotal"></span
-            ><button id="btnProximoEvento" data-icon="arrow">
-              Próximo evento
-            </button>
-          </div>
-          <button id="btnCerrarDiasCal" class="pill" hidden>
-            Contraer días
+          <button id="btnProximoEvento" class="pill primary" data-icon="arrow">
+            Próximo evento
           </button>
-          <div id="calDesplegables"></div>
         </div>
-        <a href="pasaporte.html#cuenta" class="surface promo">
-          <span class="label">Pasaporte</span
-          ><strong>¿Qué te firmarían?</strong>
-          <span>Conecta tu colección con los invitados de cada evento.</span>
-          <span class="go" data-icon="arrow">Ver pasaporte</span>
-          <span class="libro" aria-hidden="true" data-icon="compass"></span>
-        </a>
-      </aside>
+        <div class="calbar">
+          <div
+            id="calTemas"
+            role="group"
+            aria-label="Filtrar el calendario por temática"
+          >
+            <button data-tema="todos" aria-pressed="true">Todos</button>
+            <button data-tema="comic" aria-pressed="false">Cómic</button>
+            <button data-tema="manga" aria-pressed="false">Manga</button>
+            <button data-tema="gaming" aria-pressed="false">Gaming</button>
+            <button data-tema="cultura" aria-pressed="false">Cultura</button>
+          </div>
+          <label class="soloFav"
+            ><input type="checkbox" id="calFavoritos" />Solo favoritos</label
+          >
+        </div>
+        <div class="week" aria-hidden="true">
+          <span>Lun<span>es</span></span
+          ><span>Mar<span>tes</span></span
+          ><span>Mié<span>rcoles</span></span
+          ><span>Jue<span>ves</span></span> <span>Vie<span>rnes</span></span
+          ><span>Sáb<span>ado</span></span
+          ><span>Dom<span>ingo</span></span>
+        </div>
+        <div id="calGrid"></div>
+        <div id="calDesplegables"></div>
+        <button id="btnCerrarDiasCal" class="pill" hidden>Contraer días</button>
+        <div class="calfoot">
+          <div class="between">
+            <strong id="calResumen">Este mes</strong>
+            <a href="#agenda" class="go" data-icon="arrow">Ver agenda</a>
+          </div>
+          <div id="calCitas"></div>
+        </div>
+      </section>
       <section id="agenda">
         <div class="between intro">
           <div>
@@ -143,6 +167,12 @@
           <a href="pasaporte.html#firmas">Ir al pasaporte →</a>
         </details>
       </section>
+      <a href="pasaporte.html#cuenta" class="surface promo">
+        <span class="label">Pasaporte</span><strong>¿Qué te firmarían?</strong>
+        <span>Conecta tu colección con los invitados de cada evento.</span>
+        <span class="go" data-icon="arrow">Ver pasaporte</span>
+        <span class="libro" aria-hidden="true" data-icon="compass"></span>
+      </a>
     </main>
     <footer class="frame">
       <span>La Senda Friki · España y Andorra</span

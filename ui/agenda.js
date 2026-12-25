@@ -19,13 +19,12 @@ let mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1),
 const diasAbiertos = new Set(),
   fichas = new Set();
 const esFicha = !!$("contenidoEvento");
-const esMovil = matchMedia("(max-width:820px)");
 const vista = () =>
   location.hash === "#favoritos"
     ? "favoritos"
-    : location.hash === "#calendario"
-      ? "calendario"
-      : "agenda";
+    : location.hash === "#agenda"
+      ? "agenda"
+      : "calendario";
 function esc(texto) {
   return String(texto ?? "")
     .replace(/&/g, "&amp;")
@@ -131,7 +130,10 @@ const clave = (d) =>
 const enlace = (e) => "evento.html?id=" + encodeURIComponent(e.id);
 const proximos = () =>
   eventos.find(
-    (e) => parsearRangoFechas(e).fin >= hoy && e.estado !== "CANCELADO",
+    (e) =>
+      parsearRangoFechas(e).fin >= hoy &&
+      e.estado !== "CANCELADO" &&
+      coincideCalendario(e),
   );
 function cartel(e) {
   const src = urlSegura(e.cartel, true);
@@ -271,60 +273,121 @@ function agenda() {
     ? "Reintentar"
     : "Ver todos los eventos";
 }
+let temaCal = "todos";
+function coincideCalendario(e) {
+  return (
+    (temaCal === "todos" || temaCal === e.categoria) &&
+    (!$("calFavoritos").checked || favoritos.includes(e.id))
+  );
+}
 function delDia(fecha) {
   return eventos.filter((e) => {
     const r = parsearRangoFechas(e);
-    return fecha >= r.inicio && fecha <= r.fin;
+    return fecha >= r.inicio && fecha <= r.fin && coincideCalendario(e);
   });
+}
+function breve(e) {
+  return e.nombre
+    .replace(/\s*\([^)]+\)\s*$/, "")
+    .replace(/\s+20\d\d$/, "")
+    .replace(/^Salón del Cómic de /, "Cómic ")
+    .replace(/^(?:[IVX]+ )?Feria del Cómic de /, "Feria Cómic ");
+}
+function tema(e) {
+  return Object.hasOwn(categorias, e.categoria) ? e.categoria : "cultura";
 }
 function calendario() {
   const year = mes.getFullYear(),
-    m = mes.getMonth();
+    m = mes.getMonth(),
+    inicio = (mes.getDay() + 6) % 7;
+  const cantidad = new Date(year, m + 1, 0).getDate();
+  const total = new Map();
   $("calMesTitulo").textContent = tituloMes(mes);
-  let html = "<span></span>".repeat((mes.getDay() + 6) % 7);
-  const total = new Set();
-  for (let d = 1; d <= new Date(year, m + 1, 0).getDate(); d++) {
+  let html = "";
+  for (
+    let d = 1 - inicio;
+    d <= Math.ceil((cantidad + inicio) / 7) * 7 - inicio;
+    d++
+  ) {
     const fecha = new Date(year, m, d),
-      key = clave(fecha),
-      items = delDia(fecha);
-    const actual = clave(hoy) === key ? 'aria-current="date"' : "";
-    if (!items.length) {
-      html += `<span ${actual}>${d}</span>`;
+      key = clave(fecha);
+    if (d < 1 || d > cantidad) {
+      html +=
+        '<span class="outside" aria-hidden="true">' +
+        fecha.getDate() +
+        "</span>";
       continue;
     }
-    items.forEach((e) => total.add(e.id));
+    const items = delDia(fecha);
+    const actual = clave(hoy) === key ? 'aria-current="date"' : "";
+    if (!items.length) {
+      html += "<span " + actual + ">" + d + "</span>";
+      continue;
+    }
+    items.forEach((e) => {
+      if (!total.has(e.id)) total.set(e.id, e);
+    });
     const label =
       d +
       " de " +
       MESES_NOMBRES[m] +
       ", " +
       items.length +
-      (items.length === 1 ? " evento" : " eventos");
-    html += `<button data-action="toggle-dia" data-key="${key}" aria-label="${label}" title="${label}" aria-expanded="${diasAbiertos.has(key)}" ${actual}>
-    ${cartel(items[0])}<b>${d}</b>${items.length > 1 ? `<small>${items.length}</small>` : ""}</button>`;
+      (items.length === 1 ? " evento. " : " eventos. ") +
+      items.map((e) => e.nombre).join(", ");
+    const primero = items[0];
+    html += `<button data-action="toggle-dia" data-key="${key}" data-tema="${tema(primero)}" aria-label="${esc(label)}" title="${esc(label)}" aria-expanded="${diasAbiertos.has(key)}" aria-controls="calDesplegables" ${actual}>
+      ${cartel(primero)}
+      <span class="slot-head"><b>${d}</b>${items.length > 1 ? `<span class="dayCount">${items.length}</span>` : ""}</span>
+      <span class="slot-info">${items.map((e) => `<span class="slot-title"><span class="dot" data-tema="${tema(e)}"></span><span class="title">${esc(breve(e))}</span></span>`).join("")}
+      ${items.length === 1 ? `<small>${esc(primero.ciudad)}</small>` : ""}</span>
+    </button>`;
   }
   $("calGrid").innerHTML = html;
-  $("calTotal").textContent = total.size
-    ? total.size + (total.size === 1 ? " evento" : " eventos")
-    : "Sin eventos";
+  $("calTotal").textContent = fallo
+    ? "Error de conexión"
+    : total.size + (total.size === 1 ? " evento" : " eventos");
+  $("calResumen").textContent = "Eventos de " + MESES_NOMBRES[m];
+  $("calCitas").innerHTML =
+    [...total.values()]
+      .map(
+        (e) =>
+          `<a class="cita" href="${enlace(e)}">${cartel(e)}<span><small>${formatearRangoFechas(e)}</small>${esc(breve(e))}</span></a>`,
+      )
+      .join("") ||
+    `<p>${fallo ? "No se pudo cargar el calendario." : temaCal !== "todos" || $("calFavoritos").checked ? "Ningún evento coincide con estos filtros." : "Todavía no hay eventos publicados para este mes."}</p>`;
   $("btnProximoEvento").disabled = !proximos();
+  $("btnProximoEvento").title =
+    proximos()?.nombre || "Sin próximos eventos para esta selección";
+  for (const key of diasAbiertos)
+    if (!delDia(parsearFechaISO(key)).length) diasAbiertos.delete(key);
   $("btnCerrarDiasCal").hidden = !diasAbiertos.size;
   $("calDesplegables").innerHTML = [...diasAbiertos]
     .sort()
     .map((key) => {
       const fecha = parsearFechaISO(key);
-      return `<div class="day"><button class="between" data-action="toggle-dia" data-key="${key}" aria-expanded="true">${fecha.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })} ${icon("down")}</button>
+      return `<div class="day" id="dia-${key}"><button class="between" data-action="toggle-dia" data-key="${key}" aria-expanded="true">${fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} ${icon("down")}</button>
     ${delDia(fecha)
       .map((e) => tarjeta(e, key))
       .join("")}</div>`;
     })
     .join("");
 }
+function cerrarDias() {
+  diasAbiertos.clear();
+  fichas.forEach((k) => {
+    if (!k.startsWith("_")) fichas.delete(k);
+  });
+}
 function irAFecha(e, abrir = false) {
-  const fecha = e ? parsearRangoFechas(e).inicio : hoy;
+  cerrarDias();
+  const rango = e && parsearRangoFechas(e);
+  const fecha =
+    !rango || (rango.inicio <= hoy && hoy <= rango.fin) ? hoy : rango.inicio;
   mes = new Date(fecha.getFullYear(), fecha.getMonth(), 1);
   if (abrir) diasAbiertos.add(clave(fecha));
   calendario();
+  if (abrir) $("dia-" + clave(fecha))?.scrollIntoView({ block: "nearest" });
 }
 function pintarFicha() {
   const id = new URLSearchParams(location.search).get("id");
@@ -343,25 +406,44 @@ function pintarFicha() {
  ${detalle(ev, true)}</div></article>`;
   $("btnCompartir").onclick = () => compartirEvento(ev);
 }
-function navegar() {
-  const tab = vista();
+let vistaMarcada;
+function marcarVista(tab) {
+  if (tab === vistaMarcada) return;
+  vistaMarcada = tab;
   document.querySelectorAll(".navlinks a").forEach((a) => {
     const active = a.hash === "#" + tab;
     a.classList.toggle("active", active);
     if (active) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  $("calendario").hidden = esMovil.matches && tab !== "calendario";
-  $("agenda").hidden = esMovil.matches && tab === "calendario";
+}
+function navegar() {
+  const tab = vista();
+  $("calendario").hidden = tab === "favoritos";
   agenda();
+  marcarVista(tab);
+  if (tab === "agenda") $("agenda").scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 function iniciarAgenda() {
   $("btnProximoEvento").onclick = () => irAFecha(proximos(), true);
+  $("btnHoy").onclick = () => irAFecha(null);
   $("btnCerrarDiasCal").onclick = () => {
-    diasAbiertos.clear();
-    fichas.forEach((k) => {
-      if (!k.startsWith("_")) fichas.delete(k);
-    });
+    cerrarDias();
+    calendario();
+    $("calendario").scrollIntoView();
+  };
+  $("calTemas").onclick = (event) => {
+    const b = event.target.closest("[data-tema]");
+    if (!b) return;
+    temaCal = b.dataset.tema;
+    for (const t of $("calTemas").querySelectorAll("button"))
+      t.setAttribute("aria-pressed", t === b);
+    cerrarDias();
+    calendario();
+  };
+  $("calFavoritos").onchange = () => {
+    cerrarDias();
     calendario();
   };
   for (const [id, n] of [
@@ -369,6 +451,7 @@ function iniciarAgenda() {
     ["btnMesNext", 1],
   ])
     $(id).onclick = () => {
+      cerrarDias();
       mes.setMonth(mes.getMonth() + n);
       calendario();
     };
@@ -394,11 +477,20 @@ function iniciarAgenda() {
     agenda();
   };
   $("inputBuscar").oninput = agenda;
-  esMovil.addEventListener("change", navegar);
-  window.addEventListener("hashchange", () => {
-    navegar();
-    window.scrollTo(0, 0);
-  });
+  window.addEventListener("hashchange", navegar);
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (vista() === "favoritos") return;
+      const visible =
+        $("agenda").getBoundingClientRect().top <= 130
+          ? "agenda"
+          : "calendario";
+      marcarVista(visible);
+    },
+    { passive: true },
+  );
   navegar();
 }
 document.addEventListener("click", (event) => {
@@ -423,6 +515,16 @@ document.addEventListener("click", (event) => {
   } else if (action === "toggle-dia") {
     toggle(diasAbiertos, key);
     calendario();
+    const dia = $("dia-" + key);
+    if (dia) {
+      const rect = dia.getBoundingClientRect();
+      if (rect.top > innerHeight - 245) dia.scrollIntoView({ block: "start" });
+      if (event.detail === 0) dia.querySelector("button").focus();
+    } else if (btn.closest(".day")) {
+      $("calGrid")
+        .querySelector('[data-key="' + key + '"]')
+        ?.scrollIntoView({ block: "center" });
+    }
   } else {
     toggle(fichas, key + "_" + id);
     if (key) calendario();
@@ -437,7 +539,8 @@ document.addEventListener("click", (event) => {
         b.dataset.key === key &&
         b.className === btn.className,
     );
-    if (target) target.focus({ preventScroll: true });
+    if (target && document.activeElement === document.body)
+      target.focus({ preventScroll: true });
   }
 });
 window.addEventListener("pageshow", (e) => {
@@ -446,7 +549,7 @@ window.addEventListener("pageshow", (e) => {
     actualizarFavoritos();
     if (esFicha) pintarFicha();
     else {
-      navegar();
+      agenda();
       calendario();
     }
   }
