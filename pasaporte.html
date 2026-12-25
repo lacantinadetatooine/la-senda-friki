@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=14" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=16" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=15"></script>
+    <script type="module" src="pasaporte/app.js?v=16"></script>
   </head>
   <body>
     <header class="topbar">
@@ -698,6 +698,7 @@
               </svg>
               Galería o archivo
             </button>
+            <button id="ajustar" type="button" hidden>Ajustar encuadre</button>
             <button id="quitar" type="button" class="peligro" hidden>
               Quitar foto
             </button>
@@ -712,7 +713,7 @@
           </div>
         </div>
         <p class="peque" id="estadoFoto" aria-live="polite">
-          Encuadra la pieza de frente y sin reflejos. Leeremos el texto en tu dispositivo.
+          Elige el tipo y encaja la pieza en el marco. También puedes ajustar una foto de la galería.
         </p>
         <button type="button" class="enlace" id="releer" hidden>Volver a leer la foto</button>
         <button type="button" class="enlace" id="omitirLectura" hidden>Omitir lectura</button>
@@ -762,6 +763,36 @@
           Eliminar pieza
         </button>
       </form>
+    </dialog>
+    <dialog id="visor" aria-labelledby="titVisor">
+      <div class="cabVisor">
+        <h2 id="titVisor">Encuadra tu pieza</h2>
+        <button id="cerrarVisor" aria-label="Cerrar encuadre">×</button>
+      </div>
+      <div id="modosFoto" role="group" aria-label="Formato de la pieza">
+        <button data-formato="comic">Cómic</button>
+        <button data-formato="funko">Funko</button>
+        <button data-formato="carta">Carta</button>
+      </div>
+      <div id="vistaFoto">
+        <video playsinline muted autoplay id="directo" aria-hidden="true"></video>
+        <canvas id="previa" aria-label="Encuadre de la pieza"></canvas>
+        <div id="marcoFoto"><i></i><i></i></div>
+        <button id="anchoFoto" aria-pressed="false" hidden>Caja ancha</button>
+      </div>
+      <div id="consejoFoto" role="status">Abriendo la cámara…</div>
+      <div id="instruccionesFoto"></div>
+      <div class="barraZoom">
+        <label for="zoomFoto">Zoom</label>
+        <input id="zoomFoto" type="range" min="1" max="4" value="1" step="0.05">
+        <output for="zoomFoto" id="nivelFoto">1×</output>
+      </div>
+      <label id="autoFoto" class="check"><input type="checkbox" id="automatica" checked>Captura automática al mantener el marco estable</label>
+      <button id="capturar" class="primario" disabled>Hacer foto</button>
+      <div class="alternativas">
+        <button id="nativa" class="enlace">Cámara del móvil</button>
+        <button id="galeriaVisor" class="enlace">Galería</button>
+      </div>
     </dialog>
     <template id="ico-book-open"
       ><svg
