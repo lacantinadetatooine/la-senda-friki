@@ -1,3 +1,4 @@
+import { formatos } from "./encuadre.mjs";
 import { normal } from "./coincidencias.mjs";
 
 import nombres from "./nombres-swu.mjs";
@@ -52,7 +53,7 @@ const limpia = (s) =>
 const contiene = (s, valor) =>
   (" " + s + " ").includes(" " + normal(valor) + " ");
 
-export function extraer(lineas, perfiles = []) {
+export function extraer(lineas, perfiles = [], formato = "") {
   const utiles = lineas
     .filter((l) => l.confidence >= 55)
     .map((l) => ({ ...l, text: limpia(l.text.split("©")[0]) }))
@@ -62,18 +63,18 @@ export function extraer(lineas, perfiles = []) {
         !/https?:|www\.|@|©|copyright|all rights|reservados/i.test(l.text),
     );
   const texto = normal(utiles.map((l) => l.text).join(" "));
-  const tipo = /\b(funko|vinyl figure|pop vinyl|vinyl bobble head)\b/.test(
-    texto,
-  )
-    ? "funko"
-    : /\b(carta|card|trading card game|tcg|basic|basico|trainer|entrenador|creature|pokemon|illus|instantaneo|hechizo|energia|hp|ps)\b/.test(
-          texto,
-        ) ||
-        /\b\d{1,4}\s*\/\s*\d{2,4}\b/.test(utiles.map((l) => l.text).join(" "))
-      ? "carta"
-      : /\b(comic|comics|isbn|guion|portada|grapa|manga)\b/.test(texto)
-        ? "comic"
-        : "";
+  const tipo =
+    formato ||
+    (/\b(funko|vinyl figure|pop vinyl|vinyl bobble head)\b/.test(texto)
+      ? "funko"
+      : /\b(carta|card|trading card game|tcg|basic|basico|trainer|entrenador|creature|pokemon|illus|instantaneo|hechizo|energia|hp|ps)\b/.test(
+            texto,
+          ) ||
+          /\b\d{1,4}\s*\/\s*\d{2,4}\b/.test(utiles.map((l) => l.text).join(" "))
+        ? "carta"
+        : /\b(comic|comics|isbn|guion|portada|grapa|manga)\b/.test(texto)
+          ? "comic"
+          : "");
   const etiquetas = (re) =>
     utiles.map((l) => l.text.match(re)?.[1]).filter(Boolean);
   const obras = [
@@ -105,10 +106,16 @@ export function extraer(lineas, perfiles = []) {
       (l) =>
         !credito.test(l.text) && !marca.test(l.text) && !nombre.test(l.text),
     )
+    .filter((l) => {
+      if (tipo === "funko") return l.y >= 0.45;
+      if (tipo === "comic") return l.y <= 0.55;
+      return l.y <= 0.42;
+    })
     .map((l) => ({
       ...l,
       text: limpia(
         l.text
+          .replace(/^[^\p{L}\d]+/u, "")
           .replace(/^(?:basic|básico|fase \d|stage \d)\s+/i, "")
           .replace(/\s+(?:(?:HP|PS)\s*\d+|\d+\s*(?:HP|PS))\b.*$/i, ""),
       ),
@@ -116,6 +123,17 @@ export function extraer(lineas, perfiles = []) {
     .filter(
       (l) =>
         l.text.length <= 75 &&
+        (normal(l.text).replace(/\s/g, "").length >= 4 ||
+          /^(?:up|it|h2o|eva|rio)$/i.test(l.text)) &&
+        !/^(?:star wars|marvel|dc comics|pokemon|magic the gathering|unidad lider|terrestre|trainer|entrenador)$/i.test(
+          normal(l.text),
+        ) &&
+        !/^\d+[.)]\s/.test(l.text) &&
+        (tipo === "comic" ||
+          tipo === "funko" ||
+          !/\b(?:vanishing strike|ataque|damage|hechizos?|lanzaste|este turno|this turn|oponente|opponent|discard|descarte|descarta|debilidad|roba una carta|cartas de tu|puntos de dano|resistance|retreat|habilidad|ability|weakness)\b/i.test(
+            normal(l.text),
+          )) &&
         /\p{L}{2}/u.test(l.text) &&
         l.text.split(" ").length <= 9 &&
         !/^(?:vinyl|funko|pop\b|trading card|carta\b|comic$|básico$|basic$|hp\b|ps\b|weakness|debilidad|resistencia|retirada|warning|advertencia|isbn|www\b|edición|made in|the pokémon company|illustrated by)/iu.test(
@@ -130,7 +148,7 @@ export function extraer(lineas, perfiles = []) {
     (tipo === "funko" ? l.y : 1 - l.y) * 30 -
     (obras.some((s) => normal(s) === normal(l.text)) ? 35 : 0);
   opciones.sort((a, b) => peso(b) - peso(a));
-  const titulo = etiquetas(nombre)[0] || opciones[0]?.text || obra;
+  const titulo = etiquetas(nombre)[0] || opciones[0]?.text || "";
   const candidato =
     (!obra || normal(obra) === "star wars") && personaje(titulo);
   if (candidato && !obra) {
@@ -148,7 +166,30 @@ export function extraer(lineas, perfiles = []) {
 }
 
 // El motor y los idiomas se descargan del propio sitio al elegir una foto.
-export async function leer(imagen, signal, progreso) {
+export async function leer(imagen, signal, progreso, formato = "") {
+  // Conserva las coordenadas del texto sin mostrar al OCR las reglas o el dibujo.
+  if (formatos[formato]) {
+    const bandas = document.createElement("canvas");
+    bandas.width = imagen.width;
+    bandas.height = imagen.height;
+    const ctx = bandas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, bandas.width, bandas.height);
+    for (const [a, b] of formatos[formato].zonas) {
+      const y = Math.floor(a * imagen.height),
+        h = Math.ceil(b * imagen.height) - y;
+      ctx.drawImage(imagen, 0, y, imagen.width, h, 0, y, imagen.width, h);
+    }
+    // Acentuar las letras oscuras sobre fondos claros y las claras sobre oscuros.
+    const realce = ctx.getImageData(0, 0, bandas.width, bandas.height);
+    const pix = realce.data;
+    for (let i = 0; i < pix.length; i += 4) {
+      const gris = (pix[i] + 2 * pix[i + 1] + pix[i + 2]) / 4;
+      pix[i] = pix[i + 1] = pix[i + 2] = (gris - 128) * 1.8 + 128;
+    }
+    ctx.putImageData(realce, 0, 0);
+    imagen = bandas;
+  }
   const { default: T } = await import("./vendor/ocr/tesseract.esm.min.js");
   signal.throwIfAborted();
   const base = new URL("./vendor/ocr/", import.meta.url).href;
@@ -176,7 +217,7 @@ export async function leer(imagen, signal, progreso) {
       {},
       { blocks: true, text: false },
     );
-    return (data.blocks || []).flatMap((b) =>
+    const lineas = (data.blocks || []).flatMap((b) =>
       b.paragraphs.flatMap((p) =>
         p.lines.map((l) => ({
           text: l.text,
@@ -186,6 +227,37 @@ export async function leer(imagen, signal, progreso) {
         })),
       ),
     );
+    // Si el pie quedó unido al borde de la carta, probarlo como bloque aparte.
+    if (
+      formato === "carta" &&
+      !lineas.some((l) => credito.test(l.text.trim()) && l.confidence >= 55)
+    ) {
+      signal.throwIfAborted();
+      const pie = document.createElement("canvas");
+      const x = Math.round(imagen.width * 0.04),
+        y = Math.round(imagen.height * formatos.carta.zonas[1][0]);
+      pie.width = imagen.width - 2 * x;
+      pie.height = Math.max(1, Math.round(imagen.height * 0.97) - y);
+      pie.getContext("2d").drawImage(imagen, -x, -y);
+      await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SINGLE_BLOCK });
+      const extra = await worker.recognize(
+        pie,
+        {},
+        { blocks: true, text: false },
+      );
+      for (const b of extra.data.blocks || [])
+        for (const p of b.paragraphs)
+          for (const l of p.lines) {
+            if (credito.test(l.text.trim()))
+              lineas.push({
+                text: l.text,
+                confidence: l.confidence,
+                y: (y + l.bbox.y0) / imagen.height,
+                alto: l.bbox.y1 - l.bbox.y0,
+              });
+          }
+    }
+    return lineas;
   } finally {
     signal.removeEventListener("abort", parar);
     await worker.terminate();

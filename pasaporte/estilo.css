@@ -1169,3 +1169,194 @@ progress::-webkit-progress-value {
 #omitirLectura {
   justify-self: start;
 }
+
+/* Captura guiada y recorte local */
+#visor {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px;
+  max-height: 96dvh;
+  overflow: auto;
+}
+#visor[open] {
+  display: grid;
+  gap: 10px;
+}
+.cabVisor,
+.alternativas,
+.barraZoom,
+#modosFoto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.cabVisor h2 {
+  font-size: 21px;
+}
+#cerrarVisor {
+  font-size: 24px;
+  padding: 0;
+  width: 44px;
+  background: var(--muted);
+  line-height: 1;
+}
+#modosFoto {
+  padding: 4px;
+  background: var(--muted);
+  border-radius: 40px;
+}
+#modosFoto button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  color: var(--dim);
+}
+#modosFoto button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+#vistaFoto {
+  position: relative;
+  overflow: hidden;
+  background: #050609;
+  border-radius: 17px;
+  height: clamp(225px, calc(93dvh - 402px), 510px);
+  isolation: isolate;
+}
+#directo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  left: 0;
+  top: 0;
+  opacity: 0.01;
+}
+#previa {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#marcoFoto {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid #48a5ff;
+  border-radius: 10px;
+  box-shadow: 0 0 0 100vmax #030405ac;
+}
+#marcoFoto i {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  border-radius: 5px;
+  border: 2px dashed #ffb267;
+  background: #ffb2670e;
+}
+#marcoFoto.listo {
+  border-color: #54de81;
+}
+#anchoFoto {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #11141de6;
+  color: white;
+  font-size: 12px;
+}
+#anchoFoto[aria-pressed="true"] {
+  background: var(--blue);
+}
+#consejoFoto {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--accent);
+}
+#consejoFoto.listo {
+  color: var(--green);
+}
+#instruccionesFoto,
+#autoFoto,
+.barraZoom {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.barraZoom input {
+  flex: 1;
+  width: auto;
+  height: 32px;
+  padding: 0;
+  margin: 0 8px;
+  accent-color: var(--blue);
+}
+.barraZoom output {
+  font-variant-numeric: tabular-nums;
+  min-width: 3em;
+  text-align: right;
+}
+#autoFoto input {
+  accent-color: var(--blue);
+}
+#capturar {
+  width: 100%;
+  font-size: 16px;
+  min-height: 48px;
+}
+.alternativas button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 6px;
+  font-size: 13px;
+}
+#visor::backdrop {
+  background: #000b;
+}
+@media (max-width: 600px) {
+  #visor {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    gap: 7px;
+    padding: max(10px, env(safe-area-inset-top)) 14px
+      max(8px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0;
+    grid-template-rows: auto auto minmax(200px, 1fr);
+  }
+  #vistaFoto {
+    height: 100%;
+  }
+}
+@media (max-height: 520px) and (min-width: 540px) {
+  #visor {
+    max-width: none;
+    max-height: 100dvh;
+    width: 100%;
+    height: 100dvh;
+    grid-template-columns: 1fr minmax(250px, 42%);
+    grid-template-rows: auto;
+    padding: 8px;
+    gap: 5px;
+  }
+  #vistaFoto {
+    grid-area: 1/1/10/2;
+    height: calc(100dvh - 20px);
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 355px) {
+  #consejoFoto {
+    min-height: 2.6em;
+    line-height: 1.3;
+  }
+}
