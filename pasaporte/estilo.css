@@ -1156,3 +1156,16 @@ progress::-webkit-progress-value {
     margin-top: 15px;
   }
 }
+.guardar-foto {
+  position: sticky;
+  bottom: -1px;
+  background: var(--panel);
+  padding-block: 8px;
+  z-index: 1;
+}
+#guardar {
+  width: 100%;
+}
+#omitirLectura {
+  justify-self: start;
+}

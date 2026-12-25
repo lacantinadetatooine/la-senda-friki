@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=11" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=14" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=11"></script>
+    <script type="module" src="pasaporte/app.js?v=14"></script>
   </head>
   <body>
     <header class="topbar">
@@ -463,7 +463,7 @@
             </svg>
             <h3>Tu primera pieza</h3>
             <p>
-              Elige un cómic, un Funko o una carta y apunta la firma que buscas.
+              Haz una foto de tu carta, cómic o Funko y leeremos los datos que se vean.
             </p>
             <button id="primera" class="enlace">Añadir mi primera pieza</button>
           </div>
@@ -712,14 +712,14 @@
           </div>
         </div>
         <p class="peque" id="estadoFoto" aria-live="polite">
-          Foto opcional. Se reducirá antes de guardarla.
+          Encuadra la pieza de frente y sin reflejos. Leeremos el texto en tu dispositivo.
         </p>
+        <button type="button" class="enlace" id="omitirLectura" hidden>Omitir lectura</button>
         <label
           >Nombre de la pieza<input
             name="titulo"
             maxlength="100"
-            required
-            placeholder="Título, número o edición"
+            placeholder="Automático con foto"
         /></label>
         <label
           >Obra o saga<input
@@ -737,7 +737,7 @@
         <label class="check"
           ><input type="checkbox" name="firmada" />Ya tengo la firma</label
         >
-        <button class="primario" id="guardar">Guardar pieza</button>
+        <div class="guardar-foto"><button class="primario" id="guardar">Guardar pieza</button></div>
         <button type="button" class="peligro" id="eliminar" hidden>
           <svg
             aria-hidden="true"

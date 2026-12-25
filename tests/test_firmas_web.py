@@ -9,7 +9,7 @@ class PruebasFirmas(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Se necesita Node para probar el navegador")
     def test_coincidencias_y_mochila(self):
         subprocess.run(
-            ["node", "--test", "tests/coincidencias.test.mjs"],
+            ["node", "--test", "tests/coincidencias.test.mjs", "tests/lectura.test.mjs"],
             cwd=Path(__file__).resolve().parents[1],
             check=True,
         )

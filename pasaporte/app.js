@@ -1,3 +1,4 @@
+import { extraer, leer } from "./lectura.mjs";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -486,9 +487,92 @@ function pintar() {
   for (let i = 0; i < 3; i++) cargarFotos();
 }
 $("estado").onchange = pintar;
+let lectorActivo, tipoManual, tipoInicial;
+const sugeridos = new Set();
+const ayudaFoto = $("estadoFoto").textContent.trim();
+for (const n of ["titulo", "obra", "firma"])
+  campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
+function borrarSugerencias() {
+  for (const n of sugeridos) campo("pieza", n).value = "";
+  sugeridos.clear();
+  if (!tipoManual) categoria(tipoInicial);
+}
+function provisional() {
+  const ahora = new Date();
+  return (
+    "Pieza · " +
+    ahora.toLocaleDateString("es-ES") +
+    " · " +
+    ahora.toLocaleTimeString("es-ES")
+  );
+}
+function completar(datos = {}) {
+  if (datos.tipo && !tipoManual) categoria(datos.tipo);
+  const automatico = !campo("pieza", "titulo").value.trim();
+  for (const n of ["titulo", "obra", "firma"]) {
+    const c = campo("pieza", n);
+    if (c.value.trim()) continue;
+    const valor = datos[n] || (n === "titulo" ? provisional() : "");
+    if (valor) {
+      c.value = valor;
+      sugeridos.add(n);
+    }
+  }
+  txt(
+    "estadoFoto",
+    !datos.titulo && automatico
+      ? "Nombre provisional. Puedes guardar ya o probar otra foto."
+      : "Foto lista. Al guardar buscaremos coincidencias con los invitados.",
+  );
+}
+function pararLectura() {
+  lectorActivo?.abort();
+  lectorActivo = null;
+  show("omitirLectura", false);
+}
+$("omitirLectura").onclick = () => pararLectura();
+async function reconocer(lienzo, id) {
+  const control = new AbortController();
+  lectorActivo = control;
+  const { signal } = control;
+  const plazo = setTimeout(() => control.abort(), 25000);
+  show("omitirLectura");
+  txt(
+    "estadoFoto",
+    "Leyendo en tu dispositivo… La primera vez se descarga el lector.",
+  );
+  try {
+    const cancelada = new Promise((_, rechazar) =>
+      signal.addEventListener("abort", () => rechazar(signal.reason), {
+        once: true,
+      }),
+    );
+    const lineas = await Promise.race([
+      leer(lienzo, signal, (n) =>
+        txt("estadoFoto", "Leyendo la foto… " + n + " %"),
+      ),
+      cancelada,
+    ]);
+    if (id === editorId && !signal.aborted)
+      completar(
+        extraer(
+          lineas,
+          cruces.map((r) => r.persona),
+        ),
+      );
+  } catch {
+    if (id === editorId) completar();
+  } finally {
+    clearTimeout(plazo);
+    if (lectorActivo === control) pararLectura();
+  }
+}
 function categoria(key) {
   tipo = key;
-  grupo("categorias", tipo, categoria);
+  grupo("categorias", tipo, (elegido) => {
+    tipoManual = true;
+    categoria(elegido);
+  });
 }
 function previsualizar(src) {
   const img = $("foto");
@@ -504,7 +588,10 @@ async function abrir(p = null, sugerencia = null) {
   fotoNueva = undefined;
   leyendo = false;
   $("pieza").reset();
-  categoria(p?.tipo || "comic");
+  sugeridos.clear();
+  tipoManual = !!p;
+  tipoInicial = p?.tipo || "carta";
+  categoria(tipoInicial);
   txt("titEditor", p ? "Editar pieza" : "Nueva pieza");
   show("eliminar", !!p);
   for (const key of ["titulo", "obra", "firma"])
@@ -518,7 +605,7 @@ async function abrir(p = null, sugerencia = null) {
   sel.value = sugerencia?.evento.id || p?.evento || "";
   if (sugerencia) campo("pieza", "firma").value = sugerencia.persona.nombre;
   previsualizar(null);
-  txt("estadoFoto", "Foto opcional. Se reducirá antes de guardarla.");
+  txt("estadoFoto", ayudaFoto);
   $("guardar").disabled = false;
   $("editor").showModal();
   $("editor").scrollTop = 0;
@@ -540,6 +627,7 @@ $("nueva").onclick = $("primera").onclick = () => abrir();
 $("hacer").onclick = () => $("camara").click();
 $("elegir").onclick = () => $("archivo").click();
 $("quitar").onclick = () => {
+  borrarSugerencias();
   fotoNueva = null;
   previsualizar(null);
   txt("estadoFoto", "Se quitará la foto cuando guardes.");
@@ -560,6 +648,18 @@ async function reducir(file) {
       throw Error();
     const lienzo = document.createElement("canvas"),
       ctx = lienzo.getContext("2d", { alpha: false });
+    // Leer desde el original, antes de comprimir la miniatura privada.
+    const lectura = document.createElement("canvas");
+    const escala = Math.min(
+      2,
+      1700 / Math.max(img.naturalWidth, img.naturalHeight),
+    );
+    lectura.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    lectura.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    const ctxLectura = lectura.getContext("2d");
+    ctxLectura.fillStyle = "#fff";
+    ctxLectura.fillRect(0, 0, lectura.width, lectura.height);
+    ctxLectura.drawImage(img, 0, 0, lectura.width, lectura.height);
     for (const [lado, calidad] of [
       [1200, 0.86],
       [960, 0.8],
@@ -578,7 +678,7 @@ async function reducir(file) {
       ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
       const uri = lienzo.toDataURL("image/jpeg", calidad);
       if (uri.length < 180000 && uri.startsWith("data:image/jpeg;base64,"))
-        return uri;
+        return { foto: uri, lienzo: lectura };
     }
     throw Error();
   } finally {
@@ -596,11 +696,12 @@ for (const id of ["camara", "archivo"])
       $(key).disabled = true;
     txt("estadoFoto", "Preparando la foto…");
     try {
-      const foto = await reducir(file);
+      const { foto, lienzo } = await reducir(file);
       if (actual !== editorId) return;
+      borrarSugerencias();
       fotoNueva = foto;
       previsualizar(foto);
-      txt("estadoFoto", "Foto lista. Se subirá al guardar la pieza.");
+      await reconocer(lienzo, actual);
     } catch {
       if (actual === editorId)
         txt(
@@ -628,17 +729,36 @@ $("pieza").onsubmit = (e) => {
     for (const n of ["titulo", "obra", "firma", "evento"])
       pieza[n] = campo("pieza", n).value.trim();
     if (!pieza.titulo) {
-      aviso("Escribe el nombre de la pieza.", true);
-      return;
+      if (fotoNueva || (fotoNueva === undefined && edicion?.conFoto)) {
+        pieza.titulo = edicion?.titulo || provisional();
+      } else {
+        aviso("Añade una foto o escribe el nombre de la pieza.", true);
+        return;
+      }
     }
-    await pasaporte("guardar", pieza);
+    const guardada = await pasaporte("guardar", pieza);
     if (seccion === "firmas" && pieza.evento && !pieza.firmada)
       seccion = "mochila";
     $("editor").close();
     filtro = "";
     $("estado").value = "";
     await refrescar();
-    aviso("Pieza guardada.");
+    const coincidencias = cruces.filter((r) =>
+      r.coincidencias.some((c) => c.pieza.id === guardada),
+    ).length;
+    let mensaje = "Pieza guardada.";
+    if (!pieza.firmada) {
+      if (falloFirmas)
+        mensaje += " No hemos podido comprobar las firmas ahora.";
+      else if (coincidencias)
+        mensaje +=
+          " " +
+          coincidencias +
+          (coincidencias === 1 ? " coincidencia" : " coincidencias") +
+          " en Firmas.";
+      else mensaje += " Sin coincidencias por ahora.";
+    }
+    aviso(mensaje);
   });
 };
 $("eliminar").onclick = () => {
@@ -661,6 +781,7 @@ for (const d of document.querySelectorAll("dialog")) {
     if (d.contains($("alerta"))) aviso();
     if (d.id === "editor") {
       editorId++;
+      pararLectura();
       edicion = null;
       fotoNueva = undefined;
       previsualizar(null);
