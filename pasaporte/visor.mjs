@@ -20,6 +20,7 @@ export function crearVisor(alCapturar, confirmarFormato) {
     alto,
     formato,
     ancha,
+    soloTitulo,
     fija,
     dx,
     dy,
@@ -65,7 +66,9 @@ export function crearVisor(alCapturar, confirmarFormato) {
   }
   function ajustar() {
     reiniciar();
-    const info = formatos[formato];
+    const info = soloTitulo
+      ? { ratio: 3.4, zonas: [[0, 1]] }
+      : formatos[formato];
     const w = previo.clientWidth,
       h = previo.clientHeight;
     if (!w || !h) return;
@@ -104,7 +107,9 @@ export function crearVisor(alCapturar, confirmarFormato) {
       b.setAttribute("aria-pressed", b.dataset.formato === tipo);
     $("anchoFoto").hidden = tipo !== "funko";
     $("anchoFoto").setAttribute("aria-pressed", ancha);
-    $("instruccionesFoto").textContent = formatos[tipo].guia;
+    $("instruccionesFoto").textContent = soloTitulo
+      ? "Encaja solo las letras del título en el marco. Se conservará la foto completa."
+      : formatos[tipo].guia;
     ajustar();
   }
   function dibujar() {
@@ -122,7 +127,7 @@ export function crearVisor(alCapturar, confirmarFormato) {
       .getContext("2d")
       .drawImage(fuente, x, y, w, h, 0, 0, salida.width, salida.height);
     cerrar();
-    alCapturar(salida, formato, fija);
+    alCapturar(salida, formato, fija, soloTitulo);
   }
   function actualizar(t) {
     if (!modal.open || !fuente || fija) return;
@@ -168,10 +173,13 @@ export function crearVisor(alCapturar, confirmarFormato) {
     estado("Mantén el móvil quieto. Capturando…", true);
     if (t - desde >= 1300) capturar();
   }
-  async function abrir(tipo, imagen = null) {
+  async function abrir(tipo, imagen = null, titulo = false) {
     if (modal.open) return;
     const id = ++turno;
     fija = !!imagen;
+    soloTitulo = fija && titulo;
+    $("modosFoto").hidden = soloTitulo;
+    $("nativa").parentElement.hidden = soloTitulo;
     ancha = false;
     dx = dy = 0;
     zoom.value = "1";
@@ -180,8 +188,16 @@ export function crearVisor(alCapturar, confirmarFormato) {
     alto = imagen?.naturalHeight || imagen?.height || 1920;
     fuente = imagen;
     $("autoFoto").hidden = fija;
-    $("titVisor").textContent = fija ? "Ajustar encuadre" : "Encuadra tu pieza";
-    boton.textContent = fija ? "Usar recorte" : "Hacer foto";
+    $("titVisor").textContent = soloTitulo
+      ? "Encuadra el título"
+      : fija
+        ? "Ajustar encuadre"
+        : "Encuadra tu pieza";
+    boton.textContent = soloTitulo
+      ? "Leer título"
+      : fija
+        ? "Usar recorte"
+        : "Hacer foto";
     boton.disabled = !fija;
     marco.hidden = false;
     modal.showModal();

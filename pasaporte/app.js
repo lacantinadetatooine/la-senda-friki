@@ -1,12 +1,13 @@
+import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=20";
 import {
   buscarCodigo,
   codigoEnTexto,
   decodificar,
   tipoCodigo,
 } from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=19";
-import { crearVisor } from "./visor.mjs?v=18";
-import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=19";
+import { crearEscaner } from "./escaner.mjs?v=20";
+import { crearVisor } from "./visor.mjs?v=20";
+import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=20";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -421,7 +422,10 @@ function grupo(id, valor, seleccion) {
     const btn = el("button");
     btn.type = "button";
     btn.setAttribute("aria-pressed", String(valor === key));
-    if (id === "categorias") btn.append(icon(clases[key][1]));
+    if (id === "categorias") {
+      btn.append(icon(clases[key][1]));
+      btn.disabled = leyendo;
+    }
     btn.append(key ? clases[key][0] + (id === "tipos" ? "s" : "") : "Todo");
     btn.onclick = () => seleccion(key);
     $(id).append(btn);
@@ -456,7 +460,14 @@ function pintar() {
     datos.append(
       el(
         "em",
-        clases[p.tipo][0] + " · " + (p.firmada ? "Firmada" : "Por firmar"),
+        clases[p.tipo][0] +
+          (p.variante === "especial"
+            ? " especial"
+            : p.variante === "normal"
+              ? " normal"
+              : "") +
+          " · " +
+          (p.firmada ? "Firmada" : "Por firmar"),
       ),
       el("strong", p.titulo),
     );
@@ -502,6 +513,7 @@ const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
 function borrarSugerencias() {
+  show("usarTitulo", false);
   for (const n of sugeridos) campo("pieza", n).value = edicion?.[n] || "";
   sugeridos.clear();
   if (!tipoManual) categoria(tipoInicial);
@@ -516,6 +528,7 @@ function provisional() {
   );
 }
 function completar(datos = {}) {
+  show("usarTitulo", false);
   if (datos.tipo && !tipoManual) categoria(datos.tipo);
   const titulo = campo("pieza", "titulo");
   // Reparar lecturas anteriores sin reemplazar un nombre personalizado.
@@ -530,6 +543,19 @@ function completar(datos = {}) {
   )
     titulo.value = "";
   const automatico = !titulo.value.trim();
+  if (
+    !automatico &&
+    datos.titulo &&
+    normal(datos.titulo) !== normal(titulo.value)
+  ) {
+    txt("usarTitulo", "Usar «" + datos.titulo + "»");
+    show("usarTitulo");
+    $("usarTitulo").onclick = () => {
+      titulo.value = datos.titulo;
+      titulo.dispatchEvent(new Event("input"));
+      show("usarTitulo", false);
+    };
+  }
   for (const n of ["titulo", "obra", "firma"]) {
     const c = campo("pieza", n);
     if (c.value.trim()) continue;
@@ -541,15 +567,18 @@ function completar(datos = {}) {
   }
   txt(
     "estadoFoto",
-    datos.tipo === "comic" && datos.ilustracion
-      ? "Portada reconocida. Comprueba la edición con el ISBN si lo tienes."
-      : datos.ilustracion
-        ? "Star Wars: Unlimited · Ilustración de " +
-          datos.firma +
-          ". Puedes cambiar la firma que buscas."
-        : !datos.titulo && automatico
-          ? "Nombre provisional. Puedes guardar ya o probar otra foto."
-          : "Foto lista. Al guardar buscaremos coincidencias con los invitados.",
+    datos.catalogo
+      ? "Carta encontrada en el catálogo. Comprueba los datos antes de guardar."
+      : datos.tipo === "comic" && datos.ilustracion
+        ? "Portada reconocida. Comprueba la edición con el ISBN si lo tienes."
+        : datos.ilustracion
+          ? (datos.obra === "Star Wars" ? "Star Wars: Unlimited" : datos.obra) +
+            " · Ilustración de " +
+            datos.firma +
+            ". Puedes cambiar la firma que buscas."
+          : !datos.titulo && automatico
+            ? "Nombre provisional. Puedes guardar ya o probar otra foto."
+            : "Foto lista. Al guardar buscaremos coincidencias con los invitados.",
   );
 }
 function pararLectura() {
@@ -558,11 +587,14 @@ function pararLectura() {
   show("omitirLectura", false);
 }
 $("omitirLectura").onclick = () => pararLectura();
-async function reconocer(lienzo, id, guiada = false) {
+async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
   const control = new AbortController();
   lectorActivo = control;
   const { signal } = control;
-  const plazo = setTimeout(() => control.abort(), 25000);
+  const plazo = setTimeout(
+    () => control.abort(new DOMException("Tiempo agotado", "TimeoutError")),
+    35000,
+  );
   show("omitirLectura");
   txt("estadoFoto", "Identificando la pieza en tu dispositivo…");
   try {
@@ -571,10 +603,12 @@ async function reconocer(lienzo, id, guiada = false) {
         once: true,
       }),
     );
-    if (tipo === "carta" || tipo === "comic") {
+    if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=18")
-          .then((m) => m.identificar(lienzo, signal, tipo))
+        import("./ilustraciones.mjs?v=20")
+          .then((m) =>
+            m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
+          )
           .catch(() => null),
         cancelada,
       ]);
@@ -601,16 +635,52 @@ async function reconocer(lienzo, id, guiada = false) {
         }
       }
     }
+    const catalogo = tipo === "carta" && !soloTitulo ? cargarCartas() : null;
     txt("estadoFoto", "Leyendo el texto en tu dispositivo…");
     const lineas = await Promise.race([
       leer(
         lienzo,
         signal,
         (n) => txt("estadoFoto", "Leyendo la foto… " + n + " %"),
-        guiada ? tipo : "",
+        soloTitulo
+          ? "titulo"
+          : guiada
+            ? tipo
+            : tipo === "comic"
+              ? "portada"
+              : tipo === "carta"
+                ? "coleccion"
+                : "",
       ),
       cancelada,
     ]);
+    if (id !== editorId || signal.aborted) return;
+    if (soloTitulo) {
+      const leido = extraer(lineas, [], "comic");
+      if (!leido.titulo) {
+        txt(
+          "estadoFoto",
+          "No he distinguido el título. Se conserva la foto y los datos.",
+        );
+        return;
+      }
+      const campoTitulo = campo("pieza", "titulo");
+      if (sugeridos.has("titulo") || /^Pieza · [0-9]/.test(campoTitulo.value))
+        campoTitulo.value = "";
+      completar({ ...leido, tipo, firma: "" });
+      txt("estadoFoto", "Título leído. Se conserva la foto completa.");
+      return;
+    }
+    if (catalogo) {
+      const filas = await Promise.race([catalogo, cancelada]);
+      if (id !== editorId || signal.aborted) return;
+      const ficha = reconocerCarta(lineas, filas);
+      if (ficha) {
+        if (!ficha.firma) ficha.firma = extraer(lineas, [], "carta").firma;
+        completar(ficha);
+        return;
+      }
+    }
     if (tipo === "funko" && id === editorId && !signal.aborted) {
       const codigo = codigoEnTexto(lineas);
       if (codigo) {
@@ -633,7 +703,17 @@ async function reconocer(lienzo, id, guiada = false) {
         ),
       );
   } catch {
-    if (id === editorId) completar();
+    if (id === editorId && (lectorActivo === control || !lectorActivo)) {
+      if (!soloTitulo) completar();
+      txt(
+        "estadoFoto",
+        signal.reason?.name === "TimeoutError"
+          ? "La lectura ha tardado demasiado. Puedes guardar la foto o reintentar."
+          : signal.aborted
+            ? "Lectura detenida. Puedes guardar la foto."
+            : "No se pudo completar la lectura. Puedes reintentar sin cambiar la foto.",
+      );
+    }
   } finally {
     clearTimeout(plazo);
     if (lectorActivo === control) pararLectura();
@@ -709,6 +789,9 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
 $("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
   if (key !== tipo) limpiarBarras();
+  show("varianteCarta", key === "carta");
+  show("leerTitulo", key !== "funko" && !$("foto").hidden);
+  if (key !== tipo) show("usarTitulo", false);
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   grupo("categorias", tipo, (elegido) => {
@@ -723,7 +806,9 @@ function previsualizar(src) {
   show("foto", !!src);
   show("quitar", !!src);
   show("ajustar", !!src);
-  show("releer", !!src && !!edicion && fotoNueva === undefined);
+  show("releer", !!src);
+  show("leerTitulo", !!src && tipo !== "funko");
+  show("usarTitulo", false);
 }
 async function abrir(p = null, sugerencia = null) {
   aviso();
@@ -742,6 +827,7 @@ async function abrir(p = null, sugerencia = null) {
   show("eliminar", !!p);
   for (const key of ["titulo", "obra", "firma"])
     campo("pieza", key).value = p?.[key] || "";
+  campo("pieza", "variante").value = p?.variante || "";
   campo("pieza", "firmada").checked = !!p?.firmada;
   const sel = campo("pieza", "evento");
   sel.replaceChildren(new Option("Sin evento asignado", ""));
@@ -774,12 +860,24 @@ function confirmarFormato(formato) {
   tipoManual = true;
   categoria(formato);
 }
-const abrirVisor = crearVisor((lienzo, formato, ajuste) => {
+const abrirVisor = crearVisor(async (lienzo, formato, ajuste, soloTitulo) => {
   if (!$("editor").open || leyendo || ocupado) return;
   confirmarFormato(formato);
+  if (soloTitulo) {
+    const id = editorId;
+    bloquearFoto(true);
+    try {
+      await reconocer(lienzo, id, false, true);
+    } finally {
+      if (id === editorId) bloquearFoto(false);
+    }
+    return;
+  }
   procesarFoto(lienzo, true, ajuste);
 }, confirmarFormato);
 $("hacer").onclick = () => abrirVisor(tipo);
+$("leerTitulo").onclick = () =>
+  abrirVisor(tipo, originalFoto || $("foto"), true);
 $("ajustar").onclick = () => abrirVisor(tipo, originalFoto || $("foto"));
 $("elegir").onclick = () => $("archivo").click();
 $("quitar").onclick = () => {
@@ -849,11 +947,14 @@ const controlesFoto = [
   "elegir",
   "quitar",
   "releer",
+  "leerTitulo",
+  "usarTitulo",
   "eliminar",
 ];
 function bloquearFoto(valor) {
   leyendo = valor;
   for (const key of controlesFoto) $(key).disabled = valor;
+  for (const boton of $("categorias").children) boton.disabled = valor;
 }
 $("releer").onclick = async () => {
   if (leyendo || ocupado) return;
@@ -867,6 +968,7 @@ $("releer").onclick = async () => {
     lienzo.width = img.naturalWidth;
     lienzo.height = img.naturalHeight;
     lienzo.getContext("2d").drawImage(img, 0, 0);
+    borrarSugerencias();
     await reconocer(lienzo, id);
   } catch {
     if (id === editorId)
@@ -915,6 +1017,8 @@ $("pieza").onsubmit = (e) => {
     const pieza = {
       tipo,
       id: edicion?.id,
+      variante:
+        tipo === "carta" ? campo("pieza", "variante").value || null : null,
       firmada: campo("pieza", "firmada").checked,
       foto: fotoNueva,
     };

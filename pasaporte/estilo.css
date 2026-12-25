@@ -1429,3 +1429,16 @@ progress::-webkit-progress-value {
 #numeroBarras {
   font-variant-numeric: tabular-nums;
 }
+#visor [hidden],
+#editor [hidden] {
+  display: none !important;
+}
+#usarTitulo {
+  overflow-wrap: anywhere;
+}
+/* Sin selector de formato, mantener el lienzo en la fila que ocupa el espacio libre. */
+@media (max-width: 600px) and (min-height: 521px), (max-width: 539px) {
+  #modosFoto[hidden] + #vistaFoto {
+    grid-row: 3;
+  }
+}
