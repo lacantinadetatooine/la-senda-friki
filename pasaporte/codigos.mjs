@@ -1,3 +1,4 @@
+import { fichaFunko } from "./fichas-funko.mjs";
 // Canoniza UPC-A como EAN-13, conservando ceros iniciales.
 export function ean(valor) {
   const s = String(valor ?? "").replace(/[\s-]/g, "");
@@ -10,19 +11,51 @@ export function ean(valor) {
   return suma % 10 === 0 ? digitos : "";
 }
 
+// En cajas Funko se admite además la referencia de la base (Item No.).
+// El número de colección del frontal no identifica un producto por sí solo.
+export function normalizarCodigo(valor, tipo) {
+  const s = String(valor ?? "").trim();
+  return tipo === "funko" && /^\d{5}$/.test(s) ? s : ean(s);
+}
+export function codigoEnTexto(lineas) {
+  const codigos = new Set(),
+    refs = new Set();
+  for (const l of lineas) {
+    if (l.confidence < 50) continue;
+    const texto = l.text.trim();
+    const item = texto.match(
+      /\b[iIl1]tem\s*(?:n[o0º°]|#)\s*[.:#-]*\s*(\d{5})(?!\d)/i,
+    );
+    if (item) refs.add(item[1]);
+    for (const grupo of texto.matchAll(
+      /(?:^|[^\d])((?:\d[ -]*){11,12}\d)(?!\d)/g,
+    )) {
+      const id = ean(grupo[1]);
+      if (id && tipoCodigo(id) === "funko") codigos.add(id);
+    }
+  }
+  if (codigos.size > 1 || refs.size > 1) return "";
+  const [codigo] = codigos,
+    [ref] = refs;
+  if (codigo && ref && codigo.slice(7, 12) !== ref) return "";
+  return codigo || ref || "";
+}
 export function tipoCodigo(codigo) {
+  if (/^\d{5}$/.test(codigo)) return "funko";
   if (/^0(?:889698|849803|830395)/.test(codigo)) return "funko";
   if (/^(978|979[1-9])/.test(codigo)) return "comic";
   return "";
 }
 
 export async function buscarCodigo(valor, tipo, signal) {
-  const codigo = ean(valor);
+  const codigo = normalizarCodigo(valor, tipo);
   if (!codigo || tipoCodigo(codigo) !== tipo) return null;
   if (tipo === "funko") {
+    const exacta = fichaFunko(codigo);
+    if (exacta) return exacta;
     const r = await fetch(new URL("./funko.json", import.meta.url), { signal });
     if (!r.ok) throw Error();
-    const ref = codigo.slice(7, 12);
+    const ref = codigo.length === 5 ? codigo : codigo.slice(7, 12);
     const titulo = (await r.json())[ref];
     if (!titulo) return null;
     return {

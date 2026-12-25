@@ -211,3 +211,22 @@ test("Aprovecha un subtítulo inequívoco y evita asignar artistas de otra ilust
     "Mon Mothma",
   );
 });
+
+test("El frontal del Funko requiere nombre o serie además del número", () => {
+  const leerCaja = (...t) =>
+    extraer(
+      t.map((text, i) => linea(text, i ? 0.82 : 0.05)),
+      [],
+      "funko",
+    );
+  assert.equal(
+    leerCaja("1519", "GALACTUS", "BOBBLEHEAD").titulo,
+    "Galactus · #1519",
+  );
+  assert.equal(
+    leerCaja("The Fantastic 4 1519", "FIGURINE EN VINYLE").obra,
+    "Los 4 Fantásticos · Marvel",
+  );
+  assert.equal(leerCaja("1519", "Otra figura").titulo, "Otra figura");
+  assert.equal(leerCaja("Marvel", "GALACTUS").titulo, "GALACTUS");
+});

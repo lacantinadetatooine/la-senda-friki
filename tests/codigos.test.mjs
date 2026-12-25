@@ -56,3 +56,23 @@ test("Open Library recibe solo el ISBN, sin credenciales ni foto. Se respeta la 
   fetch.mock.mockImplementation(async () => new Response("", { status: 429 }));
   await assert.rejects(buscarCodigo("9781401245252", "comic"));
 });
+
+import { codigoEnTexto, normalizarCodigo } from "../pasaporte/codigos.mjs";
+const etiqueta = (...textos) =>
+  codigoEnTexto(textos.map((text) => ({ text, confidence: 90 })));
+test("Galactus 1519 por UPC, EAN o Item No. sin depender de la tienda", async () => {
+  for (const id of ["889698835886", "0889698835886", "83588"]) {
+    const ficha = await buscarCodigo(id, "funko");
+    assert.equal(ficha.titulo, "Galactus · #1519");
+    assert.match(ficha.obra, /Los 4 Fantásticos/);
+  }
+  assert.equal(normalizarCodigo("1519", "funko"), "");
+  assert.equal(normalizarCodigo("83588", "comic"), "");
+  assert.equal(await buscarCodigo("889698835887", "funko"), null);
+  assert.equal(etiqueta("8 89698 83588 6", "Item No. 83588"), "0889698835886");
+  assert.equal(etiqueta("EAN 0889698835886"), "0889698835886");
+  assert.equal(etiqueta("Item No. 83588"), "83588");
+  assert.equal(etiqueta("FAC-046670-25093", "83588", "1519"), "");
+  assert.equal(etiqueta("Item No. 83588", "Item No. 52352"), "");
+  assert.equal(etiqueta("Item No. 83588", "889698523523"), "");
+});

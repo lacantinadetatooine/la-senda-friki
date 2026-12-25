@@ -1,3 +1,4 @@
+import { frontalFunko } from "./fichas-funko.mjs";
 import { formatos } from "./encuadre.mjs?v=18";
 import { normal } from "./coincidencias.mjs";
 
@@ -80,6 +81,10 @@ export function extraer(lineas, perfiles = [], formato = "") {
         : /\b(comic|comics|isbn|guion|portada|grapa|manga)\b/.test(texto)
           ? "comic"
           : "");
+  if (tipo === "funko") {
+    const frontal = frontalFunko(texto);
+    if (frontal) return { ...frontal, firma: "" };
+  }
   const etiquetas = (re) =>
     utiles.map((l) => l.text.match(re)?.[1]).filter(Boolean);
   const obras = [
@@ -178,7 +183,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
           )) &&
         /\p{L}{2}/u.test(l.text) &&
         l.text.split(" ").length <= 9 &&
-        !/^(?:vinyl|funko|pop\b|trading card|carta\b|comic$|básico$|basic$|hp\b|ps\b|weakness|debilidad|resistencia|retirada|warning|advertencia|isbn|www\b|edición|made in|the pokémon company|illustrated by)/iu.test(
+        !/^(?:vinyl|bobblehead|bobble head|figurine|figura con|warning|made in|item no|funko|pop\b|trading card|carta\b|comic$|básico$|basic$|hp\b|ps\b|weakness|debilidad|resistencia|retirada|warning|advertencia|isbn|www\b|edición|made in|the pokémon company|illustrated by)/iu.test(
           l.text,
         ),
     );
