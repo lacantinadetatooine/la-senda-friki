@@ -17,7 +17,7 @@
     <script src="ui/senda.js"></script>
     <link rel="stylesheet" href="pasaporte/estilo.css?v=14" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=14"></script>
+    <script type="module" src="pasaporte/app.js?v=15"></script>
   </head>
   <body>
     <header class="topbar">
@@ -714,6 +714,7 @@
         <p class="peque" id="estadoFoto" aria-live="polite">
           Encuadra la pieza de frente y sin reflejos. Leeremos el texto en tu dispositivo.
         </p>
+        <button type="button" class="enlace" id="releer" hidden>Volver a leer la foto</button>
         <button type="button" class="enlace" id="omitirLectura" hidden>Omitir lectura</button>
         <label
           >Nombre de la pieza<input

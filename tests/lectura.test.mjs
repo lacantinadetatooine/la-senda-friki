@@ -51,3 +51,13 @@ test("Cruza una obra del catálogo privado aunque no esté en la lista habitual"
     "Obra o saga · Cielo azul",
   );
 });
+test("Corrige la inicial ausente y obtiene la saga, sin adivinar una variante", () => {
+  const p = leer("ON MOTHMA");
+  assert.equal(p.titulo, "Mon Mothma");
+  assert.equal(p.obra, "Star Wars");
+  assert.equal(p.firma, "");
+  assert.equal(leer("Mon Mothma").obra, "Star Wars");
+  assert.equal(leer("EIA ORGANA").titulo, "Leia Organa");
+  assert.equal(leer("Mothma").obra, "");
+  assert.equal(leer("ON MOTHMA", "Saga: Otro universo").obra, "Otro universo");
+});

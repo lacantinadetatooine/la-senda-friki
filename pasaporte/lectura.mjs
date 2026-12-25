@@ -1,5 +1,21 @@
 import { normal } from "./coincidencias.mjs";
 
+import nombres from "./nombres-swu.mjs";
+
+// Aceptar una inicial perdida solo cuando el resto del nombre completo
+// identifica una única entrada. No deducir nunca el artista por el nombre.
+const personajes = new Map();
+for (const n of nombres) {
+  const clave = normal(n);
+  const corta = clave.slice(1).trim();
+  if (corta.length >= 7 && corta.includes(" "))
+    personajes.set(corta, personajes.has(corta) ? null : n);
+}
+for (const n of nombres) personajes.set(normal(n), n);
+export function personaje(titulo) {
+  return personajes.get(normal(titulo));
+}
+
 const series = [
   "Star Wars",
   "Star Trek",
@@ -115,9 +131,17 @@ export function extraer(lineas, perfiles = []) {
     (obras.some((s) => normal(s) === normal(l.text)) ? 35 : 0);
   opciones.sort((a, b) => peso(b) - peso(a));
   const titulo = etiquetas(nombre)[0] || opciones[0]?.text || obra;
+  const candidato =
+    (!obra || normal(obra) === "star wars") && personaje(titulo);
+  if (candidato && !obra) {
+    return { tipo, titulo: candidato, obra: "Star Wars", firma };
+  }
   return {
     tipo,
-    titulo: limpia(titulo),
+    titulo:
+      candidato && normal(candidato) !== normal(titulo)
+        ? candidato
+        : limpia(titulo),
     obra: limpia(obra),
     firma: limpia(firma),
   };
