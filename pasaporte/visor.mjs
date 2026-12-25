@@ -1,4 +1,4 @@
-import { formatos, calcular, evaluar } from "./encuadre.mjs";
+import { formatos, calcular, evaluar } from "./encuadre.mjs?v=18";
 const $ = (id) => document.getElementById(id);
 export function crearVisor(alCapturar, confirmarFormato) {
   const modal = $("visor"),
@@ -89,6 +89,7 @@ export function crearVisor(alCapturar, confirmarFormato) {
     ["left", "top", "width", "height"].forEach(
       (k, i) => (marco.style[k] = geo.marco[i] + "px"),
     );
+    marco.children[1].hidden = info.zonas.length < 2;
     info.zonas.forEach(([a, b], i) => {
       marco.children[i].style.top = a * 100 + "%";
       marco.children[i].style.height = (b - a) * 100 + "%";

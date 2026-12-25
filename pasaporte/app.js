@@ -1,6 +1,6 @@
 import { crearEscaner } from "./escaner.mjs";
-import { crearVisor } from "./visor.mjs";
-import { extraer, leer, personaje } from "./lectura.mjs?v=16";
+import { crearVisor } from "./visor.mjs?v=18";
+import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=18";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -518,6 +518,8 @@ function completar(datos = {}) {
     titulo.value === edicion.titulo &&
     datos.titulo &&
     (personaje(titulo.value) === datos.titulo ||
+      (datos.tipo === "carta" &&
+        porSubtitulo(titulo.value)?.[0] === datos.titulo) ||
       /^Pieza · [0-9]/.test(titulo.value))
   )
     titulo.value = "";
@@ -533,13 +535,15 @@ function completar(datos = {}) {
   }
   txt(
     "estadoFoto",
-    datos.ilustracion
-      ? "Star Wars: Unlimited · Ilustración de " +
+    datos.tipo === "comic" && datos.ilustracion
+      ? "Portada reconocida. Comprueba la edición con el ISBN si lo tienes."
+      : datos.ilustracion
+        ? "Star Wars: Unlimited · Ilustración de " +
           datos.firma +
           ". Puedes cambiar la firma que buscas."
-      : !datos.titulo && automatico
-        ? "Nombre provisional. Puedes guardar ya o probar otra foto."
-        : "Foto lista. Al guardar buscaremos coincidencias con los invitados.",
+        : !datos.titulo && automatico
+          ? "Nombre provisional. Puedes guardar ya o probar otra foto."
+          : "Foto lista. Al guardar buscaremos coincidencias con los invitados.",
   );
 }
 function pararLectura() {
@@ -561,10 +565,10 @@ async function reconocer(lienzo, id, guiada = false) {
         once: true,
       }),
     );
-    if (tipo === "carta") {
+    if (tipo === "carta" || tipo === "comic") {
       const visual = await Promise.race([
-        import("./ilustraciones.mjs")
-          .then((m) => m.identificar(lienzo, signal))
+        import("./ilustraciones.mjs?v=18")
+          .then((m) => m.identificar(lienzo, signal, tipo))
           .catch(() => null),
         cancelada,
       ]);

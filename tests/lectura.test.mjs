@@ -147,3 +147,67 @@ test("No dispara en la oscuridad, sin detalle ni al mover el encuadre", () => {
   assert.match(mov.aviso, /quieto/);
   assert.equal(evaluar(pix, 112, mov.gris).aviso, "");
 });
+
+test("Lee títulos en la mitad inferior y combina dos líneas del mismo cuerpo", () => {
+  const p = extraer(
+    [
+      linea("ALAN MOORE", 0.53, 21),
+      linea("BRIAN BOLLAND", 0.58, 20),
+      linea("B A T M A N", 0.63, 13),
+      linea("LA BROMA", 0.69, 57),
+      linea("A S E S I N A", 0.78, 54),
+    ],
+    [],
+    "comic",
+  );
+  assert.deepEqual(p, {
+    tipo: "comic",
+    titulo: "Batman · La broma asesina",
+    obra: "Batman",
+    firma: "",
+  });
+  assert.equal(
+    extraer(
+      [
+        linea("Nombre Apellido", 0.21, 16),
+        linea("El planeta", 0.67, 52),
+        linea("perdido", 0.74, 55),
+      ],
+      [],
+      "comic",
+    ).titulo,
+    "El planeta perdido",
+  );
+  assert.deepEqual(formatos.comic.zonas, [[0, 1]]);
+});
+test("Aprovecha un subtítulo inequívoco y evita asignar artistas de otra ilustración", () => {
+  const pista = linea("CLINGING TO HOPE", 0.12);
+  const esperado = {
+    tipo: "carta",
+    titulo: "Mon Mothma",
+    obra: "Star Wars",
+    firma: "Afif Khaled",
+  };
+  assert.deepEqual(extraer([pista], [], "carta"), esperado);
+  assert.deepEqual(
+    extraer(
+      [{ ...linea("MON MOTHMA", 0.06), confidence: 25 }, pista],
+      [],
+      "carta",
+    ),
+    esperado,
+  );
+  assert.equal(
+    extraer([linea("FORMING A COALITION", 0.12)], [], "carta").firma,
+    "",
+  );
+  assert.equal(
+    extraer([linea("LUKE SKYWALKER", 0.04), pista], [], "carta").firma,
+    "",
+  );
+  assert.notEqual(extraer([pista], [], "comic").obra, "Star Wars");
+  assert.notEqual(
+    extraer([linea("CLINGING TO HOPE", 0.68)], [], "carta").titulo,
+    "Mon Mothma",
+  );
+});
