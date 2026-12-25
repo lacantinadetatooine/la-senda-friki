@@ -1,3 +1,4 @@
+import { cargarArtistas, porIlustracion } from "./artistas.mjs?v=21";
 import vision from "./vendor/jsfeat.mjs";
 
 // Puntos de interés en la ilustración, evitando títulos, marcos y reglas.
@@ -103,17 +104,101 @@ function comparar(ref, foto, ancho, alto) {
         Math.abs(ty + 150 * s + 210 * r - alto / 2) > alto * 0.24
       )
         continue;
-      let n = 0;
+      let n = 0,
+        minY = Infinity,
+        maxY = 0;
       for (const p of pares) {
         const dx = p.u - (r * p.x - s * p.y + tx),
           dy = p.v - (s * p.x + r * p.y + ty);
-        if (dx * dx + dy * dy < 49) n++;
+        if (dx * dx + dy * dy < 49) {
+          n++;
+          minY = Math.min(minY, p.y);
+          maxY = Math.max(maxY, p.y);
+        }
       }
-      mejor = Math.max(mejor, n);
+      if (maxY - minY >= 50) mejor = Math.max(mejor, n);
     }
   return mejor;
 }
-export async function buscar(imagen, patrones, signal) {
+// Para miles de ilustraciones, preseleccionar por palabras de 16 bits
+// de los descriptores ORB. La decisión final sigue exigiendo que coincidan
+// las distancias y las posiciones relativas de los puntos en la foto.
+function preseleccion(patrones) {
+  const bandas = 8,
+    cabezas = new Int32Array(bandas * 65536),
+    frecuencia = new Uint16Array(cabezas.length);
+  const total = patrones.reduce((n, p) => n + p.datos.length / 18, 0);
+  const siguiente = new Int32Array(total * bandas + 1),
+    indice = new Uint16Array(siguiente.length),
+    offset = new Uint16Array(siguiente.length);
+  let pos = 0;
+  patrones.forEach(({ datos }, id) => {
+    for (let i = 2; i < datos.length; i += 18)
+      for (let k = 0; k < bandas; k++) {
+        const h = k * 65536 + datos[i + k * 2];
+        indice[++pos] = id;
+        offset[pos] = i;
+        siguiente[pos] = cabezas[h];
+        cabezas[h] = pos;
+        frecuencia[h]++;
+      }
+  });
+  return (foto) => {
+    const votos = new Uint16Array(patrones.length);
+    const visto = new Int32Array(patrones.length);
+    for (let i = 2; i < foto.length; i += 18)
+      for (let k = 0; k < bandas; k++) {
+        const h = k * 65536 + foto[i + k * 2];
+        if (frecuencia[h] > 60) continue;
+        for (let p = cabezas[h]; p; p = siguiente[p]) {
+          const id = indice[p];
+          if (visto[id] === i) continue;
+          const desc = patrones[id].datos;
+          let d = 0;
+          for (let j = 0; j < 16 && d < 60; j++)
+            d += peso[desc[offset[p] + j] ^ foto[i + j]];
+          if (d >= 60) continue;
+          votos[id] += d < 35 ? 6 : d < 49 ? 3 : 1;
+          visto[id] = i;
+        }
+      }
+    return Array.from(votos.keys())
+      .filter((i) => votos[i] >= 5)
+      .sort((a, b) => votos[b] - votos[a])
+      .slice(0, 18);
+  };
+}
+let lote;
+async function indiceCartas() {
+  if (!lote)
+    lote = Promise.all(
+      ["huellas.json", "huellas.bin"].map(async (path) => {
+        const r = await fetch(new URL("./" + path + "?v=21", import.meta.url), {
+          signal: AbortSignal.timeout(8500),
+        });
+        if (!r.ok) throw Error();
+        return path.endsWith("bin")
+          ? new Uint16Array(await r.arrayBuffer())
+          : r.json();
+      }),
+    )
+      .then(([ids, datos]) => {
+        let fin = 0;
+        const patrones = ids.map(([id, n]) => {
+          const inicio = fin;
+          fin += n * 18;
+          return { id, datos: datos.subarray(inicio, fin) };
+        });
+        if (fin !== datos.length) throw Error();
+        return { patrones, elegir: preseleccion(patrones) };
+      })
+      .catch(() => {
+        lote = null;
+        return null;
+      });
+  return lote;
+}
+export async function buscar(imagen, patrones, signal, elegir = null) {
   const proporcion = imagen.width / imagen.height;
   if (proporcion > 1.65 || proporcion < 0.3) return null;
   const resultados = patrones.map((p) => ({ id: p.id, n: 0 }));
@@ -123,16 +208,16 @@ export async function buscar(imagen, patrones, signal) {
     if (signal?.aborted) return null;
     const ancho = Math.round(escala * Math.max(1, proporcion * 1.4));
     const foto = puntos(imagen, ancho);
-    for (let i = 0; i < patrones.length; i++) {
+    for (const i of elegir ? elegir(foto) : patrones.keys()) {
       const n = comparar(patrones[i].datos, foto, ancho, ancho / proporcion);
       resultados[i].n = Math.max(resultados[i].n, n);
     }
-    if (resultados.some((p) => p.n >= 14)) break;
+    if (resultados.some((p) => p.n >= (elegir ? 28 : 14))) break;
   }
   resultados.sort((a, b) => b.n - a.n);
   const a = resultados[0];
   const b = resultados.find((item) => item.id !== a?.id);
-  return a && a.n >= 7 && a.n >= (b?.n ?? 0) + 3 ? a.id : null;
+  return a && a.n >= (elegir ? 10 : 7) && a.n >= (b?.n ?? 0) + 3 ? a.id : null;
 }
 
 const catalogos = new Map();
@@ -170,6 +255,17 @@ export async function identificar(imagen, signal, tipo = "carta") {
   const catalogo = catalogos.get(tipo);
   const id = await buscar(imagen, catalogo, signal);
   const c = catalogo.find((item) => item.id === id);
+  if (!c && tipo !== "comic" && !signal.aborted) {
+    const [indice, datos] = await Promise.all([
+      indiceCartas(),
+      cargarArtistas(),
+    ]);
+    if (!indice || !datos || signal.aborted) return null;
+    const ref = await buscar(imagen, indice.patrones, signal, indice.elegir);
+    if (!ref) return null;
+    const ficha = porIlustracion(ref, datos);
+    return ficha ? { ...ficha, ilustracion: true } : null;
+  }
   if (!c) return null;
   return {
     tipo: c.tipo,
