@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=16" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=17" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=16"></script>
+    <script type="module" src="pasaporte/app.js?v=17"></script>
   </head>
   <body>
     <header class="topbar">
@@ -521,6 +521,12 @@
           original. Evita incluir datos personales o fotos de terceros.
         </p>
         <p>
+          El escáner de códigos de barras procesa la imagen en tu dispositivo y
+          conserva la foto de portada. Las referencias de Funko se consultan
+          localmente. Para cómics se envía el ISBN a Open Library, que recibe
+          también la dirección IP de la conexión.
+        </p>
+        <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
           avisos y el resumen semanal aún no se envían.
         </p>
@@ -633,6 +639,14 @@
       </div>
       <form id="pieza">
         <div class="tabs" id="categorias"></div>
+        <div id="bloqueBarras" hidden>
+          <button type="button" id="escanear">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8"/>
+            </svg>Escanear código de barras
+          </button>
+          <p id="datoBarras" class="peque" role="status" hidden></p>
+        </div>
         <div class="fotos">
           <div class="marco">
             <img id="foto" hidden alt="Foto de la pieza" /><svg
@@ -763,6 +777,28 @@
           Eliminar pieza
         </button>
       </form>
+    </dialog>
+    <dialog id="lectorBarras" aria-labelledby="titBarras">
+      <div class="cabVisor">
+        <h2 id="titBarras">Código de barras</h2>
+        <button id="cerrarBarras" aria-label="Cerrar escáner">×</button>
+      </div>
+      <p class="peque" id="guiaBarras"></p>
+      <div id="campoBarras">
+        <video playsinline muted autoplay id="videoBarras" aria-label="Cámara para el código de barras"></video>
+        <div aria-hidden="true"></div>
+      </div>
+      <p role="status" id="estadoBarras"></p>
+      <button id="elegirBarras">Foto del código</button>
+      <input type="file" id="archivoBarras" accept="image/*" hidden>
+      <form id="teclearBarras">
+        <label>UPC, EAN o ISBN de 13 cifras
+          <input required inputmode="numeric" autocomplete="off" id="numeroBarras" maxlength="24" placeholder="Escribe o pega el código">
+        </label>
+        <button class="primario" id="buscarBarras">Buscar código</button>
+      </form>
+      <button id="reintentarBarras" class="enlace" hidden>Volver a escanear</button>
+      <p class="peque" id="privacidadBarras"></p>
     </dialog>
     <dialog id="visor" aria-labelledby="titVisor">
       <div class="cabVisor">
