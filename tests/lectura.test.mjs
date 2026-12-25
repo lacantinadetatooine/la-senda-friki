@@ -387,7 +387,10 @@ test("Cada huella ocupa los bytes esperados y tiene ficha en el catálogo", () =
   assert.equal(
     bin.length,
     ids.reduce((n, [id, k]) => {
-      assert.ok(porIlustracion(id, datos)?.titulo, id);
+      assert.ok(
+        (porIlustracionMagic(id, magic) || porIlustracion(id, datos))?.titulo,
+        id,
+      );
       assert.ok(k >= 10 && k <= 72);
       return n + k * 36;
     }, 0),
@@ -435,4 +438,112 @@ test("El texto de habilidades ayuda a identificar al líder sin atribuir una fir
   assert.equal(edicion(reglas).firma, "");
   assert.equal(edicion(linea("Life cards are placed at", 0.55)), null);
   assert.equal(edicion(reglas, linea("ST13-001", 0.94)), null);
+});
+
+import {
+  indiceMagic,
+  reconocerMagic,
+  buscarMagic,
+  porIlustracionMagic,
+} from "../pasaporte/magic.mjs";
+import { porTitulo, conEdicion } from "../pasaporte/ediciones.mjs";
+const magic = indiceMagic(
+  JSON.parse(readFileSync(new URL("../pasaporte/magic.json", import.meta.url))),
+);
+const tmt = "Teenage Mutant Ninja Turtles";
+test("Magic distingue versiones por número y reconoce la puntuación del OCR", () => {
+  for (const [titulo, numero, autor] of [
+    ["Leonardo, líder de azul", "0016", "Nicholas Gregory"],
+    ["Leonardo, líder de azul", "0196", "Daniel Elson"],
+    ["April O'Neil, hacktivista", "0029", "Xabi Gaztelua"],
+    ["April O'Neil, hacktivista", "0227", "Felipe Sobreiro"],
+  ]) {
+    const nombre = linea(titulo.replace("O'Neil", "0 Neil") + " -", 0.08);
+    const impresa = reconocerMagic(
+      [nombre, linea("R " + numero, 0.93), linea("TMT · SP", 0.96)],
+      magic,
+    );
+    assert.equal(impresa.titulo, titulo);
+    assert.equal(impresa.coleccion, tmt);
+    assert.equal(impresa.firma, autor);
+    assert.equal(buscarMagic("TMT " + numero, magic)[0].firma, autor);
+    assert.equal(
+      porIlustracionMagic("MTG-TMT-" + Number(numero), magic).firma,
+      autor,
+    );
+    const parcial = reconocerMagic([nombre], magic, true);
+    assert.equal(parcial.coleccion, tmt);
+    assert.equal(parcial.firma, "");
+    assert.equal(parcial.opciones.length, 2);
+    assert.equal(
+      reconocerMagic([nombre, linea("TMT SP " + autor, 0.96)], magic).firma,
+      autor,
+    );
+    assert.equal(
+      reconocerMagic(
+        [nombre, linea("TMT SP", 0.96), linea("R 0080", 0.94)],
+        magic,
+      ),
+      null,
+    );
+  }
+});
+test("Magic exige corroborar el código si no hay título", () => {
+  const pie = [linea("R 0029", 0.93), linea("TMT SP", 0.95)];
+  assert.equal(reconocerMagic(pie, magic), null);
+  assert.equal(
+    reconocerMagic([...pie, linea("Xabi Gaztelua", 0.96)], magic).titulo,
+    "April O'Neil, hacktivista",
+  );
+});
+test("Disculpa aceptada distingue arte y permite completar por título sin adjudicar al primer autor", () => {
+  const f = conEdicion(
+    porTitulo([linea("DISCULPA ACEPTADA -", 0.08)], datos),
+    datos,
+  );
+  assert.equal(f.titulo, "Disculpa aceptada");
+  assert.equal(f.firma, "");
+  assert.equal(f.coleccion, "");
+  assert.equal(f.opciones.length, 2);
+  for (const [ref, coleccion, artista] of [
+    ["IC27-069", "Icons 2027", "Brian Matyas"],
+    ["JTL-091", "Jump to Lightspeed", "Ario Murti"],
+  ]) {
+    const vista = conEdicion(porIlustracion(ref, datos), datos, [
+      linea("JTL", 0.96),
+    ]);
+    assert.equal(vista.firma, artista);
+    assert.equal(vista.coleccion, coleccion);
+  }
+});
+test("Si se reutiliza el dibujo, solo el pie distingue la colección", () => {
+  const titulo = linea("INSTRUCCION EN LA ACADEMIA", 0.08);
+  const f = conEdicion(porTitulo([titulo], datos), datos);
+  assert.equal(f.firma, "David Buisán");
+  assert.equal(f.coleccion, "");
+  assert.deepEqual(f.opciones.map((o) => o.codigo).sort(), ["IC27", "SOR"]);
+  assert.equal(
+    conEdicion(edicion(titulo), datos, [linea("SOR · ES 120", 0.96)]).coleccion,
+    "Spark of Rebellion",
+  );
+  assert.equal(
+    conEdicion(porIlustracion("SOR-120", datos), datos).coleccion,
+    "",
+  );
+});
+test("One Piece recupera la colección y el crédito de la impresión", () => {
+  const f = conEdicion(porIlustracion("OP18-065", datos), datos);
+  assert.equal(f.firma, "Sunohara");
+  assert.equal(f.coleccion, "The Dominance of God");
+});
+test("El código del pie distingue IC27 aunque se lea la I como un uno", () => {
+  const pie = linea("1C27-ES 69/194", 0.95);
+  const f = conEdicion(
+    porTitulo([linea("Disculpa aceptada", 0.08)], datos),
+    datos,
+    [pie],
+  );
+  assert.equal(f.coleccion, "Icons 2027");
+  assert.equal(f.firma, "Brian Matyas");
+  assert.deepEqual(f.opciones, []);
 });

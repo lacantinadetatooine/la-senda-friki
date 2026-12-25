@@ -123,3 +123,52 @@ de las imágenes corresponden a este proveedor y pueden variar entre fuentes.
   distintivos si había al menos cuatro. Se exigen dos coincidencias separadas
   y una única referencia. Esta vía permite recuperar nombres cuando falla el
   pie de la foto y no identifica por sí sola el ilustrador.
+
+## Ediciones y créditos del lector 23
+
+Las consultas se resuelven en el navegador. El botón «Completar por título»
+también funciona sin foto. Si coinciden varios registros, se proponen los datos
+que tienen en común. La versión normal o especial sigue siendo una elección
+del usuario, independiente de la colección. La firma de interés se puede editar.
+
+- Magic usa nombres, traducciones al español, ilustradores, colecciones y
+  números de cartas físicas de [MTGJSON AllPrintings](https://mtgjson.com/downloads/all-files/).
+  Para regenerar el índice local se necesita Python con ijson y el fichero
+  AllPrintings.json.gz. Desde la raíz, ejecutar
+  `python scripts/catalogo_magic.py AllPrintings.json.gz`.
+  La consulta por código acepta, por ejemplo, TMT 0029. Las cuatro huellas
+  iniciales proceden de las referencias españolas de [Scryfall](https://scryfall.com/sets/tmt)
+  TMT 16, 29, 196 y 227. La búsqueda por texto cubre muchas más impresiones.
+- En Star Wars Unlimited se incorporan los nombres de colección de
+  [SWU-DB](https://api.swu-db.com/sets). Para IC27 se aprovechan traducciones
+  de otras ediciones cuando el nombre y subtítulo ingleses tienen una única
+  correspondencia en español. Se conserva el crédito de la impresión IC27.
+  Los patrones de JTL 091 e IC27 069 se toman del dibujo inferior de los
+  eventos. IC27 093 comparte arte con SOR 120. Se guarda una sola huella y
+  se intenta leer la colección en el pie antes de ofrecer las alternativas.
+- One Piece añade los nombres de colecciones y seis huellas de
+  [OP18-065](https://onepiece.limitlesstcg.com/cards/OP18-065) y
+  [OP18-084](https://onepiece.limitlesstcg.com/cards/OP18-084) de Limitless.
+  El catálogo no incluye las fotografías de prueba ni imágenes de las cartas.
+
+### [Licencia de MTGJSON](https://mtgjson.com/license/)
+
+Copyright © 2018 – Present, Zach Halpern
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -2,7 +2,7 @@ import { normal } from "./coincidencias.mjs";
 
 let promesa;
 export function cargarArtistas() {
-  return (promesa ??= fetch(new URL("./artistas.json?v=22", import.meta.url), {
+  return (promesa ??= fetch(new URL("./artistas.json?v=23", import.meta.url), {
     signal: AbortSignal.timeout(10500),
   })
     .then((r) => {

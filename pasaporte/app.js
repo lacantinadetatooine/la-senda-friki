@@ -1,24 +1,26 @@
+import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
+import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=23";
 import {
   cargarArtistas,
   reconocerEdicion,
   sugerencias,
-} from "./artistas.mjs?v=22";
-import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=22";
+} from "./artistas.mjs?v=23";
+import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=23";
 import {
   buscarCodigo,
   codigoEnTexto,
   decodificar,
   tipoCodigo,
 } from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=22";
-import { crearVisor } from "./visor.mjs?v=22";
+import { crearEscaner } from "./escaner.mjs?v=23";
+import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
   leer,
   sinMargenes,
   personaje,
   porSubtitulo,
-} from "./lectura.mjs?v=22";
+} from "./lectura.mjs?v=23";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -523,7 +525,13 @@ const sugeridos = new Set();
 const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
+function limpiarMetadatosSugeridos() {
+  for (const n of ["obra", "firma"]) {
+    if (sugeridos.delete(n)) campo("pieza", n).value = "";
+  }
+}
 function borrarSugerencias() {
+  ocultarEdiciones();
   show("usarTitulo", false);
   show("usarMarca", false);
   for (const n of sugeridos) campo("pieza", n).value = edicion?.[n] || "";
@@ -544,7 +552,12 @@ function provisionalAnterior(titulo) {
   return /^Pieza · [0-9]/.test(titulo) || titulo === "Carta · Sin identificar";
 }
 let intento = 0;
+function ocultarEdiciones() {
+  show("elegirEdicion", false);
+  $("edicionesCarta").replaceChildren();
+}
 function cerrarBusqueda() {
+  ocultarEdiciones();
   intento++;
   $("buscarCarta").open = false;
   $("textoCarta").value = "";
@@ -565,17 +578,27 @@ $("textoCarta").oninput = async () => {
   txt("avisoCarta", "Buscando en el catálogo…");
   await new Promise((resolve) => setTimeout(resolve, 160));
   if (actual !== intento) return;
-  const datos = await cargarArtistas();
+  const [datos, magic] = await Promise.all([cargarArtistas(), cargarMagic()]);
   if (actual !== intento) return;
-  const opciones = sugerencias(q, datos);
+  const opciones = [
+    ...buscarMagic(q, magic),
+    ...sugerencias(q, datos).map((f) => ({
+      ...f,
+      coleccion: datos.sets?.[f.codigo.split(/[- ]/)[0]],
+    })),
+  ];
   txt(
     "avisoCarta",
-    !datos
+    !datos && !magic
       ? "Catálogo no disponible. Vuelve a intentarlo."
       : opciones.length
         ? "Elige la referencia para completar la ficha."
         : "No he encontrado ese nombre o código.",
   );
+  botonesEdicion("resultadosCarta", opciones);
+};
+function botonesEdicion(destino, opciones) {
+  $(destino).replaceChildren();
   for (const f of opciones) {
     const btn = el("button");
     btn.type = "button";
@@ -583,7 +606,7 @@ $("textoCarta").oninput = async () => {
       el("strong", f.titulo),
       el(
         "small",
-        [f.codigo, f.sub, f.firma || "Sin crédito verificado"]
+        [f.codigo, f.coleccion, f.sub, f.firma || "Sin crédito verificado"]
           .filter(Boolean)
           .join(" · "),
       ),
@@ -592,19 +615,40 @@ $("textoCarta").oninput = async () => {
       if (leyendo || ocupado) return;
       tipoManual = true;
       cerrarBusqueda();
-      borrarSugerencias();
+      if (destino === "edicionesCarta") limpiarMetadatosSugeridos();
+      else borrarSugerencias();
       const titulo = campo("pieza", "titulo");
       if (provisionalAnterior(titulo.value)) titulo.value = "";
       completar(f);
     };
-    $("resultadosCarta").append(btn);
+    $(destino).append(btn);
   }
-};
+}
 function completar(datos = {}) {
+  ocultarEdiciones();
+  if (
+    datos.coleccion &&
+    datos.obra &&
+    (datos.obra + " · " + datos.coleccion).length <= 100
+  ) {
+    const obra = campo("pieza", "obra");
+    if (
+      normal(obra.value) === normal(datos.obra) ||
+      (datos.obra === "Magic: The Gathering" && normal(obra.value) === "magic")
+    )
+      obra.value = "";
+    datos = { ...datos, obra: datos.obra + " · " + datos.coleccion };
+  }
   show("usarTitulo", false);
   show("usarMarca", false);
   if (datos.tipo && !tipoManual) categoria(datos.tipo);
   const titulo = campo("pieza", "titulo");
+  if (
+    datos.catalogo &&
+    tituloCoincide(titulo.value, datos.titulo) &&
+    /\s+[-–—]\s*$/.test(titulo.value)
+  )
+    titulo.value = datos.titulo;
   // Reparar lecturas anteriores sin reemplazar un nombre personalizado.
   if (
     edicion &&
@@ -677,8 +721,49 @@ function completar(datos = {}) {
       };
     }
   }
+  if (datos.opciones?.length) {
+    mensaje = "He encontrado varias ediciones de esta carta.";
+    botonesEdicion("edicionesCarta", datos.opciones);
+    show("elegirEdicion");
+  }
   txt("estadoFoto", mensaje);
 }
+$("porTitulo").onclick = async () => {
+  if (leyendo || ocupado) return;
+  const titulo = campo("pieza", "titulo").value.trim();
+  if (!titulo || provisionalAnterior(titulo)) {
+    txt("estadoFoto", "Añade una foto o indica el título de la carta.");
+    return;
+  }
+  const id = editorId;
+  const filas = [0.1, 0.88].map((y) => ({ text: titulo, y, confidence: 100 }));
+  bloquearFoto(true);
+  try {
+    txt("estadoFoto", "Comprobando título y ediciones…");
+    const [d, m] = await Promise.all([cargarArtistas(), cargarMagic()]);
+    if (id !== editorId) return;
+    if (titulo !== campo("pieza", "titulo").value.trim()) {
+      txt(
+        "estadoFoto",
+        "El título ha cambiado. Vuelve a pulsar «Completar por título».",
+      );
+      return;
+    }
+    const ficha =
+      conEdicion(porTitulo(filas, d) || reconocerEdicion(filas, d), d) ||
+      reconocerMagic(filas, m, true);
+    if (ficha) {
+      limpiarMetadatosSugeridos();
+      completar(ficha);
+    } else
+      txt(
+        "estadoFoto",
+        "No he encontrado ese título. Prueba a buscar por código.",
+      );
+  } finally {
+    if (id === editorId) bloquearFoto(false);
+  }
+};
 function pararLectura() {
   lectorActivo?.abort();
   lectorActivo = null;
@@ -704,7 +789,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=22")
+        import("./ilustraciones.mjs?v=23")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )
@@ -713,7 +798,23 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       ]);
       if (signal.aborted || id !== editorId) return;
       if (visual) {
-        completar(visual);
+        const datos = visual.tipo === "carta" ? await cargarArtistas() : null;
+        if (id !== editorId || signal.aborted) return;
+        let ficha = conEdicion(visual, datos);
+        if (
+          ficha.obra === "Star Wars" &&
+          !ficha.coleccion &&
+          ficha.opciones?.length
+        ) {
+          txt("estadoFoto", "Comprobando la colección al pie de la carta…");
+          const lineas = await Promise.race([
+            leer(lienzo, signal, () => {}, "pieSW").catch(() => []),
+            cancelada.catch(() => []),
+          ]);
+          if (id !== editorId || lectorActivo !== control) return;
+          ficha = conEdicion(visual, datos, lineas);
+        }
+        completar(ficha);
         return;
       }
     }
@@ -776,7 +877,13 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
           { ...l, y: 0.1 },
           { ...l, y: 0.88 },
         ]);
-        const ficha = reconocerEdicion(filas, referencias);
+        const ficha =
+          conEdicion(
+            porTitulo(filas, referencias) ||
+              reconocerEdicion(filas, referencias),
+            referencias,
+          ) || reconocerMagic(filas, await cargarMagic(), true);
+        if (id !== editorId || signal.aborted) return;
         if (ficha) {
           completar(ficha);
           return;
@@ -789,14 +896,35 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (catalogo) {
       const [filas, ediciones] = await Promise.race([catalogo, cancelada]);
       if (id !== editorId || signal.aborted) return;
-      const ficha =
-        reconocerEdicion(lineas, ediciones) ||
-        reconocerCarta(
-          lineas.filter((l) => !l.lateral),
-          filas,
-        );
+      const otras = lineas.filter((l) => !l.zonaMagic && !l.lateral);
+      const porNombre = porTitulo(otras, ediciones);
+      const previa =
+        reconocerEdicion(
+          lineas.filter((l) => !l.zonaMagic),
+          ediciones,
+        ) || reconocerCarta(otras, filas);
+      let ficha =
+        porNombre &&
+        (!previa || !tituloCoincide(previa.titulo, porNombre.titulo))
+          ? porNombre
+          : previa;
+      if (ficha) ficha = conEdicion(ficha, ediciones, otras);
+      else if (
+        lineas.some(
+          (l) =>
+            (l.y < 0.25 && l.confidence >= 40) || l.zonaMagic === "credito",
+        )
+      ) {
+        const magic = await Promise.race([cargarMagic(), cancelada]);
+        if (id !== editorId || signal.aborted) return;
+        ficha = reconocerMagic(lineas, magic);
+      }
       if (ficha) {
-        if (!ficha.firma && ficha.obra !== "One Piece")
+        if (
+          !ficha.firma &&
+          ficha.obra !== "One Piece" &&
+          !ficha.opciones?.length
+        )
           ficha.firma = extraer(lineas, [], "carta").firma;
         completar(ficha);
         return;
@@ -862,6 +990,7 @@ function limpiarBarras() {
 }
 campo("pieza", "titulo").addEventListener("input", () => {
   tituloBarras = "";
+  ocultarEdiciones();
 });
 const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
   if (!$("editor").open || formato !== tipo) return;
@@ -916,6 +1045,7 @@ function categoria(key) {
   if (key !== tipo) cerrarBusqueda();
   show("buscarCarta", key === "carta");
   show("varianteCarta", key === "carta");
+  show("porTitulo", key === "carta");
   show("leerTitulo", key !== "funko" && !$("foto").hidden);
   if (key !== tipo) {
     show("usarTitulo", false);
@@ -1081,6 +1211,7 @@ const controlesFoto = [
   "leerTitulo",
   "usarTitulo",
   "usarMarca",
+  "porTitulo",
   "eliminar",
 ];
 function bloquearFoto(valor) {
