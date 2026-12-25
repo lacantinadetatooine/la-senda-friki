@@ -393,3 +393,46 @@ test("Cada huella ocupa los bytes esperados y tiene ficha en el catálogo", () =
     }, 0),
   );
 });
+
+const lateral = (text) => ({
+  ...linea(text, 0.12),
+  lateral: true,
+  soloCatalogo: true,
+});
+test("Líderes de One Piece distinguen la referencia, la firma y la marca lateral", () => {
+  for (const [codigo, titulo] of [
+    ["ST13-002", "Portgas D. Ace"],
+    ["ST13-001", "Sabo"],
+    ["ST13-003", "Monkey D. Luffy"],
+  ]) {
+    const codigoOCR = linea(codigo, 0.946);
+    const nombre = linea(titulo.replace(" D. ", ".D."), 0.875);
+    const f = edicion(codigoOCR, nombre, lateral("ejemplo.tcg"));
+    assert.equal(f.titulo, titulo);
+    assert.equal(f.marcaLateral, "ejemplo.tcg");
+    assert.equal(f.obra, "One Piece");
+    assert.equal(f.firma, "");
+    assert.equal(edicion(codigoOCR).firma, "");
+    assert.equal(edicion(codigoOCR, lateral("Hokuyuu")).firma, "Hokuyuu");
+    assert.equal(edicion(codigoOCR, lateral("DAI-XT.")).firma, "DAI-XT.");
+    assert.equal(edicion(codigoOCR, lateral("Makitoshi")).firma, "");
+  }
+  assert.equal(edicion(lateral("ejemplo.tcg")), null);
+  assert.equal(edicion(linea("OP03-001", 0.94)).firma, "");
+  assert.equal(
+    edicion(linea("OP03-001", 0.94), lateral("Makitoshi")).firma,
+    "Makitoshi",
+  );
+  assert.equal(porIlustracion("OP03-001_p2", datos).firma, "Makitoshi");
+  assert.equal(porIlustracion("OP03-001_p1", datos).firma, "Anderson");
+});
+test("El texto de habilidades ayuda a identificar al líder sin atribuir una firma", () => {
+  const reglas = linea(
+    "Life cards are placed at the bottom of your deck instead of being added to your hand",
+    0.65,
+  );
+  assert.equal(edicion(reglas).titulo, "Monkey D. Luffy");
+  assert.equal(edicion(reglas).firma, "");
+  assert.equal(edicion(linea("Life cards are placed at", 0.55)), null);
+  assert.equal(edicion(reglas, linea("ST13-001", 0.94)), null);
+});

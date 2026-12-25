@@ -1,4 +1,4 @@
-import { cargarArtistas, porIlustracion } from "./artistas.mjs?v=21";
+import { cargarArtistas, porIlustracion } from "./artistas.mjs?v=22";
 import vision from "./vendor/jsfeat.mjs";
 
 // Puntos de interés en la ilustración, evitando títulos, marcos y reglas.
@@ -173,7 +173,7 @@ async function indiceCartas() {
   if (!lote)
     lote = Promise.all(
       ["huellas.json", "huellas.bin"].map(async (path) => {
-        const r = await fetch(new URL("./" + path + "?v=21", import.meta.url), {
+        const r = await fetch(new URL("./" + path + "?v=22", import.meta.url), {
           signal: AbortSignal.timeout(8500),
         });
         if (!r.ok) throw Error();

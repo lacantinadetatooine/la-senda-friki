@@ -2,17 +2,23 @@ import {
   cargarArtistas,
   reconocerEdicion,
   sugerencias,
-} from "./artistas.mjs?v=21";
-import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=21";
+} from "./artistas.mjs?v=22";
+import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=22";
 import {
   buscarCodigo,
   codigoEnTexto,
   decodificar,
   tipoCodigo,
 } from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=21";
-import { crearVisor } from "./visor.mjs?v=21";
-import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=21";
+import { crearEscaner } from "./escaner.mjs?v=22";
+import { crearVisor } from "./visor.mjs?v=22";
+import {
+  extraer,
+  leer,
+  sinMargenes,
+  personaje,
+  porSubtitulo,
+} from "./lectura.mjs?v=22";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -519,6 +525,7 @@ for (const n of ["titulo", "obra", "firma"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
 function borrarSugerencias() {
   show("usarTitulo", false);
+  show("usarMarca", false);
   for (const n of sugeridos) campo("pieza", n).value = edicion?.[n] || "";
   sugeridos.clear();
   if (!tipoManual) categoria(tipoInicial);
@@ -595,6 +602,7 @@ $("textoCarta").oninput = async () => {
 };
 function completar(datos = {}) {
   show("usarTitulo", false);
+  show("usarMarca", false);
   if (datos.tipo && !tipoManual) categoria(datos.tipo);
   const titulo = campo("pieza", "titulo");
   // Reparar lecturas anteriores sin reemplazar un nombre personalizado.
@@ -651,6 +659,24 @@ function completar(datos = {}) {
       tipo === "carta"
         ? "No he reconocido la carta. Ajusta el encuadre o busca el código. Puedes guardarla y volver a leerla después."
         : "Nombre provisional. Puedes guardar ya o probar otra foto.";
+  if (datos.marcaLateral && !datos.firma) {
+    mensaje =
+      "One Piece · Se lee «" +
+      datos.marcaLateral +
+      "» en el lateral. No he podido confirmar si es el ilustrador.";
+    if (!campo("pieza", "firma").value.trim()) {
+      txt("usarMarca", "Usar «" + datos.marcaLateral + "» como firma");
+      show("usarMarca");
+      $("usarMarca").onclick = () => {
+        const c = campo("pieza", "firma");
+        if (!c.value.trim()) {
+          c.value = datos.marcaLateral;
+          sugeridos.add("firma");
+        }
+        show("usarMarca", false);
+      };
+    }
+  }
   txt("estadoFoto", mensaje);
 }
 function pararLectura() {
@@ -676,8 +702,9 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       }),
     );
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
+      if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=21")
+        import("./ilustraciones.mjs?v=22")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )
@@ -763,7 +790,11 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       const [filas, ediciones] = await Promise.race([catalogo, cancelada]);
       if (id !== editorId || signal.aborted) return;
       const ficha =
-        reconocerEdicion(lineas, ediciones) || reconocerCarta(lineas, filas);
+        reconocerEdicion(lineas, ediciones) ||
+        reconocerCarta(
+          lineas.filter((l) => !l.lateral),
+          filas,
+        );
       if (ficha) {
         if (!ficha.firma && ficha.obra !== "One Piece")
           ficha.firma = extraer(lineas, [], "carta").firma;
@@ -815,6 +846,9 @@ const obraPieza = campo("pieza", "obra");
 obraPieza.addEventListener("input", () => {
   obraBarras = "";
 });
+campo("pieza", "firma").addEventListener("input", () =>
+  show("usarMarca", false),
+);
 function limpiarBarras() {
   const titulo = campo("pieza", "titulo");
   if (tituloBarras && titulo.value === tituloBarras)
@@ -883,7 +917,10 @@ function categoria(key) {
   show("buscarCarta", key === "carta");
   show("varianteCarta", key === "carta");
   show("leerTitulo", key !== "funko" && !$("foto").hidden);
-  if (key !== tipo) show("usarTitulo", false);
+  if (key !== tipo) {
+    show("usarTitulo", false);
+    show("usarMarca", false);
+  }
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   grupo("categorias", tipo, (elegido) => {
@@ -902,6 +939,7 @@ function previsualizar(src) {
   show("releer", !!src);
   show("leerTitulo", !!src && tipo !== "funko");
   show("usarTitulo", false);
+  show("usarMarca", false);
 }
 async function abrir(p = null, sugerencia = null) {
   aviso();
@@ -1042,6 +1080,7 @@ const controlesFoto = [
   "releer",
   "leerTitulo",
   "usarTitulo",
+  "usarMarca",
   "eliminar",
 ];
 function bloquearFoto(valor) {
