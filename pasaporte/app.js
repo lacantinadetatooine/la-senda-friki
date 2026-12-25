@@ -1,6 +1,12 @@
-import { crearEscaner } from "./escaner.mjs";
+import {
+  buscarCodigo,
+  codigoEnTexto,
+  decodificar,
+  tipoCodigo,
+} from "./codigos.mjs?v=19";
+import { crearEscaner } from "./escaner.mjs?v=19";
 import { crearVisor } from "./visor.mjs?v=18";
-import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=18";
+import { extraer, leer, personaje, porSubtitulo } from "./lectura.mjs?v=19";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -578,6 +584,23 @@ async function reconocer(lienzo, id, guiada = false) {
         return;
       }
     }
+    if (tipo === "funko") {
+      const codigo = await Promise.race([
+        decodificar(lienzo).catch(() => ""),
+        cancelada,
+      ]);
+      if (signal.aborted || id !== editorId) return;
+      if (tipoCodigo(codigo) === "funko") {
+        const ficha = await buscarCodigo(codigo, tipo, signal).catch(
+          () => null,
+        );
+        if (signal.aborted || id !== editorId) return;
+        if (ficha) {
+          completar(ficha);
+          return;
+        }
+      }
+    }
     txt("estadoFoto", "Leyendo el texto en tu dispositivo…");
     const lineas = await Promise.race([
       leer(
@@ -588,6 +611,19 @@ async function reconocer(lienzo, id, guiada = false) {
       ),
       cancelada,
     ]);
+    if (tipo === "funko" && id === editorId && !signal.aborted) {
+      const codigo = codigoEnTexto(lineas);
+      if (codigo) {
+        const ficha = await buscarCodigo(codigo, tipo, signal).catch(
+          () => null,
+        );
+        if (signal.aborted || id !== editorId) return;
+        if (ficha) {
+          completar(ficha);
+          return;
+        }
+      }
+    }
     if (id === editorId && !signal.aborted)
       completar(
         extraer(
@@ -636,11 +672,13 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
   const usar = () => {
     campoTitulo.value = tituloBarras = resultado.titulo;
     sugeridos.delete("titulo");
-    const saga = extraer(
-      [{ text: resultado.titulo, confidence: 100, alto: 1, y: 0 }],
-      cruces.map((r) => r.persona),
-      formato,
-    ).obra;
+    const saga =
+      resultado.obra ||
+      extraer(
+        [{ text: resultado.titulo, confidence: 100, alto: 1, y: 0 }],
+        cruces.map((r) => r.persona),
+        formato,
+      ).obra;
     if (
       obraBarras ||
       !obraPieza.value.trim() ||

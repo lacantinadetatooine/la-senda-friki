@@ -1,4 +1,10 @@
-import { ean, tipoCodigo, decodificar, buscarCodigo } from "./codigos.mjs";
+import {
+  codigoEnTexto,
+  normalizarCodigo,
+  tipoCodigo,
+  decodificar,
+  buscarCodigo,
+} from "./codigos.mjs?v=19";
 const $ = (id) => document.getElementById(id);
 export function crearEscaner(aplicar) {
   const modal = $("lectorBarras"),
@@ -30,14 +36,17 @@ export function crearEscaner(aplicar) {
   }
   async function consultar(valor) {
     detener();
-    const codigo = ean(valor);
+    const codigo = normalizarCodigo(valor, tipo);
     if (!codigo) {
       mensaje(
-        "Revisa las cifras. Debe ser un UPC de 12 o un EAN de 13 dígitos válido.",
+        tipo === "funko"
+          ? "Revisa las cifras. Usa el código de barras o las 5 cifras de Item No. de la base."
+          : "Revisa las cifras. Escribe el ISBN de 13 dígitos.",
       );
       return;
     }
-    input.value = codigo.startsWith("0") ? codigo.slice(1) : codigo;
+    input.value =
+      codigo.length === 13 && codigo.startsWith("0") ? codigo.slice(1) : codigo;
     if (tipoCodigo(codigo) !== tipo) {
       mensaje(
         tipo === "comic"
@@ -108,6 +117,7 @@ export function crearEscaner(aplicar) {
       if (!vigente(id)) return;
       mensaje("Centra las barras verticales sobre la línea.");
       let anterior = "";
+      const inicio = performance.now();
       async function detectar() {
         if (!vigente(id)) return;
         try {
@@ -117,6 +127,10 @@ export function crearEscaner(aplicar) {
             consultar(codigo);
             return;
           }
+          if (tipo === "funko" && performance.now() - inicio > 6500)
+            mensaje(
+              "Acerca el código de Funko o elige «Foto del código» para leer también el Item No.",
+            );
           anterior = codigo;
           espera = setTimeout(detectar, 230);
         } catch {
@@ -166,7 +180,34 @@ export function crearEscaner(aplicar) {
       await img.decode();
       if (!vigente(id)) return;
       if (img.naturalWidth * img.naturalHeight > 55000000) throw Error();
-      const codigo = await decodificar(img);
+      let codigo = await decodificar(img);
+      if (!vigente(id)) return;
+      if (tipo === "funko" && tipoCodigo(codigo) !== "funko") {
+        mensaje("Buscando el número Item No. en la etiqueta…");
+        const control = (peticion = new AbortController());
+        const plazo = setTimeout(() => {
+          if (vigente(id)) {
+            detener();
+            mensaje("Prueba con las 5 cifras de Item No.");
+          }
+        }, 20000);
+        try {
+          const lienzo = document.createElement("canvas");
+          const escala = Math.min(
+            2,
+            2000 / Math.max(img.naturalWidth, img.naturalHeight),
+          );
+          lienzo.width = Math.round(img.naturalWidth * escala);
+          lienzo.height = Math.round(img.naturalHeight * escala);
+          lienzo
+            .getContext("2d")
+            .drawImage(img, 0, 0, lienzo.width, lienzo.height);
+          const { leer } = await import("./lectura.mjs?v=19");
+          codigo = codigoEnTexto(await leer(lienzo, control.signal, () => {}));
+        } finally {
+          clearTimeout(plazo);
+        }
+      }
       if (!vigente(id)) return;
       if (codigo) consultar(codigo);
       else
@@ -202,12 +243,16 @@ export function crearEscaner(aplicar) {
   });
   return (formato) => {
     tipo = formato;
+    $("etiquetaCodigo").textContent =
+      tipo === "funko"
+        ? "Código de barras o Item No. (5 cifras)"
+        : "ISBN de 13 cifras";
     $("titBarras").textContent =
       tipo === "comic" ? "Escanear ISBN" : "Escanear Funko";
     $("guiaBarras").textContent =
       tipo === "comic"
         ? "Busca el código de la contraportada que empieza por 978 o 979."
-        : "Busca el código de barras en la base de la caja. Incluye los dos márgenes blancos.";
+        : "Acerca el código de la base hasta llenar el marco. Usa la etiqueta de Funko con «Item No.».";
     $("privacidadBarras").textContent =
       tipo === "comic"
         ? "Se consulta el ISBN en Open Library. La imagen del código se queda en tu dispositivo."

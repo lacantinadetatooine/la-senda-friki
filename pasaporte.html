@@ -17,7 +17,7 @@
     <script src="ui/senda.js"></script>
     <link rel="stylesheet" href="pasaporte/estilo.css?v=17" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=18"></script>
+    <script type="module" src="pasaporte/app.js?v=19"></script>
   </head>
   <body>
     <header class="topbar">
@@ -792,7 +792,7 @@
       <button id="elegirBarras">Foto del código</button>
       <input type="file" id="archivoBarras" accept="image/*" hidden>
       <form id="teclearBarras">
-        <label>UPC, EAN o ISBN de 13 cifras
+        <label><span id="etiquetaCodigo">Código de barras</span>
           <input required inputmode="numeric" autocomplete="off" id="numeroBarras" maxlength="24" placeholder="Escribe o pega el código">
         </label>
         <button class="primario" id="buscarBarras">Buscar código</button>
