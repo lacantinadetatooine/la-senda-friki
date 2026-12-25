@@ -1360,3 +1360,72 @@ progress::-webkit-progress-value {
     line-height: 1.3;
   }
 }
+
+#escanear,
+#elegirBarras,
+#buscarBarras,
+#reintentarBarras {
+  width: 100%;
+}
+#escanear {
+  color: var(--accent);
+  background: var(--muted);
+  gap: 9px;
+}
+#datoBarras,
+#estadoBarras {
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 8px 0;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+#cerrarBarras {
+  width: 44px;
+  padding: 0;
+  font-size: 24px;
+}
+#lectorBarras {
+  max-height: 94dvh;
+  overflow: auto;
+}
+#lectorBarras .peque {
+  margin: 10px 0;
+  line-height: 1.45;
+}
+#campoBarras {
+  position: relative;
+  background: #090a0d;
+  isolation: isolate;
+  border-radius: 16px;
+  overflow: hidden;
+  height: clamp(124px, 27dvh, 250px);
+}
+#videoBarras {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#campoBarras div {
+  position: absolute;
+  inset: 24% 6%;
+  border-radius: 8px;
+  border: 2px solid #65baff;
+  box-shadow: 0 0 0 80vmax #0304059c;
+}
+#campoBarras div::after {
+  content: "";
+  position: absolute;
+  inset: 50% 3% auto;
+  height: 2px;
+  background: #ffb267;
+}
+#teclearBarras {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+#numeroBarras {
+  font-variant-numeric: tabular-nums;
+}

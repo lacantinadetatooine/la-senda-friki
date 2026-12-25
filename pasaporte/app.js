@@ -1,3 +1,4 @@
+import { crearEscaner } from "./escaner.mjs";
 import { crearVisor } from "./visor.mjs";
 import { extraer, leer, personaje } from "./lectura.mjs?v=16";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
@@ -598,7 +599,75 @@ async function reconocer(lienzo, id, guiada = false) {
     if (lectorActivo === control) pararLectura();
   }
 }
+let tituloBarras = "",
+  obraBarras = "";
+const obraPieza = campo("pieza", "obra");
+obraPieza.addEventListener("input", () => {
+  obraBarras = "";
+});
+function limpiarBarras() {
+  const titulo = campo("pieza", "titulo");
+  if (tituloBarras && titulo.value === tituloBarras)
+    titulo.value = edicion?.titulo || "";
+  tituloBarras = "";
+  if (obraBarras && obraPieza.value === obraBarras)
+    obraPieza.value = edicion?.obra || "";
+  obraBarras = "";
+  txt("datoBarras", "");
+  show("datoBarras", false);
+}
+campo("pieza", "titulo").addEventListener("input", () => {
+  tituloBarras = "";
+});
+const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
+  if (!$("editor").open || formato !== tipo) return;
+  aviso();
+  tipoManual = true;
+  const campoTitulo = campo("pieza", "titulo");
+  const reemplazar =
+    !campoTitulo.value.trim() ||
+    sugeridos.has("titulo") ||
+    tituloBarras ||
+    /^Pieza · [0-9]/.test(campoTitulo.value);
+  const usar = () => {
+    campoTitulo.value = tituloBarras = resultado.titulo;
+    sugeridos.delete("titulo");
+    const saga = extraer(
+      [{ text: resultado.titulo, confidence: 100, alto: 1, y: 0 }],
+      cruces.map((r) => r.persona),
+      formato,
+    ).obra;
+    if (
+      obraBarras ||
+      !obraPieza.value.trim() ||
+      (saga && sugeridos.has("obra"))
+    ) {
+      sugeridos.delete("obra");
+      obraPieza.value = obraBarras = saga;
+    }
+    txt("datoBarras", codigo + " · " + resultado.fuente);
+    txt(
+      "estadoFoto",
+      "Título sugerido. Puedes guardar ya o añadir la foto de portada.",
+    );
+  };
+  show("datoBarras");
+  if (reemplazar) usar();
+  else {
+    txt(
+      "datoBarras",
+      codigo + " · " + resultado.titulo + " · " + resultado.fuente,
+    );
+    const b = el("button", "Usar este título", "enlace");
+    b.type = "button";
+    b.onclick = usar;
+    $("datoBarras").append(b);
+  }
+});
+$("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
+  if (key !== tipo) limpiarBarras();
+  show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   grupo("categorias", tipo, (elegido) => {
     tipoManual = true;
@@ -622,6 +691,7 @@ async function abrir(p = null, sugerencia = null) {
   originalFoto = null;
   leyendo = false;
   $("pieza").reset();
+  limpiarBarras();
   sugeridos.clear();
   tipoManual = !!p;
   tipoInicial = p?.tipo || "carta";
@@ -730,6 +800,7 @@ async function reducir(file) {
   }
 }
 const controlesFoto = [
+  "escanear",
   "guardar",
   "hacer",
   "ajustar",
@@ -849,7 +920,9 @@ $("eliminar").onclick = () => {
       aviso("Pieza eliminada.");
     });
 };
-for (const d of document.querySelectorAll("dialog:not(#visor)")) {
+for (const d of document.querySelectorAll(
+  "dialog:not(#visor):not(#lectorBarras)",
+)) {
   d.querySelector("[data-close]").onclick = () => {
     if (!ocupado) d.close();
   };
@@ -860,6 +933,7 @@ for (const d of document.querySelectorAll("dialog:not(#visor)")) {
     if (d.contains($("alerta"))) aviso();
     if (d.id === "editor") {
       $("visor").close();
+      $("lectorBarras").close();
       editorId++;
       pararLectura();
       edicion = null;
