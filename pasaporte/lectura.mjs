@@ -1,6 +1,11 @@
-import { formatos } from "./encuadre.mjs";
+import { formatos } from "./encuadre.mjs?v=18";
 import { normal } from "./coincidencias.mjs";
 
+import subtitulos from "./subtitulos-swu.mjs";
+export function porSubtitulo(texto) {
+  const k = normal(texto);
+  return Object.hasOwn(subtitulos, k) ? subtitulos[k] : null;
+}
 import nombres from "./nombres-swu.mjs";
 
 // Aceptar una inicial perdida solo cuando el resto del nombre completo
@@ -101,6 +106,43 @@ export function extraer(lineas, perfiles = [], formato = "") {
     ),
   ];
   const firma = artistas.length === 1 ? artistas[0] : "";
+  if ((tipo === "carta" || !tipo) && (!obra || normal(obra) === "star wars")) {
+    const hallados = utiles
+      .filter((l) => l.y < 0.3 && l.confidence >= 55)
+      .map((l) => porSubtitulo(l.text))
+      .filter(Boolean);
+    if (hallados.length === 1) {
+      const [titulo, artista] = hallados[0];
+      const conflicto = utiles.some(
+        (l) => l.y < 0.3 && personaje(l.text) && personaje(l.text) !== titulo,
+      );
+      if (!conflicto)
+        return {
+          tipo: "carta",
+          titulo,
+          obra: "Star Wars",
+          firma: firma || artista,
+        };
+    }
+  }
+  if (tipo === "comic") {
+    const palabras = utiles
+      .slice()
+      .sort((a, b) => a.y - b.y)
+      .map((l) => normal(l.text))
+      .join(" ")
+      .replaceAll(" ", "");
+    if (
+      palabras.includes("labromaasesina") &&
+      /batman|brianbolland|alanmoore/.test(palabras)
+    )
+      return {
+        tipo,
+        titulo: "Batman · La broma asesina",
+        obra: "Batman",
+        firma,
+      };
+  }
   const opciones = utiles
     .filter(
       (l) =>
@@ -108,7 +150,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
     )
     .filter((l) => {
       if (tipo === "funko") return l.y >= 0.45;
-      if (tipo === "comic") return l.y <= 0.55;
+      if (tipo === "comic") return true;
       return l.y <= 0.42;
     })
     .map((l) => ({
@@ -145,10 +187,34 @@ export function extraer(lineas, perfiles = [], formato = "") {
   const peso = (l) =>
     (l.alto / altura) * 45 +
     l.confidence / 4 +
-    (tipo === "funko" ? l.y : 1 - l.y) * 30 -
+    (tipo === "comic"
+      ? l.y >= 0.88
+        ? -42
+        : 0
+      : (tipo === "funko" ? l.y : 1 - l.y) * 30) -
     (obras.some((s) => normal(s) === normal(l.text)) ? 35 : 0);
   opciones.sort((a, b) => peso(b) - peso(a));
-  const titulo = etiquetas(nombre)[0] || opciones[0]?.text || "";
+  let titulo = etiquetas(nombre)[0] || opciones[0]?.text || "";
+  // Dos renglones vecinos con letras del mismo tamaño suelen formar el título.
+  if (tipo === "comic" && opciones.length > 1 && !etiquetas(nombre).length) {
+    const principal = opciones[0];
+    const otra = opciones
+      .slice(1)
+      .find(
+        (l) =>
+          Math.abs(l.y - principal.y) > 0.012 &&
+          Math.abs(l.y - principal.y) < 0.105 &&
+          Math.min(l.alto, principal.alto) >=
+            0.77 * Math.max(l.alto, principal.alto) &&
+          !/[.!?]$/.test(l.text) &&
+          l.text.length + principal.text.length < 76,
+      );
+    if (otra)
+      titulo = [principal, otra]
+        .sort((a, b) => a.y - b.y)
+        .map((l) => l.text)
+        .join(" ");
+  }
   const candidato =
     (!obra || normal(obra) === "star wars") && personaje(titulo);
   if (candidato && !obra) {

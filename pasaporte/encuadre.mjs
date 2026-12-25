@@ -10,11 +10,8 @@ export const formatos = {
   },
   comic: {
     ratio: 0.65,
-    zonas: [
-      [0, 0.42],
-      [0.85, 1],
-    ],
-    guia: "Incluye la portada completa, con la cabecera y el número visibles.",
+    zonas: [[0, 1]],
+    guia: "Incluye toda la portada. Buscaremos el título también en la mitad inferior.",
   },
   funko: {
     ratio: 0.78,

@@ -32,3 +32,9 @@ vendor/jsfeat.mjs desde el paquete npm se concatenan los módulos de src
 jsfeat, jsfeat_struct, jsfeat_cache, jsfeat_math, jsfeat_imgproc, jsfeat_yape06
 y jsfeat_orb, se añade la exportación por defecto de jsfeat y se minimiza
 el resultado con esbuild en formato esm.
+
+## Subtítulos y portadas
+
+El índice local de subtítulos en inglés agrupa las cartas por subtítulo normalizado en los nueve conjuntos anteriores. Se incluyen líderes y unidades con al menos tres palabras y trece caracteres en el subtítulo, si este corresponde a un único nombre. La firma solo se propone si coincide el crédito de todas las variantes consultadas. Así se distingue «Clinging to Hope» de «Forming a Coalition» sin extrapolar el artista de un personaje a todas sus cartas.
+
+El archivo de referencias adicionales usa el mismo procedimiento de extracción de puntos. Se comparan las caras frontales SEC 103 y 367 de SWU-DB, y dos ilustraciones de cubierta de Batman, La broma asesina. Las fuentes de las cubiertas son [Penguin Random House](https://images.penguinrandomhouse.com/cover/9781401216672) y [Akira Cómics](https://www.akiracomics.com/products/64536-batman-la-broma-asesina-edicion-black-label-cartone.html). Las coincidencias de la misma obra y crédito se agrupan antes de comprobar ambigüedades. Reconocer la ilustración del cómic sugiere el título en castellano, sin deducir editorial, idioma, ISBN ni la firma deseada.

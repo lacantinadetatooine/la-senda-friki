@@ -129,35 +129,52 @@ export async function buscar(imagen, patrones, signal) {
     }
     if (resultados.some((p) => p.n >= 14)) break;
   }
-  const [a, b] = resultados.sort((a, b) => b.n - a.n);
-  return a.n >= 7 && a.n >= b.n + 3 ? a.id : null;
+  resultados.sort((a, b) => b.n - a.n);
+  const a = resultados[0];
+  const b = resultados.find((item) => item.id !== a?.id);
+  return a && a.n >= 7 && a.n >= (b?.n ?? 0) + 3 ? a.id : null;
 }
 
-let catalogo;
-async function cargar() {
-  const r = await fetch(new URL("./lideres-sec.json", import.meta.url));
-  if (!r.ok) throw Error("Catálogo no disponible");
-  const cartas = await r.json();
-  return cartas.map(({ id, nombre, artista, patron }) => ({
-    id,
-    nombre,
-    artista,
-    datos: new Uint16Array(
-      Uint8Array.from(atob(patron), (c) => c.charCodeAt(0)).buffer,
-    ),
-  }));
+const catalogos = new Map();
+async function cargar(tipo) {
+  const fuentes = ["./referencias-extra.json"];
+  if (tipo === "carta") fuentes.push("./lideres-sec.json");
+  const filas = await Promise.all(
+    fuentes.map(async (url) => {
+      const r = await fetch(new URL(url, import.meta.url));
+      if (!r.ok) throw Error("Catálogo no disponible");
+      return r.json();
+    }),
+  );
+  return filas
+    .flat()
+    .filter((c) => (c.tipo || "carta") === tipo)
+    .map((c) => {
+      const titulo = c.titulo || c.nombre,
+        firma = c.firma ?? c.artista;
+      return {
+        id: JSON.stringify([titulo, firma]),
+        titulo,
+        firma,
+        obra: c.obra || "Star Wars",
+        datos: new Uint16Array(
+          Uint8Array.from(atob(c.patron), (ch) => ch.charCodeAt(0)).buffer,
+        ),
+      };
+    });
 }
-export async function identificar(imagen, signal) {
-  catalogo ??= await cargar();
+export async function identificar(imagen, signal, tipo = "carta") {
+  if (!catalogos.has(tipo)) catalogos.set(tipo, await cargar(tipo));
   if (signal.aborted) return null;
+  const catalogo = catalogos.get(tipo);
   const id = await buscar(imagen, catalogo, signal);
   const c = catalogo.find((item) => item.id === id);
   if (!c) return null;
   return {
-    tipo: "carta",
-    titulo: c.nombre,
-    obra: "Star Wars",
-    firma: c.artista,
+    tipo,
+    titulo: c.titulo,
+    obra: c.obra,
+    firma: c.firma,
     ilustracion: true,
   };
 }
