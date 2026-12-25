@@ -239,6 +239,113 @@ export function extraer(lineas, perfiles = [], formato = "") {
   };
 }
 
+// Una imagen de tienda puede llevar márgenes blancos anchos. Recortar solo
+// para el análisis y únicamente si el interior tiene proporciones de carta.
+export function sinMargenes(imagen) {
+  const mini = document.createElement("canvas");
+  mini.width = 180;
+  mini.height = Math.round((180 * imagen.height) / imagen.width);
+  if (mini.height < 112 || mini.height > 380) return imagen;
+  const ctx = mini.getContext("2d");
+  ctx.drawImage(imagen, 0, 0, mini.width, mini.height);
+  const pix = ctx.getImageData(0, 0, mini.width, mini.height).data;
+  const xs = new Uint16Array(mini.width),
+    ys = new Uint16Array(mini.height);
+  for (let i = 0; i < pix.length; i += 4) {
+    if (Math.min(pix[i], pix[i + 1], pix[i + 2]) < 228) {
+      xs[(i / 4) % mini.width]++;
+      ys[Math.floor(i / 4 / mini.width)]++;
+    }
+  }
+  const x = xs.findIndex((n) => n > mini.height * 0.18),
+    y = ys.findIndex((n) => n > mini.width * 0.18);
+  const w = xs.findLastIndex((n) => n > mini.height * 0.18) - x + 1,
+    h = ys.findLastIndex((n) => n > mini.width * 0.18) - y + 1;
+  const r = w / h;
+  if (
+    x < 3 ||
+    y < 3 ||
+    w < 65 ||
+    r < 0.675 ||
+    r > 0.76 ||
+    Math.abs(2 * x + w - mini.width) > 9 ||
+    Math.abs(2 * y + h - mini.height) > 10
+  )
+    return imagen;
+  const salida = document.createElement("canvas");
+  const sx = imagen.width / mini.width,
+    sy = imagen.height / mini.height;
+  salida.width = Math.round(w * sx);
+  salida.height = Math.round(h * sy);
+  salida
+    .getContext("2d")
+    .drawImage(
+      imagen,
+      x * sx,
+      y * sy,
+      w * sx,
+      h * sy,
+      0,
+      0,
+      salida.width,
+      salida.height,
+    );
+  return salida;
+}
+
+// El crédito de One Piece se imprime de abajo arriba. Se lee por separado
+// para que no compita con el nombre ni con las reglas.
+async function leerLateral(imagen, worker, signal) {
+  const c = document.createElement("canvas"),
+    ctx = c.getContext("2d");
+  c.width = 820;
+  c.height = 76;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.save();
+  ctx.translate(800, 13);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(
+    imagen,
+    0.968 * imagen.width,
+    0.093 * imagen.height,
+    0.03 * imagen.width,
+    0.34 * imagen.height,
+    0,
+    0,
+    50,
+    780,
+  );
+  ctx.restore();
+  const pix = ctx.getImageData(20, 13, 780, 50),
+    d = pix.data;
+  // Escoger la polaridad del fondo por su luminancia dominante.
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4)
+    hist[(d[i] + 2 * d[i + 1] + d[i + 2]) >> 2]++;
+  let fondo = 0,
+    n = 0;
+  while (fondo < 255 && (n += hist[fondo]) < 780 * 25) fondo++;
+  for (let i = 0; i < d.length; i += 4) {
+    const gris = (d[i] + 2 * d[i + 1] + d[i + 2]) / 4;
+    d[i] =
+      d[i + 1] =
+      d[i + 2] =
+        (fondo > 130 ? gris < fondo - 55 : gris > fondo + 70) ? 0 : 255;
+  }
+  ctx.putImageData(pix, 20, 13);
+  signal.throwIfAborted();
+  const { data } = await worker.recognize(c);
+  return {
+    text: data.text.trim(),
+    confidence: data.confidence,
+    lateral: true,
+    y: 0.12,
+    soloCatalogo: true,
+    alto: 0,
+  };
+}
+
 // El motor y los idiomas se descargan del propio sitio al elegir una foto.
 export async function leer(imagen, signal, progreso, formato = "") {
   const original = imagen;
@@ -363,9 +470,10 @@ export async function leer(imagen, signal, progreso, formato = "") {
     if (formato === "carta" || formato === "coleccion") {
       await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SINGLE_LINE });
       for (const [x, y, w, h, clara] of [
-        [0.092, 0.867, 0.816, 0.055, true],
+        [0.092, 0.863, 0.816, 0.058, true],
         // Referencia de One Piece y crédito al pie de Unlimited.
         [0.746, 0.932, 0.144, 0.026, true],
+        [0.761, 0.935, 0.118, 0.022, true],
         [0.095, 0.945, 0.3, 0.023, true],
         [0.735, 0.944, 0.215, 0.027, true],
         [0.17, 0.063, 0.757, 0.046, false],
@@ -413,6 +521,16 @@ export async function leer(imagen, signal, progreso, formato = "") {
             y,
             soloCatalogo: true,
           });
+      }
+      if (
+        lineas.some((l) =>
+          /\b(?:leader|character|pirates|life|don|one piece|once per turn|activate)|(?:[0o]p|st|eb|prb)\d{2}[- –—]\d{3}/i.test(
+            l.text,
+          ),
+        )
+      ) {
+        const lateral = await leerLateral(original, worker, signal);
+        if (lateral.text) lineas.push(lateral);
       }
     }
     // Si el pie quedó unido al borde de la carta, probarlo como bloque aparte.

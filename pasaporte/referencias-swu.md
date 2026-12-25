@@ -102,3 +102,24 @@ Los índices son instantáneas de cobertura parcial. El reconocimiento de la
 ilustración no cambia la selección personal de carta normal o especial.
 Para repetir la lectura de una pieza guardada se abre su ficha y se pulsa
 «Volver a leer la foto». Hay que guardar los cambios para conservarlos.
+
+## Lector 22 y cartas de líder de One Piece
+
+Se han contrastado las variantes de [OP03-001](https://onepiece.limitlesstcg.com/cards/OP03-001?v=2),
+[ST13-001](https://onepiece.limitlesstcg.com/cards/ST13-001),
+[ST13-002](https://onepiece.limitlesstcg.com/cards/ST13-002) y
+[ST13-003](https://onepiece.limitlesstcg.com/cards/ST13-003) en Limitless.
+El índice suma ocho fichas de impresión y cinco huellas visuales. Los sufijos
+de las imágenes corresponden a este proveedor y pueden variar entre fuentes.
+
+- Se eliminan los márgenes blancos centrados para el análisis. Se conserva
+  la foto elegida. El lector gira la banda derecha para leer los créditos.
+- Un código identifica una carta que puede tener varias ilustraciones.
+  Una marca lateral con aspecto de alias que no se ha podido verificar se
+  ofrece como firma opcional y no se atribuye al artista del catálogo.
+- El campo `lideres` contiene pistas en inglés para 132 referencias. Son
+  fragmentos de cinco palabras que en la muestra de líderes de Limitless
+  aparecen bajo un solo código. Se conserva uno de cada dos fragmentos
+  distintivos si había al menos cuatro. Se exigen dos coincidencias separadas
+  y una única referencia. Esta vía permite recuperar nombres cuando falla el
+  pie de la foto y no identifica por sí sola el ilustrador.

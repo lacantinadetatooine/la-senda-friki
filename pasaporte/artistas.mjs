@@ -2,7 +2,7 @@ import { normal } from "./coincidencias.mjs";
 
 let promesa;
 export function cargarArtistas() {
-  return (promesa ??= fetch(new URL("./artistas.json?v=21", import.meta.url), {
+  return (promesa ??= fetch(new URL("./artistas.json?v=22", import.meta.url), {
     signal: AbortSignal.timeout(10500),
   })
     .then((r) => {
@@ -51,10 +51,69 @@ export function porIlustracion(id, datos) {
   );
 }
 
+// Comparar fragmentos distintivos de las reglas solo como indicios de la
+// referencia del líder. Nunca se utilizan como título ni como crédito.
+function porReglas(lineas, lideres) {
+  if (!lideres) return "";
+  const cuerpo =
+    " " +
+    normal(
+      lineas
+        .filter((l) => !l.soloCatalogo && l.y >= 0.36 && l.y < 0.865)
+        .map((l) => l.text)
+        .join(" "),
+    ) +
+    " ";
+  const candidatos = [];
+  for (const [id, pistas] of Object.entries(lideres)) {
+    let primera = -1;
+    for (const pista of pistas) {
+      const i = cuerpo.indexOf(" " + pista + " ");
+      if (i < 0) continue;
+      if (primera < 0) primera = i;
+      else if (Math.abs(i - primera) >= 20) {
+        candidatos.push(id);
+        break;
+      }
+    }
+  }
+  return unico(candidatos);
+}
+
+function fichaOP(grupo, pie, lateral) {
+  const marcaLeida = lateral?.text
+    .trim()
+    .replace(/^[^a-zA-Z0-9@]+|[^a-zA-Z0-9]+$/g, "")
+    .replace(/\s*\.\s*/g, ".")
+    .replace(/(\.[a-z]{2,6})\s+\w$/i, "$1");
+  if (marcaLeida && lateral.confidence >= 40) {
+    const creditos = grupo.filter(
+      ([, a]) =>
+        a && compacta(a).length >= 4 && compacta(a) === compacta(marcaLeida),
+    );
+    if (creditos.length) return resolver(creditos, "One Piece", "");
+    // Un alias o marca de una impresión personalizada puede no ser el
+    // ilustrador. Ofrecerlo por separado sin rellenar la firma a ciegas.
+    if (
+      lateral.confidence >= 60 &&
+      /^@?[a-zA-Z][a-zA-Z0-9_.-]{2,28}\.[a-zA-Z]{2,6}$/.test(marcaLeida)
+    ) {
+      const titulo = unico(grupo.map(([n]) => n));
+      return titulo
+        ? { ...ficha(titulo, "One Piece", ""), marcaLateral: marcaLeida }
+        : null;
+    }
+  }
+  return resolver(grupo, "One Piece", pie);
+}
+
 export function reconocerEdicion(lineas, datos) {
   if (!datos || !lineas.length) return null;
   const cabeceras = lineas
-    .filter((l) => l.y < 0.3 && l.confidence >= (l.soloCatalogo ? 56 : 50))
+    .filter(
+      (l) =>
+        !l.lateral && l.y < 0.3 && l.confidence >= (l.soloCatalogo ? 56 : 50),
+    )
     .map((l) => normal(l.text));
   const cabecera = cabeceras.join(" ");
   const franja = lineas.filter((l) => l.y >= 0.74);
@@ -87,7 +146,9 @@ export function reconocerEdicion(lineas, datos) {
           .join(" "),
       ),
     );
-  const numero = unico([...codigos]);
+  const impreso = unico([...codigos]);
+  const reglas = indiciosOP ? porReglas(lineas, datos.lideres) : "";
+  const numero = impreso || reglas;
   if (numero || nombres.size) {
     const porCodigo = [],
       porNombre = [];
@@ -106,10 +167,23 @@ export function reconocerEdicion(lineas, datos) {
         !porCodigo.some(([t]) => nombres.has(compacta(t)))
       )
         return null;
-      return resolver(
-        porCodigo.length ? porCodigo : porNombre,
-        "One Piece",
+      if (reglas && impreso && impreso !== reglas) return null;
+      const grupo = porCodigo.length ? porCodigo : porNombre;
+      if (!impreso && reglas && !porNombre.length) {
+        // Una referencia recuperada solo por las reglas no prueba qué
+        // ilustración se imprimió.
+        const titulo = unico(grupo.map(([n]) => n));
+        if (titulo)
+          return fichaOP(
+            [[titulo, ""]],
+            "",
+            lineas.find((l) => l.lateral),
+          );
+      }
+      return fichaOP(
+        grupo,
         pie,
+        lineas.find((l) => l.lateral),
       );
     }
   }
@@ -160,7 +234,6 @@ export function reconocerEdicion(lineas, datos) {
       (!nombre || !t.includes(" ") || clave.length < 8)
     )
       continue;
-    if (referencia && !nombre && !subtitulo && !/\bes\b/.test(pie)) continue;
     opciones.push({
       t,
       a,
