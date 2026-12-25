@@ -61,7 +61,7 @@ const contiene = (s, valor) =>
 
 export function extraer(lineas, perfiles = [], formato = "") {
   const utiles = lineas
-    .filter((l) => l.confidence >= 55)
+    .filter((l) => !l.soloCatalogo && l.confidence >= 55)
     .map((l) => ({ ...l, text: limpia(l.text.split("©")[0]) }))
     .filter(
       (l) =>
@@ -130,7 +130,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
         };
     }
   }
-  if (tipo === "comic") {
+  if (tipo === "comic" || !tipo) {
     const palabras = utiles
       .slice()
       .sort((a, b) => a.y - b.y)
@@ -138,11 +138,14 @@ export function extraer(lineas, perfiles = [], formato = "") {
       .join(" ")
       .replaceAll(" ", "");
     if (
-      palabras.includes("labromaasesina") &&
-      /batman|brianbolland|alanmoore/.test(palabras)
+      (/labromaasesina|thekillingjoke/.test(palabras) &&
+        /batman|brianbolland|alanmoore/.test(palabras)) ||
+      (/alanmoore/.test(palabras) &&
+        /brianbolland/.test(palabras) &&
+        /labroma|asesina|killingjoke/.test(palabras))
     )
       return {
-        tipo,
+        tipo: "comic",
         titulo: "Batman · La broma asesina",
         obra: "Batman",
         firma,
@@ -156,7 +159,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
     .filter((l) => {
       if (tipo === "funko") return l.y >= 0.45;
       if (tipo === "comic") return true;
-      return l.y <= 0.42;
+      return l.y <= (tipo === "carta" ? 0.24 : 0.42);
     })
     .map((l) => ({
       ...l,
@@ -172,7 +175,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
         l.text.length <= 75 &&
         (normal(l.text).replace(/\s/g, "").length >= 4 ||
           /^(?:up|it|h2o|eva|rio)$/i.test(l.text)) &&
-        !/^(?:star wars|marvel|dc comics|pokemon|magic the gathering|unidad lider|terrestre|trainer|entrenador)$/i.test(
+        !/^(?:star wars|marvel|dc comics|pokemon|magic the gathering|unidad lider|terrestre|unit|space|ground|leader|event|cover|coming|soon|trainer|entrenador)$/i.test(
           normal(l.text),
         ) &&
         !/^\d+[.)]\s/.test(l.text) &&
@@ -238,6 +241,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
 
 // El motor y los idiomas se descargan del propio sitio al elegir una foto.
 export async function leer(imagen, signal, progreso, formato = "") {
+  const original = imagen;
   // Conserva las coordenadas del texto sin mostrar al OCR las reglas o el dibujo.
   if (formatos[formato]) {
     const bandas = document.createElement("canvas");
@@ -246,7 +250,15 @@ export async function leer(imagen, signal, progreso, formato = "") {
     const ctx = bandas.getContext("2d");
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, bandas.width, bandas.height);
-    for (const [a, b] of formatos[formato].zonas) {
+    // En Pokémon los ataques también ayudan a distinguir impresiones.
+    const zonas =
+      formato === "carta"
+        ? [
+            [0, 0.24],
+            [0.48, 1],
+          ]
+        : formatos[formato].zonas;
+    for (const [a, b] of zonas) {
       const y = Math.floor(a * imagen.height),
         h = Math.ceil(b * imagen.height) - y;
       ctx.drawImage(imagen, 0, y, imagen.width, h, 0, y, imagen.width, h);
@@ -280,7 +292,8 @@ export async function leer(imagen, signal, progreso, formato = "") {
   try {
     signal.throwIfAborted();
     await worker.setParameters({
-      tessedit_pageseg_mode: T.PSM.SPARSE_TEXT,
+      tessedit_pageseg_mode:
+        formato === "titulo" ? T.PSM.SINGLE_BLOCK : T.PSM.SPARSE_TEXT,
       user_defined_dpi: "240",
     });
     const { data } = await worker.recognize(
@@ -298,6 +311,104 @@ export async function leer(imagen, signal, progreso, formato = "") {
         })),
       ),
     );
+    // Las letras claras o de color sobre fondos ilustrados suelen desaparecer
+    // al convertir la portada a gris. Aislar tinta clara y colores saturados.
+    if (formato === "portada" || formato === "comic" || formato === "titulo") {
+      signal.throwIfAborted();
+      const tinta = document.createElement("canvas");
+      tinta.width = Math.min(1000, imagen.width);
+      tinta.height = Math.max(
+        1,
+        Math.round((imagen.height * tinta.width) / imagen.width),
+      );
+      const ctx = tinta.getContext("2d");
+      ctx.drawImage(original, 0, 0, tinta.width, tinta.height);
+      const pix = ctx.getImageData(0, 0, tinta.width, tinta.height);
+      for (let i = 0; i < pix.data.length; i += 4) {
+        const { data: d } = pix;
+        const max = Math.max(d[i], d[i + 1], d[i + 2]),
+          min = Math.min(d[i], d[i + 1], d[i + 2]);
+        d[i] =
+          d[i + 1] =
+          d[i + 2] =
+            min > 207 || (max > 145 && max - min > 125) ? 0 : 255;
+      }
+      ctx.putImageData(pix, 0, 0);
+      const otra = await worker.recognize(
+        tinta,
+        {},
+        { blocks: true, text: false },
+      );
+      for (const b of otra.data.blocks || [])
+        for (const p of b.paragraphs)
+          for (const l of p.lines) {
+            const y = l.bbox.y0 / tinta.height;
+            if (
+              l.confidence >= 50 &&
+              !lineas.some(
+                (a) =>
+                  normal(a.text) === normal(l.text) && Math.abs(y - a.y) < 0.04,
+              )
+            )
+              lineas.push({
+                text: l.text,
+                confidence: l.confidence,
+                y,
+                alto: ((l.bbox.y1 - l.bbox.y0) * imagen.height) / tinta.height,
+              });
+          }
+    }
+    // En cartas de One Piece el nombre suele estar en la banda inferior.
+    // Probar esa línea aislada y la cabecera de Pokémon con un fondo uniforme.
+    if (formato === "carta" || formato === "coleccion") {
+      await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SINGLE_LINE });
+      for (const [x, y, w, h, clara] of [
+        [0.092, 0.867, 0.816, 0.055, true],
+        [0.125, 0.03, 0.58, 0.066, false],
+      ]) {
+        signal.throwIfAborted();
+        const franja = document.createElement("canvas");
+        franja.width = 790;
+        const alto = Math.max(
+          1,
+          Math.round((750 * h * original.height) / (original.width * w)),
+        );
+        if (alto > 200) continue;
+        franja.height = alto + 30;
+        const ctx = franja.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, franja.width, franja.height);
+        ctx.drawImage(
+          original,
+          x * original.width,
+          y * original.height,
+          w * original.width,
+          h * original.height,
+          20,
+          15,
+          750,
+          alto,
+        );
+        const pix = ctx.getImageData(20, 15, 750, alto),
+          d = pix.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const tinta = clara
+            ? d[i] > 195 && d[i + 1] > 145
+            : d[i] + d[i + 1] * 2 + d[i + 2] < 390;
+          d[i] = d[i + 1] = d[i + 2] = tinta ? 0 : 255;
+        }
+        ctx.putImageData(pix, 20, 15);
+        const { data } = await worker.recognize(franja);
+        if (data.text.trim())
+          lineas.push({
+            text: data.text.trim(),
+            confidence: data.confidence,
+            alto: (alto * original.width * w) / 750,
+            y,
+            soloCatalogo: true,
+          });
+      }
+    }
     // Si el pie quedó unido al borde de la carta, probarlo como bloque aparte.
     if (
       formato === "carta" &&

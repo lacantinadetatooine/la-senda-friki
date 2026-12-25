@@ -230,3 +230,90 @@ test("El frontal del Funko requiere nombre o serie además del número", () => {
   assert.equal(leerCaja("1519", "Otra figura").titulo, "Otra figura");
   assert.equal(leerCaja("Marvel", "GALACTUS").titulo, "GALACTUS");
 });
+
+import { readFileSync } from "node:fs";
+import { reconocerCarta } from "../pasaporte/catalogo.mjs";
+const catalogo = JSON.parse(
+  readFileSync(new URL("../pasaporte/cartas.json", import.meta.url)),
+);
+const buscarCarta = (...ls) => reconocerCarta(ls, catalogo);
+
+test("Black One se recupera por subtítulo, por código o por ambas pistas", () => {
+  for (const pistas of [
+    [linea("DRAW FIRE, TWICE", 0.12)],
+    [linea("IC27 • EN R 116/194", 0.94)],
+    [
+      linea("UNIT", 0.04),
+      linea("DRAW FIRE, TWICE", 0.12),
+      linea("RENATO ROLDAN", 0.94),
+    ],
+  ]) {
+    const ficha = buscarCarta(...pistas);
+    assert.deepEqual(ficha, {
+      tipo: "carta",
+      titulo: "Black One",
+      obra: "Star Wars",
+      firma: "Renato Roldan",
+      catalogo: true,
+    });
+  }
+  assert.equal(buscarCarta(linea("DRAW FIRE, TWICE", 0.64)), null);
+});
+test("Una palabra de un nombre no es un subtítulo y la versión no se adivina", () => {
+  const f = buscarCarta(
+    linea("STAR WARS", 0.02),
+    linea("LUKE SK YWALKER", 0.08),
+    linea("Vanishing Strike", 0.73),
+  );
+  assert.equal(f.titulo, "Luke Skywalker");
+  assert.equal(f.firma, "");
+  assert.equal(f.variante, undefined);
+  assert.equal(
+    buscarCarta(linea("UNIT", 0.02), linea("FORMING A COALITION", 0.1)).firma,
+    "",
+  );
+  assert.equal(buscarCarta(linea("SEC-EN 367", 0.95)).firma, "Afif Khaled");
+});
+test("Pokémon compara ataque, PS y número sin atribuir ataques genéricos", () => {
+  for (const pistas of [
+    [linea("HP 230", 0.07), linea("Vanishing Strike", 0.73)],
+    [linea("230 PS", 0.05), linea("Pokémon", 0.78), linea("63/162", 0.94)],
+  ]) {
+    const f = buscarCarta(...pistas);
+    assert.equal(f.titulo, "M Mewtwo-EX");
+    assert.equal(f.firma, "5ban Graphics");
+  }
+  assert.equal(buscarCarta(linea("Vanishing Strike", 0.66)), null);
+  assert.equal(buscarCarta(linea("63/162", 0.94)), null);
+  assert.equal(
+    buscarCarta(linea("Pokémon", 0.78), linea("63/162", 0.94)),
+    null,
+  );
+  assert.equal(
+    buscarCarta(linea("90 PS", 0.05), linea("63/162", 0.94)).titulo,
+    "Mr. Mime",
+  );
+  assert.equal(
+    buscarCarta(linea("Pokémon", 0.62), linea("Tackle", 0.68)),
+    null,
+  );
+});
+test("One Piece lee el código o la banda inferior con contexto", () => {
+  assert.equal(buscarCarta(linea("OP01-001", 0.95)).titulo, "Roronoa Zoro");
+  assert.equal(
+    buscarCarta(linea("Whitebeard Pirates", 0.7), linea("Portgas.D.Ace", 0.87))
+      .titulo,
+    "Portgas D. Ace",
+  );
+  assert.equal(buscarCarta(linea("Shanks", 0.87)), null);
+});
+test("Pokémon V requiere datos del encabezado y del pie", () => {
+  const carta = buscarCarta(
+    linea("Basic", 0.03),
+    linea("ictini Y", 0.04),
+    linea("y Victini LA", 0.04),
+    linea("Y rule", 0.91),
+  );
+  assert.equal(carta.titulo, "Victini V");
+  assert.equal(carta.firma, "");
+});

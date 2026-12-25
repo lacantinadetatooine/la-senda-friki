@@ -137,8 +137,8 @@ export async function buscar(imagen, patrones, signal) {
 
 const catalogos = new Map();
 async function cargar(tipo) {
-  const fuentes = ["./referencias-extra.json"];
-  if (tipo === "carta") fuentes.push("./lideres-sec.json");
+  const fuentes = ["./referencias-extra.json", "./referencias-20.json"];
+  if (tipo !== "comic") fuentes.push("./lideres-sec.json");
   const filas = await Promise.all(
     fuentes.map(async (url) => {
       const r = await fetch(new URL(url, import.meta.url));
@@ -148,11 +148,12 @@ async function cargar(tipo) {
   );
   return filas
     .flat()
-    .filter((c) => (c.tipo || "carta") === tipo)
+    .filter((c) => (c.tipo || "carta") === tipo || tipo === "auto")
     .map((c) => {
       const titulo = c.titulo || c.nombre,
         firma = c.firma ?? c.artista;
       return {
+        tipo: c.tipo || "carta",
         id: JSON.stringify([titulo, firma]),
         titulo,
         firma,
@@ -171,7 +172,7 @@ export async function identificar(imagen, signal, tipo = "carta") {
   const c = catalogo.find((item) => item.id === id);
   if (!c) return null;
   return {
-    tipo,
+    tipo: c.tipo,
     titulo: c.titulo,
     obra: c.obra,
     firma: c.firma,

@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=17" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=20" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=19"></script>
+    <script type="module" src="pasaporte/app.js?v=20"></script>
   </head>
   <body>
     <header class="topbar">
@@ -729,6 +729,8 @@
         <p class="peque" id="estadoFoto" aria-live="polite">
           Elige el tipo y encaja la pieza en el marco. También puedes ajustar una foto de la galería.
         </p>
+        <button type="button" class="enlace" id="leerTitulo" hidden>Leer solo el título</button>
+        <button type="button" class="enlace" id="usarTitulo" hidden></button>
         <button type="button" class="enlace" id="releer" hidden>Volver a leer la foto</button>
         <button type="button" class="enlace" id="omitirLectura" hidden>Omitir lectura</button>
         <label
@@ -737,6 +739,13 @@
             maxlength="100"
             placeholder="Automático con foto"
         /></label>
+        <label id="varianteCarta" hidden>Versión de la carta
+          <select name="variante">
+            <option value="">Sin indicar</option>
+            <option value="normal">Normal</option>
+            <option value="especial">Especial</option>
+          </select>
+        </label>
         <label
           >Obra o saga<input
             name="obra"
