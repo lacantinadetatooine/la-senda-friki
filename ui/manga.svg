@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6e2663"/><stop offset=".43" stop-color="#ff796c"/><stop offset=".72" stop-color="#ffca95"/></linearGradient>
+ <g id="tree"><path d="M0 0l-7 14 4-2-9 13 7-2-9 14h28L5 23l7 2-9-13 4 2z"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h180v250H0z"/>
+ <circle cx="101" cy="85" r="52" fill="#ffe4aa"/>
+ <path fill="#86365e" d="M0 153Q62 111 74 84h20q20 38 86 55v40H0z"/>
+ <path fill="#fff2db" d="M74 84h20l17 22-18-9 1 11-11-12-19 18 7-13-19 11z"/>
+ <path fill="#f3a295" d="M0 136h88l-48 5 140 4v38H0z"/>
+ <path fill="#56254e" d="M0 117q68 52 180 10v120H0z"/>
+ <g fill="#251a3c"><path d="M0 151l91 45 89-39v93H0z"/><use href="#tree" x="11" y="130"/><use href="#tree" x="165" y="140"/>
+ <path d="M18 105q72 15 144 0l-7 13q-65 11-130 0zM30 134h120v8H30zM46 118h10l4 80H42zM124 118h10l4 80h-18zM86 118h8v20h-8z"/>
+ <path d="M23 33q9 0 12 4 5-7 12-6-8 3-11 11zM56 49q6-1 9 2 4-4 9-5-5 3-9 9z"/></g>
+ <path fill="#ff9975" d="M86 188h10l14 5H73zM70 196h42l9 5H60zM56 206h66l15 8H43zM40 220h100l24 15H16z"/>
+</svg>

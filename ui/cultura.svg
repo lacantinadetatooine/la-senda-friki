@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#151733"/><stop offset=".54" stop-color="#6943b8"/><stop offset=".8" stop-color="#fa899f"/></linearGradient><linearGradient id="ball" x2=".7" y2=".6"><stop stop-color="#87fded"/><stop offset=".45" stop-color="#4491ee"/><stop offset="1" stop-color="#45249b"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h180v250H0z"/>
+<g fill="#efebff"><path d="M30 42l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm107-19 2 11 8 2-8 2-2 10-2-10-10-2 10-2z"/><circle cx="60" cy="18" r="2"/><circle cx="18" cy="103" r="2"/><circle cx="151" cy="123" r="2"/><circle cx="90" cy="33" r="1.5"/><circle cx="121" cy="141" r="2"/></g>
+<circle cx="90" cy="91" r="47" fill="url(#ball)"/>
+<path d="M42 96c-75 61 176-46 93-23" stroke="#fdadcd" stroke-width="8" fill="none"/>
+<path fill="#492c84" d="M0 144l32 23 37-22 26 18 34 8 51-45v124H0z"/><path d="M0 175l46 14 50-11 28 7 56-23v88H0z" fill="#121430"/>
+<path fill="#f2bcff" d="M87 176v-9a5 5 0 1 1 6 0v9zm-4-7h14v9H83z"/>
+</svg>

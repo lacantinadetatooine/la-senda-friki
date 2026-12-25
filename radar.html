@@ -1,85 +1,370 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar de convenciones · La Senda Friki</title>
-<style>
-*{box-sizing:border-box}body{margin:0;color:#eaf1ff;background:#0d121f;font:16px/1.48 system-ui,sans-serif}main{width:min(1140px,93%);margin:auto;padding:30px 0 76px}a{color:#8ac7ff;text-underline-offset:4px}header,.flex,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{font-weight:750}.muted,small{color:#b4c0d5;font-size:14px}header{font-weight:740}header b{color:#ffa35f}header a{font-size:14px}.hero{padding:27px 0 12px}h1{font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-.05em;margin:0 0 14px}p{margin:8px 0}nav{display:grid;grid-template-columns:repeat(4,1fr);margin:19px 0}button,input,select{color:inherit;font:inherit;border:1px solid #354059;border-radius:12px;min-width:0;background:#171e30;padding:11px 13px}button{cursor:pointer}nav button{display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:4px;color:#c1cde3;font-size:14px;padding:13px 18px}nav button strong{font-size:30px;color:white}nav button[aria-pressed=true]{background:#35261f;border-color:#ff9b55;color:#ffd2af}nav button[aria-pressed=true] strong{color:#ffa769}.filters{display:grid;gap:10px;grid-template-columns:2fr 1fr 1fr;margin:18px 0 10px}.filters input::placeholder{color:#9baac2}details{margin:12px 0;color:#c5cfe3;font-size:14px}summary{cursor:pointer;color:#a6d8ff}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:14px;margin-top:12px}article{display:flex;flex-direction:column;padding:19px;background:#151c2b;border:1px solid #2a354a;border-radius:17px;overflow-wrap:anywhere}h2{font-size:20px;letter-spacing:-.5px;line-height:1.18;margin:15px 0 6px}article b{color:#ffac70;font-size:15px}.pill{font-size:12px;font-weight:bold;letter-spacing:.15px;background:#2c3952;color:#c7daff;padding:4px 10px;border-radius:18px}.ok{background:#183e39;color:#8ce5c0}.bad{background:#522536;color:#ffafbd}.links{display:flex;gap:16px;padding-top:16px;flex-wrap:wrap;margin-top:auto;font-size:14px}label{border-top:1px solid #30394b;display:flex;align-items:center;gap:7px;margin-top:15px;padding-top:12px;font-size:14px;cursor:pointer}input[type=checkbox]{width:19px;height:19px;accent-color:#ff984b}footer{position:sticky;bottom:0;background:#0d121ff5;border-top:1px solid #3a4150;padding:14px 0;margin-top:22px;font-size:14px}footer button{background:#ffa05c;color:#12192c;font-weight:720;border:0}footer button:disabled{background:#374259;color:#bfccde;cursor:default}#warn{color:#ffba85}button:hover{border-color:#ff9950}
-@media(max-width:670px){main{padding-top:16px}.filters,nav{grid-template-columns:1fr 1fr;gap:7px}.filters input{grid-column:span 2}#all{padding:7px;font-size:13px}footer:has(button:disabled){display:none}nav button{padding:10px;font-size:13px}nav button strong{font-size:24px}footer{gap:6px}footer button{width:100%}#list{grid-template-columns:1fr}}
-</style>
-<main><header><span><b>✦</b> La Senda Friki</span><a href="https://lacantinadetatooine.github.io/la-senda-friki/">Ver calendario ↗</a></header>
-<div class="hero"><h1>Radar de convenciones</h1><p>España y Andorra · Revisión previa a la publicación</p><p id="info" class="muted">Cargando las fuentes…</p></div>
-<nav aria-label="Tipo de candidata"></nav>
-<details><summary>Cómo revisar y dar de alta un evento</summary>
-<p>«Contraste oficial» indica que se localizaron fechas en la web del evento durante la investigación inicial. Abre esa web y comprueba la edición, las fechas y la sede. Marca solo las que quieras publicar. La selección se mantiene mientras esta pestaña siga abierta.</p>
-<p>Descarga <strong>seleccion.json</strong> y súbelo a la carpeta <strong>data</strong> de Prueba-1. Cuando hayas revisado la prueba, integra en main y ejecuta el flujo en main. El archivo añade las seleccionadas. No borra fichas existentes. Este panel no escribe en GitHub ni requiere credenciales.</p>
-<p>La agenda aporta fechas tentativas. En seguimiento se muestra la última localidad conocida. Los hallazgos del robot pueden incluir actividades pequeñas, fechas contradictorias o enlaces rotos. Revisa las fuentes antes de cambiar su nivel en data/candidatas.json. Los enlaces a invitados pueden corresponder a otras ediciones.</p></details>
-<details id="news" hidden><summary id="nt"></summary><div id="titulares"></div></details>
-<details id="issues" hidden><summary id="warn"></summary><div id="errs"></div></details>
-<div class="filters"><input type="search" placeholder="Buscar dentro del grupo…" aria-label="Buscar" id="q"><select id="reg" aria-label="Territorio"><option value="">Territorio</option></select><select id="topic" aria-label="Temática"><option value="">Temática</option></select></div>
-<div class="flex muted"><span id="num" aria-live="polite"></span><button id="all">Ver todo y quitar filtros</button></div>
-<section id="list"></section>
-<footer><span id="total" aria-live="polite"></span><button id="download" disabled>Descargar selección ↓</button></footer>
-<p class="muted">Fuentes de investigación · <a href="https://eventosfrikis.com/">Eventos Frikis</a> · <a href="https://www.mangafest.es/">Mangafest</a> · Organizadores y medios enlazados en cada ficha. Panel público, sin datos personales.</p></main>
-<script type="application/json" id="demo">null</script>
-<script>
-const $=i=>document.getElementById(i), elem=(p,t,v='',cl='')=>{let e=document.createElement(t);e.textContent=v;e.className=cl;p.append(e);return e}
-const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-const day=v=>v.split('-').reverse().join('/')
-const ref=x=>x.id+'@'+x.inicio
-const link=(p,url,text)=>{if(!url||!/^https:\/\//.test(url))return;let a=elem(p,'a',text+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
-const load=async file=>{const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(file);return r.json()}
-async function init(){
- const demo=JSON.parse($('demo').textContent)
- const [base,log,publicos,noticias]=demo||await Promise.all([load('data/candidatas.json'),load('logs/radar.json').catch(()=>null),load('data/eventos.json'),load('data/pendientes.json').catch(()=>[])])
- const radar=log||{hallazgos:[],errores:[]}, selected=new Set()
- const rows=[...base,...radar.hallazgos], groups=['Contraste oficial','Agenda','Seguimiento','Robot']
- let view=radar.hallazgos.length?'Robot':'Contraste oficial'
- const match=(x,k)=>k==='Robot'?!!x.detectado:x.nivel===k
- $('info').textContent=(demo?'Copia de consulta · ':'')+base.length+' candidatas de partida · '+(log?'Barrido del '+day(log.fecha)+' · '+(demo?log.hallazgos.length+' pistas del robot':log.altas.length+' nuevas en el último barrido'):'El panel aún no ha recibido el informe del robot.')
- const rss=(noticias||[]).filter(n=>n.tipo_alerta==='noticia_rss'&&n.titulo_detectado&&n.fuente).reverse().slice(0,12)
- if(rss.length){
-  $('news').hidden=false
-  $('nt').textContent='Últimos titulares guardados ('+rss.length+')'
-  elem($('titulares'),'p','Son noticias para investigar. Varias pueden hablar del mismo evento o de una edición pasada.','muted')
-  for(let n of rss)link(elem($('titulares'),'p'),n.fuente,n.titulo_detectado)
- }
- if(radar.errores.length){$('issues').hidden=false;$('warn').textContent='Incidencias en el barrido ('+radar.errores.length+')';for(let e of radar.errores)elem($('errs'),'p',e.error.slice(0,170))}
- for(let [key,id] of [['comunidad','reg'],['tema','topic']]){
-  for(let v of [...new Set(rows.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')))elem($(id),'option',v)
- }
- for(let k of groups){
-  let b=elem(document.querySelector('nav'),'button');elem(b,'strong',rows.filter(x=>match(x,k)).length);elem(b,'span',k==='Robot'?'Pistas del robot':k);b.dataset.mode=k;b.onclick=()=>{view=k;render()}
- }
- function count(){$('total').textContent=selected.size+' seleccionadas para el calendario';$('download').disabled=!selected.size}
- function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)))
-  const root=$('list');root.replaceChildren()
-  $('reg').disabled=view==='Robot';if(view==='Robot')$('reg').value='';let results=rows.filter(x=>(!view||match(x,view))&&(!$('reg').value||x.comunidad===$('reg').value)&&(!$('topic').value||x.tema===$('topic').value)&&norm([x.nombre,x.ciudad,x.comunidad,x.zona,x.tema,x.recinto,x.nivel].join(' ')).includes(norm($('q').value.trim())))
-  $('num').textContent=results.length+' resultados · '+(view==='Robot'?'Pistas del robot':view||'Todos los grupos')
-  if(!results.length)elem(root,'p','No hay coincidencias. Prueba a quitar los filtros.')
-  for(let x of results){
-   const el=elem(root,'article'),bar=elem(el,'div','','flex'),ok=x.nivel==='Contraste oficial'&&!x.detectado
-   elem(bar,'span',x.nivel,'pill '+(ok?'ok':x.nivel==='Conflicto'?'bad':''));elem(bar,'small',x.tema)
-   elem(el,'h2',x.nombre)
-   elem(el,'span',[x.ciudad||x.zona,x.comunidad].filter(Boolean).join(' · ')||'Ubicación por verificar','muted')
-   elem(el,'b',x.inicio?day(x.inicio)+(x.fin!==x.inicio?' – '+day(x.fin):''):'Sin fecha verificada')
-   if(x.recinto)elem(el,'p',x.recinto,'muted')
-   elem(el,'p',x.motivo,'muted')
-   const rev=radar.revision?.[x.id]
-   if(rev)elem(el,'p','Revisión del '+day(rev.consulta)+(rev.anios.length?' · Menciones a '+rev.anios.join(', '):'')+(rev.posibles.length?' · Por contrastar '+rev.posibles.map(par=>[...new Set(par)].map(day).join(' – ')).join(', '):''),'muted')
-   const links=elem(el,'div','','links');link(links,x.web,ok?'Web oficial':'Web o red');link(links,x.fuente,x.fuente.includes('news.google')?'Prensa':'Fuente');link(links,x.invitados,'Invitados')
-   if(ok){
-    const ya=publicos.some(e=>e.id===x.id+'-'+x.inicio||(e.enlaceExterno===x.web&&e.fechaInicioISO===x.inicio))
-    if(ya||x.fin<new Date().toISOString().slice(0,10)){elem(el,'p',ya?'Ya en el calendario':'Edición finalizada');continue}
-    const label=elem(el,'label'),cb=elem(label,'input');cb.type='checkbox';cb.checked=selected.has(ref(x));elem(label,'span','He revisado esta edición y la elijo')
-    cb.onchange=()=>{if(cb.checked)selected.add(ref(x));else selected.delete(ref(x));count()}
-   }
-  }
-  count()
- }
- $('download').onclick=()=>{const a=elem(document.body,'a');a.href=URL.createObjectURL(new Blob([JSON.stringify([...selected],null,2)],{type:'application/json'}));a.download='seleccion.json';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)}
- $('all').onclick=()=>{view='';for(const id of ['reg','topic','q'])$(id).value='';render()}
- for(const id of ['reg','topic','q'])$(id).oninput=render
- render()
-}
-init().catch(()=>{$('info').textContent='No se han podido leer los datos. Abre radar.html en GitHub Pages o utiliza la copia de consulta sin conexión.'})
-</script></html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Radar de convenciones · La Senda Friki</title>
+  <link rel="stylesheet" href="ui/senda.css" /><link
+    rel="stylesheet"
+    href="ui/radar.css"
+  />
+  <script src="ui/senda.js"></script>
+  <body>
+    <header class="topbar">
+      <div class="frame">
+        <a class="wordmark" href="./" data-icon="compass"
+          ><span>La Senda Friki<small>España y Andorra</small></span></a
+        >
+        <div class="kit">
+          <a href="./" class="pill" data-icon="agenda">Agenda</a
+          ><button
+            id="btnTema"
+            class="round"
+            type="button"
+            aria-label="Cambiar tema"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main class="frame">
+      <div class="hero">
+        <span class="label">Revisión editorial · Solo lectura</span>
+        <h1>Radar de convenciones</h1>
+        <p id="info" class="muted" role="status">Cargando las fuentes…</p>
+      </div>
+      <div id="datos"></div>
+      <nav aria-label="Tipo de candidata"></nav>
+      <details>
+        <summary>Cómo revisar y dar de alta un evento</summary>
+        <p>
+          «Contraste oficial» indica que se localizaron fechas en la web del
+          evento durante la investigación inicial. Abre esa web y comprueba la
+          edición, las fechas y la sede. Marca solo las que quieras publicar. La
+          selección se mantiene mientras esta pestaña siga abierta.
+        </p>
+        <p>
+          Descarga <strong>seleccion.json</strong> y súbelo a la carpeta
+          <strong>data</strong> de Prueba-1. Cuando hayas revisado la prueba,
+          integra en main y ejecuta el flujo en main. El archivo añade las
+          seleccionadas. No borra fichas existentes. Este panel no escribe en
+          GitHub ni requiere credenciales.
+        </p>
+        <p>
+          La agenda aporta fechas tentativas. En seguimiento se muestra la
+          última localidad conocida. Los hallazgos del robot pueden incluir
+          actividades pequeñas, fechas contradictorias o enlaces rotos. Revisa
+          las fuentes antes de cambiar su nivel en data/candidatas.json. Los
+          enlaces a invitados pueden corresponder a otras ediciones.
+        </p>
+      </details>
+      <details id="news" hidden>
+        <summary id="nt"></summary>
+        <div id="titulares"></div>
+      </details>
+      <details id="issues" hidden>
+        <summary id="warn"></summary>
+        <div id="errs"></div>
+      </details>
+      <div class="filters">
+        <input
+          type="search"
+          placeholder="Buscar dentro del grupo…"
+          aria-label="Buscar"
+          id="q"
+        /><select id="reg" aria-label="Territorio">
+          <option value="">Territorio</option></select
+        ><select id="topic" aria-label="Temática">
+          <option value="">Temática</option>
+        </select>
+      </div>
+      <div class="flex muted">
+        <span id="num" aria-live="polite"></span
+        ><button id="all">Ver todo y quitar filtros</button>
+      </div>
+      <section id="list"></section>
+      <footer>
+        <span id="total" aria-live="polite"></span
+        ><button class="pill primary" id="download" disabled>
+          Descargar selección
+        </button>
+      </footer>
+      <p class="muted">
+        Fuentes de investigación ·
+        <a href="https://eventosfrikis.com/">Eventos Frikis</a> ·
+        <a href="https://www.mangafest.es/">Mangafest</a> · Organizadores y
+        medios enlazados en cada ficha. Panel público, sin datos personales.
+      </p>
+    </main>
+    <script type="application/json" id="demo">
+      null
+    </script>
+    <script>
+      const $ = (i) => document.getElementById(i),
+        elem = (p, t, v = "", cl = "") => {
+          let e = document.createElement(t);
+          e.textContent = v;
+          e.className = cl;
+          p.append(e);
+          return e;
+        };
+      const norm = (v) =>
+        v
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      const day = (v) => v.split("-").reverse().join("/");
+      const ref = (x) => x.id + "@" + x.inicio;
+      const link = (p, url, text) => {
+        if (!url || !/^https:\/\//.test(url)) return;
+        let a = elem(p, "a", text);
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      };
+      const load = async (file) => {
+        const r = await fetch(file, { cache: "no-store" });
+        if (!r.ok) throw Error(file);
+        return r.json();
+      };
+      async function init() {
+        const demo = JSON.parse($("demo").textContent);
+        const [base, log, publicos, noticias] =
+          demo ||
+          (await Promise.all([
+            load("data/candidatas.json"),
+            load("logs/radar.json").catch(() => null),
+            load("data/eventos.json"),
+            load("data/pendientes.json").catch(() => []),
+          ]));
+        const radar = log || { hallazgos: [], errores: [] },
+          selected = new Set();
+        const rows = [...base, ...radar.hallazgos],
+          groups = ["Contraste oficial", "Agenda", "Seguimiento", "Robot"];
+        let view = radar.hallazgos.length ? "Robot" : "Contraste oficial";
+        const match = (x, k) => (k === "Robot" ? !!x.detectado : x.nivel === k);
+        $("info").textContent =
+          (demo ? "Copia de consulta · " : "") +
+          base.length +
+          " candidatas de partida · " +
+          (log
+            ? "Barrido del " +
+              day(log.fecha) +
+              " · " +
+              (demo
+                ? log.hallazgos.length + " pistas del robot"
+                : log.altas.length + " nuevas en el último barrido")
+            : "El panel aún no ha recibido el informe del robot.");
+        const rss = (noticias || [])
+          .filter(
+            (n) =>
+              n.tipo_alerta === "noticia_rss" && n.titulo_detectado && n.fuente,
+          )
+          .reverse()
+          .slice(0, 12);
+        const resumen = [
+          ["Último barrido", log ? day(log.fecha) : "Pendiente"],
+          ["Candidatas", base.length],
+          ["Nuevas", log ? (log.altas?.length ?? log.hallazgos.length) : "—"],
+          ["Titulares RSS", rss.length],
+          ["Incidencias", log ? radar.errores.length : "—"],
+        ];
+        for (const [titulo, valor] of resumen) {
+          const bloque = elem($("datos"), "div", "", "surface");
+          elem(bloque, "small", titulo);
+          elem(bloque, "strong", valor);
+          if (titulo === "Incidencias" && log && valor)
+            bloque.classList.add("bad");
+        }
+        if (rss.length) {
+          $("news").hidden = false;
+          $("nt").textContent =
+            "Últimos titulares guardados (" + rss.length + ")";
+          elem(
+            $("titulares"),
+            "p",
+            "Son noticias para investigar. Varias pueden hablar del mismo evento o de una edición pasada.",
+            "muted",
+          );
+          for (let n of rss)
+            link(elem($("titulares"), "p"), n.fuente, n.titulo_detectado);
+        }
+        if (radar.errores.length) {
+          $("issues").hidden = false;
+          $("warn").textContent =
+            "Incidencias en el barrido (" + radar.errores.length + ")";
+          for (let e of radar.errores)
+            elem($("errs"), "p", e.error.slice(0, 170));
+        }
+        for (let [key, id] of [
+          ["comunidad", "reg"],
+          ["tema", "topic"],
+        ]) {
+          for (let v of [
+            ...new Set(rows.map((x) => x[key]).filter(Boolean)),
+          ].sort((a, b) => a.localeCompare(b, "es")))
+            elem($(id), "option", v);
+        }
+        for (let k of groups) {
+          let b = elem(document.querySelector("nav"), "button");
+          elem(b, "strong", rows.filter((x) => match(x, k)).length);
+          elem(b, "span", k === "Robot" ? "Pistas del robot" : k);
+          b.dataset.mode = k;
+          b.onclick = () => {
+            view = k;
+            render();
+          };
+        }
+        function count() {
+          $("total").textContent =
+            selected.size + " seleccionadas para el calendario";
+          $("download").disabled = !selected.size;
+        }
+        function render() {
+          document
+            .querySelectorAll("nav button")
+            .forEach((b) =>
+              b.setAttribute("aria-pressed", String(b.dataset.mode === view)),
+            );
+          const root = $("list");
+          root.replaceChildren();
+          $("reg").disabled = view === "Robot";
+          if (view === "Robot") $("reg").value = "";
+          let results = rows.filter(
+            (x) =>
+              (!view || match(x, view)) &&
+              (!$("reg").value || x.comunidad === $("reg").value) &&
+              (!$("topic").value || x.tema === $("topic").value) &&
+              norm(
+                [
+                  x.nombre,
+                  x.ciudad,
+                  x.comunidad,
+                  x.zona,
+                  x.tema,
+                  x.recinto,
+                  x.nivel,
+                ].join(" "),
+              ).includes(norm($("q").value.trim())),
+          );
+          $("num").textContent =
+            results.length +
+            " resultados · " +
+            (view === "Robot"
+              ? "Pistas del robot"
+              : view || "Todos los grupos");
+          if (!results.length)
+            elem(
+              root,
+              "p",
+              "No hay coincidencias. Prueba a quitar los filtros.",
+            );
+          for (let x of results) {
+            const el = elem(root, "article"),
+              bar = elem(el, "div", "", "flex"),
+              ok = x.nivel === "Contraste oficial" && !x.detectado;
+            elem(
+              bar,
+              "span",
+              x.nivel,
+              "badge " + (ok ? "ok" : x.nivel === "Conflicto" ? "bad" : ""),
+            );
+            elem(bar, "small", x.tema);
+            elem(el, "h2", x.nombre);
+            elem(
+              el,
+              "span",
+              [x.ciudad || x.zona, x.comunidad].filter(Boolean).join(" · ") ||
+                "Ubicación por verificar",
+              "muted",
+            );
+            elem(
+              el,
+              "b",
+              x.inicio
+                ? day(x.inicio) + (x.fin !== x.inicio ? " – " + day(x.fin) : "")
+                : "Sin fecha verificada",
+            );
+            if (x.recinto) elem(el, "p", x.recinto, "muted");
+            if (x.motivo) elem(el, "p", x.motivo, "motivo");
+            const rev = radar.revision?.[x.id];
+            if (rev)
+              elem(
+                el,
+                "p",
+                "Revisión del " +
+                  day(rev.consulta) +
+                  (rev.anios.length
+                    ? " · Menciones a " + rev.anios.join(", ")
+                    : "") +
+                  (rev.posibles.length
+                    ? " · Por contrastar " +
+                      rev.posibles
+                        .map((par) => [...new Set(par)].map(day).join(" – "))
+                        .join(", ")
+                    : ""),
+                "muted",
+              );
+            const links = elem(el, "div", "", "links");
+            link(links, x.web, ok ? "Web oficial" : "Web o red");
+            link(
+              links,
+              x.fuente,
+              x.fuente.includes("news.google") ? "Prensa" : "Fuente",
+            );
+            link(links, x.invitados, "Invitados");
+            if (ok) {
+              const ya = publicos.some(
+                (e) =>
+                  e.id === x.id + "-" + x.inicio ||
+                  (e.enlaceExterno === x.web && e.fechaInicioISO === x.inicio),
+              );
+              if (ya || x.fin < new Date().toISOString().slice(0, 10)) {
+                elem(
+                  el,
+                  "p",
+                  ya ? "Ya en el calendario" : "Edición finalizada",
+                );
+                continue;
+              }
+              const label = elem(el, "label"),
+                cb = elem(label, "input");
+              cb.type = "checkbox";
+              cb.checked = selected.has(ref(x));
+              elem(label, "span", "He revisado esta edición y la elijo");
+              cb.onchange = () => {
+                if (cb.checked) selected.add(ref(x));
+                else selected.delete(ref(x));
+                count();
+              };
+            }
+          }
+          count();
+        }
+        $("download").onclick = () => {
+          const a = elem(document.body, "a");
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify([...selected], null, 2)], {
+              type: "application/json",
+            }),
+          );
+          a.download = "seleccion.json";
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+        };
+        $("all").onclick = () => {
+          view = "";
+          for (const id of ["reg", "topic", "q"]) $(id).value = "";
+          render();
+        };
+        for (const id of ["reg", "topic", "q"]) $(id).oninput = render;
+        render();
+      }
+      init().catch(() => {
+        $("info").textContent =
+          "No se han podido leer los datos. Abre radar.html en GitHub Pages o utiliza la copia de consulta sin conexión.";
+      });
+    </script>
+  </body>
+</html>

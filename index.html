@@ -1,971 +1,157 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Senda Friki — Calendario y Agenda de Salones</title>
-  <meta name="description" content="Calendario actualizado de salones y convenciones de cómic, manga y gaming en España y Andorra." />
-  <meta property="og:title" content="La Senda Friki — Calendario y Agenda de Salones" />
-  <meta property="og:description" content="Consulta fechas, recintos y webs oficiales de los salones de cómic, manga y gaming." />
-  <meta property="og:type" content="website" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fugaz+One&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
-
-  <script>
-    (function () {
-      const guardado = localStorage.getItem('lsf-theme');
-      if (guardado === 'dark') document.documentElement.classList.add('dark');
-    })();
-  </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            surface: 'var(--bg-surface)',
-            'surface-low': 'var(--bg-surface-low)',
-            'surface-container': 'var(--bg-surface-container)',
-            'surface-high': 'var(--bg-surface-high)',
-            'surface-card': 'var(--bg-surface-card)',
-            'on-surface': 'var(--text-on-surface)',
-            'on-surface-variant': 'var(--text-on-surface-variant)',
-            primary: 'var(--accent-primary)',
-            secondary: 'var(--accent-secondary)',
-            outline: 'var(--border-outline)'
-          },
-          fontFamily: {
-            sans: ['"Inter"', 'sans-serif'],
-            display: ['"Fugaz One"', 'cursive']
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    /* Reservar el espacio de cada icono mientras se carga la tipografía. */
-    .material-symbols-outlined { display:inline-block; flex:none; width:1em; overflow:hidden; white-space:nowrap; line-height:1; vertical-align:middle; }
-    :root {
-      --bg-surface: #fdf9f2;
-      --bg-surface-low: #f7f3ec;
-      --bg-surface-container: #f1ede6;
-      --bg-surface-high: #ece8e1;
-      --bg-surface-card: #ffffff;
-      --text-on-surface: #1c1c18;
-      --text-on-surface-variant: #5a534c;
-      --accent-primary: #0071e3;
-      --accent-secondary: #8c4e2d;
-      --border-subtle: rgba(60, 50, 40, 0.12);
-      --border-outline: #d5ccc4;
-      --card-shadow: 0 4px 18px -2px rgba(45, 38, 30, 0.06);
-    }
-
-    html.dark {
-      --bg-surface: #0b0e15;
-      --bg-surface-low: #111622;
-      --bg-surface-container: #161c2a;
-      --bg-surface-high: #1f2738;
-      --bg-surface-card: #121826;
-      --text-on-surface: #f5f5f7;
-      --text-on-surface-variant: #b4bcd0;
-      --accent-primary: #60a5fa;
-      --accent-secondary: #fb923c;
-      --border-subtle: rgba(255, 255, 255, 0.10);
-      --border-outline: #2c3549;
-      --card-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.5);
-    }
-
-    html { overflow-y: scroll; scrollbar-gutter: stable; }
-    body {
-      margin: 0;
-      background-color: var(--bg-surface);
-      color: var(--text-on-surface);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    .font-display { font-family: 'Fugaz One', cursive; letter-spacing: 0.01em; }
-    .micro-border { border: 1px solid var(--border-subtle); }
-    .lsf-card {
-      background-color: var(--bg-surface-card);
-      border: 1px solid var(--border-subtle);
-      box-shadow: var(--card-shadow);
-    }
-
-    @keyframes expandDown {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .expand-down { animation: expandDown 0.2s ease-out forwards; }
-  </style>
-</head>
-
-<body class="min-h-screen flex flex-col justify-between antialiased transition-colors duration-200">
-
-  <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-outline/60">
-    <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-2">
-      <a href="#top" class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 flex items-center justify-center shadow-sm">
-          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
-        </div>
-        <div class="flex flex-col leading-none">
-          <span class="font-display text-base sm:text-lg text-on-surface">La Senda Friki</span>
-          <span class="hidden sm:block text-[11px] text-on-surface-variant mt-0.5">España y Andorra • Agenda</span>
-        </div>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-on-surface-variant" aria-label="Navegación principal">
-        <a href="#calendario" class="hover:text-on-surface transition-colors">Calendario</a>
-        <a href="#agenda" class="hover:text-on-surface transition-colors">Agenda</a>
-        <button id="btnNavFavoritos" type="button" class="hover:text-on-surface transition-colors flex items-center gap-1 cursor-pointer">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
-          Favoritos (<span id="navFavCount">0</span>)
-        </button>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <span id="estadoFuente" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant micro-border">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" aria-hidden="true"></span>
-          Cargando...
-        </span>
-        <a href="pasaporte.html" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-surface-card micro-border px-2.5 py-2 rounded-xl hover:text-primary" aria-label="Pasaporte y cuenta">
-          <span class="material-symbols-outlined text-[18px] hidden sm:inline-block" aria-hidden="true">badge</span>Pasaporte
-        </a>
-        <button id="btnTema" type="button" aria-label="Cambiar modo claro u oscuro" class="w-9 h-9 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface flex items-center justify-center micro-border transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-[19px]" id="iconoTema" aria-hidden="true">dark_mode</span>
-        </button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Agenda de salones y convenciones de cómic, manga, videojuegos y cultura popular en España y Andorra. Consulta fechas, recintos y carteles."
+    />
+    <title>La Senda Friki · Agenda de eventos</title>
+    <meta property="og:title" content="La Senda Friki · Agenda de eventos" />
+    <meta property="og:description" content="Consulta fechas, recintos y webs oficiales de los salones de cómic, manga y gaming en España y Andorra." />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="ui/senda.css" />
+    <link rel="stylesheet" href="ui/agenda.css" />
+    <script src="ui/senda.js"></script>
+    <script defer src="invitados.js?v=11"></script>
+    <script defer src="ui/agenda.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="frame">
+        <a class="wordmark" href="./" data-icon="compass"
+          ><span>La Senda Friki<small>España y Andorra</small></span></a
+        >
+        <nav class="navlinks" aria-label="Navegación principal">
+          <a href="#agenda" class="active" data-icon="agenda">Agenda</a>
+          <a href="#calendario" data-icon="cal">Calendario</a>
+          <a href="#favoritos" data-icon="fav" id="btnNavFavoritos"
+            ><span>Favoritos <span id="navFavCount"></span></span
+          ></a>
+          <a href="pasaporte.html" data-icon="pass">Pasaporte</a>
+        </nav>
+        <button
+          id="btnTema"
+          class="round"
+          type="button"
+          aria-label="Cambiar tema"
+        ></button>
       </div>
-    </div>
-  </header>
-
-  <main id="top" class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-10 space-y-10">
-
-    <section id="calendario" class="lsf-card rounded-3xl overflow-hidden" aria-label="Calendario mensual de salones">
-      <div class="p-5 md:p-7 border-b border-outline/60 bg-surface-low flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant micro-border">
-            <span class="material-symbols-outlined text-[14px] text-secondary" aria-hidden="true">calendar_month</span>
-            Calendario Visual
+    </header>
+    <noscript>Activa JavaScript para consultar las convenciones.</noscript>
+    <main class="frame layout">
+      <aside id="calendario" aria-label="Calendario mensual">
+        <div class="surface calendar">
+          <div class="between">
+            <div>
+              <span class="label">Calendario</span>
+              <h2 id="calMesTitulo" aria-live="polite"></h2>
+            </div>
+            <div class="kit">
+              <button
+                id="btnMesPrev"
+                data-icon="prev"
+                class="round"
+                aria-label="Mes anterior"
+              ></button
+              ><button
+                id="btnMesNext"
+                data-icon="next"
+                class="round"
+                aria-label="Mes siguiente"
+              ></button>
+            </div>
           </div>
-          <h1 id="calMesTitulo" class="text-3xl sm:text-4xl md:text-5xl font-display text-on-surface leading-none pt-1">
-            Calendario
-          </h1>
-          <p class="text-xs md:text-sm text-on-surface-variant">
-            Haz clic en cualquier día con cartel para desplegar los eventos justo debajo. Puedes abrir varios días a la vez.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="btnProximoEvento" type="button" class="px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface micro-border transition-colors cursor-pointer">
-            Próximo evento
-          </button>
-          <button id="btnCerrarDiasCal" type="button" class="hidden px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-high text-xs font-semibold text-secondary micro-border transition-colors cursor-pointer">
+          <div class="week">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span
+            ><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div id="calGrid"></div>
+          <div class="between calfoot">
+            <span class="muted" id="calTotal"></span
+            ><button id="btnProximoEvento" data-icon="arrow">
+              Próximo evento
+            </button>
+          </div>
+          <button id="btnCerrarDiasCal" class="pill" hidden>
             Contraer días
           </button>
-          <div class="flex items-center bg-surface-container rounded-xl p-1 micro-border">
-            <button id="btnMesPrev" type="button" aria-label="Mes anterior" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
-            </button>
-            <span id="calMesLabel" class="px-3 text-xs font-semibold text-on-surface select-none min-w-[105px] text-center">---</span>
-            <button id="btnMesNext" type="button" aria-label="Mes siguiente" class="p-1.5 rounded-lg hover:bg-surface-card text-on-surface transition-colors flex items-center justify-center cursor-pointer">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
-            </button>
+          <div id="calDesplegables"></div>
+        </div>
+        <a href="pasaporte.html#cuenta" class="surface promo">
+          <span class="label">Pasaporte</span
+          ><strong>¿Qué te firmarían?</strong>
+          <span>Conecta tu colección con los invitados de cada evento.</span>
+          <span class="go" data-icon="arrow">Ver pasaporte</span>
+          <span class="libro" aria-hidden="true" data-icon="compass"></span>
+        </a>
+      </aside>
+      <section id="agenda">
+        <div class="between intro">
+          <div>
+            <h1 id="titulo">Agenda de eventos</h1>
+            <p id="estadoFuente" class="muted" role="status">
+              Cargando la agenda…
+            </p>
+          </div>
+          <div class="switch" aria-label="Vista de la agenda" role="group">
+            <button
+              id="btnVistaLista"
+              aria-pressed="true"
+              aria-label="Vista de lista"
+              data-icon="list"
+            ></button>
+            <button
+              id="btnVistaGrid"
+              aria-pressed="false"
+              aria-label="Vista en tarjetas"
+              data-icon="grid"
+            ></button>
           </div>
         </div>
-      </div>
-
-      <div class="grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-on-surface-variant bg-surface-container/60 border-b border-outline/50 py-2" aria-hidden="true">
-        <div>Lun</div>
-        <div>Mar</div>
-        <div>Mié</div>
-        <div>Jue</div>
-        <div>Vie</div>
-        <div>Sáb</div>
-        <div>Dom</div>
-      </div>
-
-      <div id="calGrid" class="grid grid-cols-7 gap-px bg-outline/30 p-px"></div>
-      <div id="calDesplegables" class="divide-y divide-outline/50 bg-surface-low/60"></div>
-    </section>
-
-    <section id="agenda" class="space-y-5" aria-label="Lista de salones y convenciones">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl md:text-3xl font-display text-on-surface">Salones y Convenciones</h2>
-          <p class="text-xs md:text-sm text-on-surface-variant mt-1">
-            Ordenados por fecha. Haz clic en cualquier evento para desplegar su ficha hacia abajo; puedes mantener varios abiertos a la vez.
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="px-3.5 py-2 rounded-xl bg-surface-card micro-border text-center">
-            <span id="contadorEventos" class="font-display text-lg text-on-surface">0</span>
-            <span class="text-[11px] text-on-surface-variant ml-1">salones</span>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-surface-card micro-border text-center">
-            <span id="contadorComunidades" class="font-display text-lg text-secondary">0</span>
-            <span class="text-[11px] text-on-surface-variant ml-1">comunidades</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="lsf-card rounded-2xl p-4 flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-        <div class="relative flex-1 min-w-[200px]">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+        <div class="search" data-icon="search">
           <input
             id="inputBuscar"
-            type="text"
+            type="search"
+            placeholder="Buscar por nombre del evento"
             aria-label="Buscar por nombre del evento"
-            placeholder="Nombre del evento…"
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-low text-sm text-on-surface placeholder:text-on-surface-variant/70 micro-border focus:outline-none focus:ring-2 focus:ring-secondary/40"
+            autocomplete="off"
           />
         </div>
-
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <button
-            id="btnFavoritos"
-            type="button"
-            aria-pressed="false"
-            class="px-3.5 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-sm font-medium text-on-surface micro-border flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
-            <span class="hidden sm:inline">Favoritos</span>
-          </button>
-
-          <button
-            id="btnContraerTodos"
-            type="button"
-            class="hidden px-3 py-2.5 rounded-xl bg-surface-low hover:bg-surface-high text-xs font-semibold text-secondary micro-border flex items-center gap-1 transition-colors cursor-pointer"
-          >
-            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">unfold_less</span>
-            <span>Contraer (<span id="numAbiertos">0</span>)</span>
-          </button>
-
-          <div class="flex items-center bg-surface-low rounded-xl p-1 micro-border">
-            <button id="btnVistaGrid" type="button" aria-label="Vista en tarjetas" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
-            </button>
-            <button id="btnVistaLista" type="button" aria-label="Vista en lista compacta" class="px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_list</span>
-            </button>
-          </div>
+        <div class="between">
+          <p role="status" id="results"></p>
+          <button id="btnContraerTodos" hidden></button>
         </div>
-      </div>
-
-      <details class="group rounded-xl bg-surface-low micro-border text-sm">
-        <summary class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 cursor-pointer list-none text-on-surface">
-          <span class="material-symbols-outlined text-secondary text-[18px]" aria-hidden="true">lock</span>
-          <span class="font-semibold">Buscar invitados, obras y sagas</span>
-          <span class="material-symbols-outlined ml-auto sm:order-last text-on-surface-variant text-[18px] group-open:rotate-180" aria-hidden="true">expand_more</span>
-          <span class="w-full sm:w-auto sm:order-0 text-xs text-secondary font-medium pl-[26px] sm:pl-0">Próximamente con suscripción</span>
-        </summary>
-        <p class="px-4 pb-4 text-on-surface-variant leading-relaxed max-w-3xl">
-          Busca por artista o por saga y descubre en qué eventos podrás conocer a sus invitados.
-          La suscripción incluirá las listas completas, las firmas anunciadas, los filtros por ubicación y temática y el pasaporte.
-        </p>
-      </details>
-
-      <div id="contenedorEventos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch"></div>
-
-      <div id="sinResultados" class="hidden text-center py-14 px-6 rounded-2xl bg-surface-container micro-border space-y-3">
-        <span class="material-symbols-outlined text-4xl text-on-surface-variant" aria-hidden="true">event_busy</span>
-        <p class="text-base font-semibold text-on-surface">No hay eventos con ese nombre o selección</p>
-        <button id="btnResetFiltros" type="button" class="mt-2 px-4 py-2 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
-          Ver todos los eventos
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="w-full bg-surface-container border-t border-outline/60 py-7 mt-10">
-    <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant">
-      <div class="flex items-center gap-2">
-        <span class="font-display text-base text-on-surface">La Senda Friki</span>
-        <span>• Circuito de salones, cómic, manga y gaming en España y Andorra.</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <a href="https://github.com/lacantinadetatooine/la-senda-friki" target="_blank" rel="noopener noreferrer" class="hover:text-on-surface transition-colors">GitHub ↗</a>
-        <span class="font-mono">© 2026–2027 La Senda Friki</span>
-      </div>
-    </div>
-  </footer>
-
-  <script src="invitados.js?v=3"></script>
-  <script>
-    const URL_EVENTOS = 'data/eventos.json';
-
-    const IMAGENES_FALLBACK = {
-      comic: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-      manga: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=800&auto=format&fit=crop&q=80',
-      gaming: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&auto=format&fit=crop&q=80',
-      cultura: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80'
-    };
-
-    const ESTILOS_CATEGORIA = {
-      comic: { etiqueta: 'Cómic', pill: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' },
-      manga: { etiqueta: 'Manga', pill: 'bg-rose-100 text-rose-900 dark:bg-rose-500/20 dark:text-rose-200' },
-      gaming: { etiqueta: 'Gaming', pill: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200' },
-      cultura: { etiqueta: 'Cultura', pill: 'bg-violet-100 text-violet-900 dark:bg-violet-500/20 dark:text-violet-200' }
-    };
-
-    const MESES_NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-    const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-    let eventos = [];
-    let favoritos = leerFavoritos();
-    let soloFavoritos = false;
-    let vistaActual = 'grid';
-
-    const eventosExpandidosIds = new Set();
-    const diasAbiertosCal = new Set();
-    const eventosCalExpandidosIds = new Set();
-
-    const hoy = new Date();
-    let calAnio = hoy.getFullYear();
-    let calMes = hoy.getMonth();
-
-    function esc(texto) {
-      return String(texto ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function urlSegura(url, permitirRelativa = false) {
-      const limpia = String(url ?? '').trim();
-      if (!limpia) return '#';
-      if (limpia.startsWith('https://')) return limpia;
-      if (permitirRelativa && /^[a-zA-Z0-9_./-]+$/.test(limpia) && !limpia.includes('..')) return limpia;
-      return '#';
-    }
-
-    function leerFavoritos() {
-      try {
-        const data = JSON.parse(localStorage.getItem('lsf-favoritos') || '[]');
-        return Array.isArray(data) ? data.filter(x => typeof x === 'string') : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function parsearFechaISO(isoStr, esFin) {
-      if (typeof isoStr !== 'string') return null;
-      const soloFecha = isoStr.slice(0, 10);
-      const m = soloFecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return null;
-      const anio = Number(m[1]);
-      const mes = Number(m[2]) - 1;
-      const dia = Number(m[3]);
-      return esFin
-        ? new Date(anio, mes, dia, 23, 59, 59, 999)
-        : new Date(anio, mes, dia, 0, 0, 0, 0);
-    }
-
-    function parsearRangoFechas(ev) {
-      const inicio = parsearFechaISO(ev.fechaInicioISO, false);
-      const fin = parsearFechaISO(ev.fechaFinISO || ev.fechaInicioISO, true);
-      if (!inicio || !fin) return null;
-      return { inicio, fin };
-    }
-
-    function formatearRangoFechas(ev) {
-      const rango = parsearRangoFechas(ev);
-      if (!rango) return 'Fechas por confirmar';
-      const { inicio, fin } = rango;
-      const d1 = inicio.getDate();
-      const d2 = fin.getDate();
-      const m1 = MESES_NOMBRES[inicio.getMonth()];
-      const m2 = MESES_NOMBRES[fin.getMonth()];
-      const a1 = inicio.getFullYear();
-      const a2 = fin.getFullYear();
-
-      if (a1 === a2 && m1 === m2 && d1 === d2) return `${d1} ${m1} ${a1}`;
-      if (a1 === a2 && m1 === m2) return `${d1} - ${d2} ${m1} ${a1}`;
-      if (a1 === a2) return `${d1} ${m1} - ${d2} ${m2} ${a1}`;
-      return `${d1} ${m1} ${a1} - ${d2} ${m2} ${a2}`;
-    }
-
-    function obtenerCartelAuto(ev) {
-      const ruta = urlSegura(ev.cartel, true);
-      if (ruta !== '#') return ruta;
-      return IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
-    }
-
-    function obtenerFallback(ev) {
-      return IMAGENES_FALLBACK[ev.categoria] || IMAGENES_FALLBACK.comic;
-    }
-
-    function estiloCategoria(cat) {
-      return ESTILOS_CATEGORIA[cat] || ESTILOS_CATEGORIA.comic;
-    }
-
-    function esFechaConfirmada(ev) {
-      const est = String(ev.estado || 'CONFIRMADO').trim().toUpperCase();
-      return est === 'CONFIRMADO';
-    }
-
-    function textoEstadoFecha(ev) {
-      if (esFechaConfirmada(ev)) return 'CONFIRMADO';
-      const est = String(ev.estado || '').trim().toUpperCase();
-      if (est === 'ORIENTATIVO' || est === 'ESTIMADO' || est === 'APROXIMADO') return 'FECHAS ORIENTATIVAS';
-      return 'FECHAS PENDIENTES DE CONFIRMAR';
-    }
-
-    function claseEstadoBadge(ev) {
-      if (esFechaConfirmada(ev)) {
-        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-      }
-      return 'bg-amber-400/25 text-amber-800 dark:text-amber-200';
-    }
-
-    function etiquetaProvisional(ev, compacta) {
-      if (!ev.cartelProvisional) return '';
-      const texto = compacta ? 'Provisional' : 'Imagen provisional';
-      return `<span class="absolute bottom-1 left-1 right-1 text-[10px] font-bold text-center px-1 py-0.5 rounded bg-amber-400/95 text-stone-950 leading-tight shadow-sm pointer-events-none">${esc(texto)}</span>`;
-    }
-
-    function actualizarIconoTema() {
-      const esOscuro = document.documentElement.classList.contains('dark');
-      document.getElementById('iconoTema').textContent = esOscuro ? 'light_mode' : 'dark_mode';
-    }
-
-    function alternarTema() {
-      const esOscuro = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('lsf-theme', esOscuro ? 'dark' : 'light');
-      actualizarIconoTema();
-    }
-
-    function eventosEnFecha(anio, mes, dia) {
-      const f = new Date(anio, mes, dia, 12, 0, 0);
-      return eventos.filter(ev => {
-        const rango = parsearRangoFechas(ev);
-        return rango && f >= rango.inicio && f <= rango.fin;
-      });
-    }
-
-    function claveDia(anio, mes, dia) {
-      return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
-    }
-
-    function actualizarContadoresFavoritos() {
-      document.getElementById('navFavCount').textContent = String(favoritos.length);
-    }
-
-    function toggleFavorito(id) {
-      if (favoritos.includes(id)) favoritos = favoritos.filter(x => x !== id);
-      else favoritos.push(id);
-      localStorage.setItem('lsf-favoritos', JSON.stringify(favoritos));
-      actualizarContadoresFavoritos();
-      aplicarFiltros();
-      renderizarDesplegablesCalendario();
-    }
-
-    function alternarSoloFavoritos() {
-      soloFavoritos = !soloFavoritos;
-      const btn = document.getElementById('btnFavoritos');
-      btn.setAttribute('aria-pressed', String(soloFavoritos));
-      btn.classList.toggle('bg-rose-500', soloFavoritos);
-      btn.classList.toggle('text-white', soloFavoritos);
-      btn.classList.toggle('bg-surface-low', !soloFavoritos);
-      btn.classList.toggle('text-on-surface', !soloFavoritos);
-      aplicarFiltros();
-    }
-
-    function generarHtmlDetalleDesplegable(ev) {
-      const est = estiloCategoria(ev.categoria);
-      const img = obtenerCartelAuto(ev);
-      const fallback = obtenerFallback(ev);
-      const fechasTxt = formatearRangoFechas(ev);
-      const queryMapa = encodeURIComponent(`${ev.recinto}, ${ev.ciudad}, España`);
-      const urlMapa = `https://maps.google.com/maps?q=${queryMapa}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-      const urlWeb = urlSegura(ev.enlaceExterno, false);
-      const esFav = favoritos.includes(ev.id);
-
-      return `
-        <div class="expand-down pt-4 mt-4 border-t border-outline/50 space-y-4">
-          <div class="flex flex-col sm:flex-row gap-4">
-            <div class="relative w-full sm:w-36 h-48 shrink-0">
-              <img
-                src="${esc(img)}"
-                alt="Cartel de ${esc(ev.nombre)}"
-                width="144"
-                height="192"
-                loading="lazy"
-                data-fallback="${esc(fallback)}"
-                class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
-              />
-              ${etiquetaProvisional(ev, false)}
-            </div>
-            <div class="flex-1 min-w-0 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${claseEstadoBadge(ev)}">${esc(textoEstadoFecha(ev))}</span>
-              </div>
-              <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">${esc(ev.descripcion || 'Sin descripción adicional.')}</p>
-              <div class="text-xs space-y-1 text-on-surface-variant">
-                <div><strong class="text-on-surface">Fechas:</strong> ${esc(fechasTxt)}${!esFechaConfirmada(ev) ? ' <span class="text-amber-600 dark:text-amber-300 font-semibold">(orientativas / pendientes de confirmar)</span>' : ''}</div>
-                <div><strong class="text-on-surface">Lugar:</strong> ${esc(ev.recinto)} · ${esc(ev.ciudad)} (${esc(ev.comunidad)})</div>
-              </div>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${(Array.isArray(ev.badges) ? ev.badges : []).map(b => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant micro-border">${esc(b)}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-
-          ${panelInvitados(ev)}
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-on-surface-variant">
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">map</span>Ubicación</span>
-              <a href="https://www.google.com/maps/search/?api=1&query=${queryMapa}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">Abrir en Google Maps ↗</a>
-            </div>
-            <div class="w-full h-44 rounded-xl overflow-hidden micro-border bg-surface-low">
-              <iframe title="Mapa de ubicación de ${esc(ev.nombre)}" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${esc(urlMapa)}"></iframe>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 pt-1">
-            ${urlWeb !== '#' ? `
-              <a
-                href="${esc(urlWeb)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex-1 py-2.5 px-4 rounded-xl bg-stone-900 dark:bg-white text-white dark:text-stone-950 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
-              >
-                Web Oficial
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
-              </a>
-            ` : ''}
-            <a
-              href="evento.html?id=${encodeURIComponent(ev.id)}"
-              class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high text-on-surface micro-border inline-flex items-center gap-1 text-xs sm:text-sm font-semibold transition-colors"
-              title="Abrir ficha individual para compartir"
-            >
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
-              <span class="hidden sm:inline">Ficha</span>
-            </a>
-            <button
-              type="button"
-              data-action="fav"
-              data-id="${esc(ev.id)}"
-              aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}"
-              class="py-2.5 px-3.5 rounded-xl bg-surface-container hover:bg-surface-high micro-border flex items-center gap-1 text-xs font-semibold cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface'}"
-            >
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
-            </button>
-          </div>
+        <div id="contenedorEventos"></div>
+        <div class="surface empty" id="sinResultados" hidden>
+          <h2></h2>
+          <p></p>
+          <button class="pill primary" id="btnResetFiltros">
+            Ver todos los eventos
+          </button>
         </div>
-      `;
-    }
-
-    function activarFallbacksImagenes(raiz) {
-      raiz.querySelectorAll('img.lsf-img').forEach(img => {
-        img.addEventListener('error', function () {
-          const fb = this.dataset.fallback;
-          if (fb && this.src !== fb) this.src = fb;
-        }, { once: true });
-      });
-    }
-
-    function cambiarMesRelativo(delta) {
-      calMes += delta;
-      if (calMes < 0) { calMes = 11; calAnio--; }
-      if (calMes > 11) { calMes = 0; calAnio++; }
-      renderizarCalendario();
-    }
-
-    function irAlProximoEvento() {
-      const ahoraSinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-      const proximo = eventos.find(ev => {
-        const r = parsearRangoFechas(ev);
-        return r && r.fin >= ahoraSinHora;
-      }) || eventos[0];
-      if (proximo) {
-        const r = parsearRangoFechas(proximo);
-        if (r) {
-          calAnio = r.inicio.getFullYear();
-          calMes = r.inicio.getMonth();
-        }
-      }
-      renderizarCalendario();
-    }
-
-    function renderizarCalendario() {
-      document.getElementById('calMesTitulo').textContent = `${MESES_NOMBRES[calMes]} ${calAnio}`;
-      document.getElementById('calMesLabel').textContent = `${MESES_CORTOS[calMes]} ${calAnio}`;
-
-      const grid = document.getElementById('calGrid');
-      const primerDia = new Date(calAnio, calMes, 1);
-      const diasMes = new Date(calAnio, calMes + 1, 0).getDate();
-      const offset = (primerDia.getDay() + 6) % 7;
-
-      let html = '';
-      for (let i = 0; i < offset; i++) {
-        html += `<div class="min-h-[82px] sm:min-h-[104px] bg-surface-low/50 p-1.5" aria-hidden="true"></div>`;
-      }
-
-      for (let d = 1; d <= diasMes; d++) {
-        const evs = eventosEnFecha(calAnio, calMes, d);
-        const key = claveDia(calAnio, calMes, d);
-        const abierto = diasAbiertosCal.has(key);
-        const esHoy = (calAnio === hoy.getFullYear() && calMes === hoy.getMonth() && d === hoy.getDate());
-
-        if (evs.length > 0) {
-          const evPrincipal = evs[0];
-          const img = obtenerCartelAuto(evPrincipal);
-          const fallback = obtenerFallback(evPrincipal);
-
-          html += `
-            <button
-              type="button"
-              data-action="toggle-dia"
-              data-key="${esc(key)}"
-              aria-expanded="${abierto}"
-              aria-label="${d} de ${MESES_NOMBRES[calMes]}: ${evs.length} evento(s). ${abierto ? 'Ocultar' : 'Mostrar'}"
-              class="relative min-h-[82px] sm:min-h-[104px] text-left bg-surface-card hover:bg-surface-high/60 p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden cursor-pointer transition-all ${abierto ? 'ring-2 ring-inset ring-secondary bg-surface-high/50' : ''} ${esHoy ? 'ring-2 ring-inset ring-amber-400' : ''}"
-            >
-              <img
-                src="${esc(img)}"
-                alt=""
-                width="160"
-                height="104"
-                loading="lazy"
-                data-fallback="${esc(fallback)}"
-                class="lsf-img absolute inset-0 w-full h-full object-cover opacity-25 dark:opacity-35 pointer-events-none"
-              />
-              <div class="relative z-10 flex items-center justify-between gap-1">
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-surface-card/90 text-on-surface shadow-xs">${d}</span>
-                ${evs.length > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-stone-900 text-white">+${evs.length}</span>` : ''}
-              </div>
-              <div class="relative z-10 space-y-0.5 mt-1">
-                <div class="text-[10px] sm:text-[11px] font-bold text-on-surface leading-tight line-clamp-2 drop-shadow-xs">
-                  ${esc(evPrincipal.nombre)}
-                </div>
-                <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-secondary">
-                  ${abierto ? 'Ocultar ▲' : 'Ver ▼'}
-                </span>
-              </div>
-            </button>
-          `;
-        } else {
-          html += `
-            <div class="min-h-[82px] sm:min-h-[104px] bg-surface-card p-1.5 sm:p-2 ${esHoy ? 'ring-2 ring-inset ring-amber-400' : ''}">
-              <span class="text-xs font-medium text-on-surface-variant/70">${d}</span>
-            </div>
-          `;
-        }
-      }
-
-      grid.innerHTML = html;
-      activarFallbacksImagenes(grid);
-      renderizarDesplegablesCalendario();
-    }
-
-    function renderizarDesplegablesCalendario() {
-      const cont = document.getElementById('calDesplegables');
-      const btnCerrar = document.getElementById('btnCerrarDiasCal');
-      const claves = [...diasAbiertosCal].sort();
-      btnCerrar.classList.toggle('hidden', claves.length === 0);
-
-      if (claves.length === 0) {
-        cont.innerHTML = '';
-        return;
-      }
-
-      cont.innerHTML = claves.map(key => {
-        const [a, m, d] = key.split('-').map(Number);
-        const evs = eventosEnFecha(a, m - 1, d);
-        if (evs.length === 0) return '';
-
-        return `
-          <div class="expand-down p-4 sm:p-6 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-secondary text-[20px]" aria-hidden="true">event_available</span>
-                <h3 class="text-sm sm:text-base font-bold text-on-surface">
-                  ${d} de ${MESES_NOMBRES[m - 1]} de ${a}
-                  <span class="text-xs font-normal text-on-surface-variant ml-1">(${evs.length} ${evs.length === 1 ? 'evento' : 'eventos'})</span>
-                </h3>
-              </div>
-              <button type="button" data-action="toggle-dia" data-key="${esc(key)}" class="px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-high text-xs font-semibold text-on-surface-variant hover:text-on-surface micro-border cursor-pointer">
-                Cerrar ▲
-              </button>
-            </div>
-
-            <div class="space-y-3">
-              ${evs.map(ev => {
-                const est = estiloCategoria(ev.categoria);
-                const img = obtenerCartelAuto(ev);
-                const fallback = obtenerFallback(ev);
-                const abierto = eventosCalExpandidosIds.has(`${key}__${ev.id}`);
-
-                return `
-                  <article class="bg-surface-card rounded-2xl micro-border p-4 transition-all">
-                    <button
-                      type="button"
-                      data-action="toggle-ev-cal"
-                      data-key="${esc(key)}"
-                      data-id="${esc(ev.id)}"
-                      aria-expanded="${abierto}"
-                      class="w-full text-left flex items-center gap-3.5 cursor-pointer"
-                    >
-                      <div class="relative w-14 h-16 shrink-0">
-                        <img
-                          src="${esc(img)}"
-                          alt="Cartel de ${esc(ev.nombre)}"
-                          width="56"
-                          height="64"
-                          loading="lazy"
-                          data-fallback="${esc(fallback)}"
-                          class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
-                        />
-                        ${etiquetaProvisional(ev, true)}
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <h4 class="font-bold text-sm sm:text-base text-on-surface truncate">${esc(ev.nombre)}</h4>
-                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
-                        </div>
-                        <p class="text-xs text-on-surface-variant mt-0.5 truncate">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
-                        <p class="text-xs font-semibold ${esFechaConfirmada(ev) ? 'text-secondary' : 'text-amber-600 dark:text-amber-300'} mt-0.5">${esc(formatearRangoFechas(ev))}${!esFechaConfirmada(ev) ? ' · Orientativa' : ''}</p>
-                      </div>
-                      <span class="text-xs font-semibold text-on-surface-variant shrink-0 flex items-center gap-0.5">
-                        ${abierto ? 'Menos' : 'Ficha'}
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${abierto ? 'expand_less' : 'expand_more'}</span>
-                      </span>
-                    </button>
-                    ${abierto ? generarHtmlDetalleDesplegable(ev) : ''}
-                  </article>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      activarFallbacksImagenes(cont);
-    }
-
-    function actualizarBotonContraerTodos() {
-      const btn = document.getElementById('btnContraerTodos');
-      const num = document.getElementById('numAbiertos');
-      num.textContent = String(eventosExpandidosIds.size);
-      btn.classList.toggle('hidden', eventosExpandidosIds.size === 0);
-    }
-
-    function cambiarVista(vista) {
-      vistaActual = vista;
-      const cont = document.getElementById('contenedorEventos');
-      const btnGrid = document.getElementById('btnVistaGrid');
-      const btnLista = document.getElementById('btnVistaLista');
-
-      if (vista === 'grid') {
-        cont.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch';
-        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer';
-        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer';
-      } else {
-        cont.className = 'flex flex-col gap-3';
-        btnLista.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center bg-surface-card text-on-surface shadow-sm cursor-pointer';
-        btnGrid.className = 'px-2.5 py-1.5 rounded-lg text-sm font-medium flex items-center text-on-surface-variant hover:text-on-surface cursor-pointer';
-      }
-      aplicarFiltros();
-    }
-
-    function resetearFiltros() {
-      document.getElementById('inputBuscar').value = '';
-      if (soloFavoritos) alternarSoloFavoritos();
-      else aplicarFiltros();
-    }
-
-    function aplicarFiltros() {
-      const q = textoBusqueda(document.getElementById('inputBuscar').value);
-      const filtrados = eventos.filter(ev =>
-        (!soloFavoritos || favoritos.includes(ev.id)) &&
-        (!q || textoBusqueda(ev.nombre).includes(q))
-      );
-      renderizarEventos(filtrados);
-    }
-
-    function renderizarEventos(lista) {
-      const cont = document.getElementById('contenedorEventos');
-      const vacio = document.getElementById('sinResultados');
-
-      if (!lista.length) {
-        cont.innerHTML = '';
-        vacio.classList.remove('hidden');
-        return;
-      }
-
-      vacio.classList.add('hidden');
-      cont.innerHTML = lista.map(ev => {
-        const est = estiloCategoria(ev.categoria);
-        const img = obtenerCartelAuto(ev);
-        const fallback = obtenerFallback(ev);
-        const esFav = favoritos.includes(ev.id);
-        const abierto = eventosExpandidosIds.has(ev.id);
-        const urlWeb = urlSegura(ev.enlaceExterno, false);
-        const spanClase = (vistaActual === 'grid' && abierto) ? 'md:col-span-2 lg:col-span-3' : '';
-
-        return `
-          <article id="card-${esc(ev.id)}" class="lsf-card rounded-2xl p-4 sm:p-5 transition-all flex flex-col h-full ${spanClase} ${abierto ? 'ring-1 ring-secondary/50' : ''}">
-            <div class="flex items-start gap-4 flex-1">
-              <button
-                type="button"
-                data-action="toggle-ev"
-                data-id="${esc(ev.id)}"
-                aria-expanded="${abierto}"
-                class="relative w-16 h-20 sm:w-20 sm:h-24 shrink-0 cursor-pointer"
-              >
-                <img
-                  src="${esc(img)}"
-                  alt="Cartel de ${esc(ev.nombre)}"
-                  width="80"
-                  height="96"
-                  loading="lazy"
-                  data-fallback="${esc(fallback)}"
-                  class="lsf-img w-full h-full object-cover rounded-xl micro-border bg-surface-low"
-                />
-                ${etiquetaProvisional(ev, true)}
-              </button>
-              <div class="flex-1 min-w-0 flex flex-col h-full gap-1">
-                <div class="flex items-start justify-between gap-2">
-                  <button
-                    type="button"
-                    data-action="toggle-ev"
-                    data-id="${esc(ev.id)}"
-                    aria-expanded="${abierto}"
-                    class="text-left font-bold text-on-surface text-sm sm:text-base leading-snug cursor-pointer"
-                  >${esc(ev.nombre)}</button>
-                  <button
-                    type="button"
-                    data-action="fav"
-                    data-id="${esc(ev.id)}"
-                    aria-label="${esFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}"
-                    class="shrink-0 -mt-1 -mr-1 p-1.5 rounded-lg hover:bg-surface-high transition-colors cursor-pointer ${esFav ? 'text-rose-500' : 'text-on-surface-variant hover:text-rose-500'}"
-                  >
-                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: 'FILL' ${esFav ? 1 : 0}">favorite</span>
-                  </button>
-                </div>
-
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${est.pill}">${esc(est.etiqueta)}</span>
-                  <span class="text-xs font-semibold ${esFechaConfirmada(ev) ? 'text-secondary' : 'text-amber-600 dark:text-amber-300'}">${esc(formatearRangoFechas(ev))}${!esFechaConfirmada(ev) ? ' · Orientativa' : ''}</span>
-                </div>
-
-                <p class="text-xs text-on-surface-variant truncate pt-0.5">📍 ${esc(ev.recinto)} · ${esc(ev.ciudad)}</p>
-
-                <div class="flex items-center justify-between pt-2 mt-auto">
-                  <button
-                    type="button"
-                    data-action="toggle-ev"
-                    data-id="${esc(ev.id)}"
-                    aria-expanded="${abierto}"
-                    class="text-xs font-semibold text-on-surface-variant flex items-center gap-0.5 cursor-pointer"
-                  >
-                    ${abierto ? 'Contraer ficha' : 'Desplegar ficha'}
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${abierto ? 'expand_less' : 'expand_more'}</span>
-                  </button>
-                  ${urlWeb !== '#' ? `<a href="${esc(urlWeb)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-primary hover:underline">Web ↗</a>` : ''}
-                </div>
-              </div>
-            </div>
-
-            ${abierto ? generarHtmlDetalleDesplegable(ev) : ''}
-          </article>
-        `;
-      }).join('');
-
-      activarFallbacksImagenes(cont);
-    }
-
-    function actualizarTotales() {
-      const comunidades = new Set(eventos.map(e => e.comunidad).filter(Boolean));
-      document.getElementById('contadorEventos').textContent = String(eventos.length);
-      document.getElementById('contadorComunidades').textContent = String(comunidades.size);
-    }
-
-    function vincularEventosUI() {
-      document.getElementById('btnTema').addEventListener('click', alternarTema);
-      document.getElementById('btnNavFavoritos').addEventListener('click', alternarSoloFavoritos);
-      document.getElementById('btnFavoritos').addEventListener('click', alternarSoloFavoritos);
-      document.getElementById('btnProximoEvento').addEventListener('click', irAlProximoEvento);
-      document.getElementById('btnCerrarDiasCal').addEventListener('click', () => {
-        diasAbiertosCal.clear();
-        eventosCalExpandidosIds.clear();
-        renderizarCalendario();
-      });
-      document.getElementById('btnMesPrev').addEventListener('click', () => cambiarMesRelativo(-1));
-      document.getElementById('btnMesNext').addEventListener('click', () => cambiarMesRelativo(1));
-      document.getElementById('btnContraerTodos').addEventListener('click', () => {
-        eventosExpandidosIds.clear();
-        actualizarBotonContraerTodos();
-        aplicarFiltros();
-      });
-      document.getElementById('btnVistaGrid').addEventListener('click', () => cambiarVista('grid'));
-      document.getElementById('btnVistaLista').addEventListener('click', () => cambiarVista('compact'));
-      document.getElementById('btnResetFiltros').addEventListener('click', resetearFiltros);
-      document.getElementById('inputBuscar').addEventListener('input', aplicarFiltros);
-
-      document.body.addEventListener('click', (e) => {
-        const el = e.target.closest('[data-action]');
-        if (!el) return;
-        const accion = el.dataset.action;
-        if (accion === 'toggle-dia') {
-          const key = el.dataset.key;
-          if (diasAbiertosCal.has(key)) diasAbiertosCal.delete(key);
-          else diasAbiertosCal.add(key);
-          renderizarCalendario();
-        } else if (accion === 'toggle-ev-cal') {
-          const k = `${el.dataset.key}__${el.dataset.id}`;
-          if (eventosCalExpandidosIds.has(k)) eventosCalExpandidosIds.delete(k);
-          else eventosCalExpandidosIds.add(k);
-          renderizarDesplegablesCalendario();
-        } else if (accion === 'toggle-ev') {
-          const id = el.dataset.id;
-          if (eventosExpandidosIds.has(id)) eventosExpandidosIds.delete(id);
-          else eventosExpandidosIds.add(id);
-          actualizarBotonContraerTodos();
-          aplicarFiltros();
-        } else if (accion === 'fav') {
-          toggleFavorito(el.dataset.id);
-        }
-      });
-    }
-
-    async function cargarEventos() {
-      const badge = document.getElementById('estadoFuente');
-      try {
-        const resp = await fetch(URL_EVENTOS);
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
-        if (!Array.isArray(data)) throw new Error('Formato inesperado');
-        eventos = data.filter(ev => parsearRangoFechas(ev) !== null);
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>Agenda cargada';
-      } catch (err) {
-        eventos = [];
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span>Error al cargar datos';
-        document.getElementById('sinResultados').classList.remove('hidden');
-        document.getElementById('sinResultados').querySelector('p').textContent = 'No se pudieron cargar los eventos. Recarga la página en unos segundos.';
-      }
-
-      eventos.sort((a, b) => parsearRangoFechas(a).inicio - parsearRangoFechas(b).inicio);
-      actualizarTotales();
-      actualizarContadoresFavoritos();
-      renderizarCalendario();
-      aplicarFiltros();
-    }
-
-    actualizarIconoTema();
-    vincularEventosUI();
-    cargarEventos();
-  </script>
-</body>
+        <details class="surface premium">
+          <summary data-icon="lock">Buscar invitados, obras y sagas</summary>
+          <p>
+            El pasaporte Beta y Premium permite buscar por artista, obra o saga
+            y comprobar si tienes piezas para llevar a una convención.
+          </p>
+          <a href="pasaporte.html#firmas">Ir al pasaporte →</a>
+        </details>
+      </section>
+    </main>
+    <footer class="frame">
+      <span>La Senda Friki · España y Andorra</span
+      ><a
+        href="https://github.com/lacantinadetatooine/la-senda-friki"
+        target="_blank"
+        rel="noopener noreferrer"
+        >GitHub</a
+      >
+    </footer>
+  </body>
 </html>
