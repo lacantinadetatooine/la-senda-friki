@@ -6,7 +6,7 @@ export const formatos = {
       [0, 0.24],
       [0.86, 1],
     ],
-    guia: "Nombre arriba y crédito al pie. Deja los cuatro bordes dentro del marco.",
+    guia: "Incluye toda la carta. En One Piece deja visibles el borde derecho y el código inferior.",
   },
   comic: {
     ratio: 0.65,

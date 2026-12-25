@@ -65,3 +65,40 @@ XY8 63 y 159 de [Pokémon TCG](https://images.pokemontcg.io/xy8/63.png)
 y portadas de Penguin Random House con ISBN 9781401294052, 9781401207526,
 9781401245252 y 9781401208417. El reconocimiento visual y la lectura del texto
 son vías alternativas. La selección de la zona del título conserva la imagen completa.
+
+## Lector 21 del Pasaporte
+
+La comparación se ejecuta en el navegador. Los catálogos se descargan del
+propio sitio cuando se necesitan. Las imágenes de cámara y los textos leídos
+no se envían a los proveedores. La búsqueda manual también es local.
+
+- `artistas.json` contiene 3.969 impresiones de One Piece con nombres y
+  créditos de [Limitless](https://onepiece.limitlesstcg.com/cards/OP01?display=full).
+  Se mantienen los nombres de OPTCG API cuando coinciden. El identificador de
+  la imagen, sin el sufijo de idioma, distingue las ilustraciones alternativas.
+  Hay 3.009 créditos y 960 entradas sin artista en esta copia. Un código como
+  OP01-025 puede corresponder a varias ilustraciones.
+- El apartado `sw` usa 7.672 filas con título en castellano de
+  [Team Zura](https://github.com/Team-Zura/swu-cards-json) y la referencia
+  IC27 102 de [SWU-DB](https://api.swu-db.com/cards/ic27). Las columnas son
+  colección, número, título, artista y subtítulo. El catálogo anterior conserva
+  los nombres en inglés. Un crédito vacío o ambiguo deja libre la firma.
+- `huellas.json` enumera identificadores y número de puntos. En ese mismo
+  orden, cada punto de `huellas.bin` ocupa 36 bytes en little-endian, con dos
+  coordenadas de 16 bits y 32 bytes de descriptor. Las referencias provienen de
+  [ImagesOnePieceTCG](https://github.com/bountycards/ImagesOnePieceTCG),
+  OPTCG API y SWU-DB (ASH 153, LOF 010 y 1014 en cara de unidad e IC27 102).
+  El índice cubre 2.118 ilustraciones de One Piece, además de esas cuatro de
+  Unlimited. El resto de los patrones se mantiene en los archivos anteriores.
+- Para reproducir las huellas se toman los primeros 72 resultados de
+  `puntos(imagen, 300, true)` en Chromium. Se descartan los detalles comunes
+  a siete o más puntos del lote, contando el propio punto, a tres píxeles
+  o menos por eje y distancia de Hamming inferior a 62. Se excluyen las
+  imágenes con menos de diez puntos restantes. Así se reduce el efecto de
+  marcos y marcas de agua repetidas. La coincidencia final requiere puntos
+  distribuidos en la ilustración y ventaja sobre la segunda candidata.
+
+Los índices son instantáneas de cobertura parcial. El reconocimiento de la
+ilustración no cambia la selección personal de carta normal o especial.
+Para repetir la lectura de una pieza guardada se abre su ficha y se pulsa
+«Volver a leer la foto». Hay que guardar los cambios para conservarlos.

@@ -1,5 +1,5 @@
 import { frontalFunko } from "./fichas-funko.mjs";
-import { formatos } from "./encuadre.mjs?v=18";
+import { formatos } from "./encuadre.mjs?v=21";
 import { normal } from "./coincidencias.mjs";
 
 import subtitulos from "./subtitulos-swu.mjs";
@@ -175,7 +175,7 @@ export function extraer(lineas, perfiles = [], formato = "") {
         l.text.length <= 75 &&
         (normal(l.text).replace(/\s/g, "").length >= 4 ||
           /^(?:up|it|h2o|eva|rio)$/i.test(l.text)) &&
-        !/^(?:star wars|marvel|dc comics|pokemon|magic the gathering|unidad lider|terrestre|unit|space|ground|leader|event|cover|coming|soon|trainer|entrenador)$/i.test(
+        !/^(?:star wars|marvel|dc comics|pokemon|magic the gathering|unidad lider|unidad|espacial|evento|mejora|character|one piece|terrestre|unit|space|ground|leader|event|cover|coming|soon|trainer|entrenador)$/i.test(
           normal(l.text),
         ) &&
         !/^\d+[.)]\s/.test(l.text) &&
@@ -364,6 +364,12 @@ export async function leer(imagen, signal, progreso, formato = "") {
       await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SINGLE_LINE });
       for (const [x, y, w, h, clara] of [
         [0.092, 0.867, 0.816, 0.055, true],
+        // Referencia de One Piece y crédito al pie de Unlimited.
+        [0.746, 0.932, 0.144, 0.026, true],
+        [0.095, 0.945, 0.3, 0.023, true],
+        [0.735, 0.944, 0.215, 0.027, true],
+        [0.17, 0.063, 0.757, 0.046, false],
+        [0.21, 0.115, 0.68, 0.02, false],
         [0.125, 0.03, 0.58, 0.066, false],
       ]) {
         signal.throwIfAborted();
@@ -393,7 +399,7 @@ export async function leer(imagen, signal, progreso, formato = "") {
           d = pix.data;
         for (let i = 0; i < d.length; i += 4) {
           const tinta = clara
-            ? d[i] > 195 && d[i + 1] > 145
+            ? d[i] > 155 && d[i + 1] > 135
             : d[i] + d[i + 1] * 2 + d[i + 2] < 390;
           d[i] = d[i + 1] = d[i + 2] = tinta ? 0 : 255;
         }

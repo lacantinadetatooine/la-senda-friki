@@ -317,3 +317,79 @@ test("Pokémon V requiere datos del encabezado y del pie", () => {
   assert.equal(carta.titulo, "Victini V");
   assert.equal(carta.firma, "");
 });
+
+import {
+  reconocerEdicion,
+  porIlustracion,
+  sugerencias,
+} from "../pasaporte/artistas.mjs";
+const datos = JSON.parse(
+  readFileSync(new URL("../pasaporte/artistas.json", import.meta.url)),
+);
+const edicion = (...ls) => reconocerEdicion(ls, datos);
+test("Unlimited en español distingue títulos, ilustraciones y créditos", () => {
+  const jefe = edicion(linea("JEFE VERDE", 0.08));
+  assert.equal(jefe.obra, "Star Wars");
+  assert.equal(jefe.firma, "Renato Roldan");
+  const nombre = linea("LA TERCERA HERMANA", 0.08);
+  assert.equal(edicion(nombre).firma, "");
+  assert.equal(
+    edicion(nombre, linea("LOF • ES R 010/264", 0.95)).firma,
+    "Johnny Morrow",
+  );
+  assert.equal(
+    edicion(nombre, linea("RENAUD SCHEIDT", 0.96)).firma,
+    "Renaud Scheidt",
+  );
+  assert.equal(porIlustracion("LOF-010-b", datos).firma, "Johnny Morrow");
+  assert.equal(porIlustracion("LOF-1014-b", datos).firma, "Renaud Scheidt");
+  assert.equal(edicion(linea("Jefe Verde", 0.59)), null);
+});
+test("One Piece lee el código y la banda de nombre sin asignar créditos entre versiones", () => {
+  const codigo = linea("0P01-OO7", 0.945);
+  assert.equal(edicion(codigo).firma, "kankurou");
+  assert.equal(
+    edicion(linea("CHARACTER", 0.8), linea("CARIBOU", 0.88)).firma,
+    "",
+  );
+  assert.equal(edicion(linea("OP01-120", 0.96)).firma, "");
+  assert.equal(edicion(linea("OP01-003", 0.96)).titulo, "Monkey D. Luffy");
+  assert.equal(porIlustracion("OP01-003", datos).firma, "");
+  assert.equal(porIlustracion("OP01-120", datos).firma, "Makitoshi");
+  assert.equal(porIlustracion("OP01-025_p1", datos).firma, "AKIRA EGAWA");
+  assert.equal(edicion(linea("OP01-007", 0.2)), null);
+  assert.equal(
+    edicion(linea("OP01-007", 0.95), linea("Roronoa Zoro", 0.89)),
+    null,
+  );
+  assert.ok(
+    sugerencias("OP01025", datos).some((x) => x.firma === "AKIRA EGAWA"),
+  );
+  assert.equal(sugerencias("jefe verde", datos)[0].firma, "Renato Roldan");
+});
+test("Un fragmento del título necesita evidencias en el pie", () => {
+  const cabecera = [linea("EVENTO", 0.035), linea("DESCARGA MAS", 0.075)];
+  assert.equal(edicion(...cabecera), null);
+  assert.equal(
+    edicion(...cabecera, linea("FRANCOS CANNELS", 0.95)).titulo,
+    "Descarga masiva",
+  );
+  assert.equal(edicion(linea("SEC EN R 105", 0.95)), null);
+});
+test("Cada huella ocupa los bytes esperados y tiene ficha en el catálogo", () => {
+  const ids = JSON.parse(
+    readFileSync(new URL("../pasaporte/huellas.json", import.meta.url)),
+  );
+  const bin = readFileSync(
+    new URL("../pasaporte/huellas.bin", import.meta.url),
+  );
+  assert.equal(new Set(ids.map(([id]) => id)).size, ids.length);
+  assert.equal(
+    bin.length,
+    ids.reduce((n, [id, k]) => {
+      assert.ok(porIlustracion(id, datos)?.titulo, id);
+      assert.ok(k >= 10 && k <= 72);
+      return n + k * 36;
+    }, 0),
+  );
+});

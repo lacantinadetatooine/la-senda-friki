@@ -1,4 +1,4 @@
-import { formatos, calcular, evaluar } from "./encuadre.mjs?v=18";
+import { formatos, calcular, evaluar } from "./encuadre.mjs?v=21";
 const $ = (id) => document.getElementById(id);
 export function crearVisor(alCapturar, confirmarFormato) {
   const modal = $("visor"),
@@ -33,6 +33,7 @@ export function crearVisor(alCapturar, confirmarFormato) {
     anterior = null;
     desde = 0;
     marco.classList.remove("listo");
+    $("avanceFoto").hidden = true;
   };
   function estado(mensaje, ok = false) {
     const el = $("consejoFoto");
@@ -161,17 +162,22 @@ export function crearVisor(alCapturar, confirmarFormato) {
     );
     anterior = gris;
     if (aviso || arrastre) {
+      $("avanceFoto").hidden = true;
       desde = 0;
       estado(aviso || "Centra la pieza.");
       return;
     }
     if (!auto.checked) {
+      $("avanceFoto").hidden = true;
       estado("Buen encuadre. Pulsa «Hacer foto».", true);
       return;
     }
     if (!desde) desde = t;
-    estado("Mantén el móvil quieto. Capturando…", true);
-    if (t - desde >= 1300) capturar();
+    const avance = Math.min(1, (t - desde) / 1000);
+    $("avanceFoto").hidden = false;
+    $("avanceFoto").style.transform = "scaleX(" + avance + ")";
+    estado("¡Quieto! Foto automática en 1 segundo…", true);
+    if (avance >= 1) capturar();
   }
   async function abrir(tipo, imagen = null, titulo = false) {
     if (modal.open) return;
