@@ -32,12 +32,6 @@ let api,
   editorId = 0;
 let ocupado = false,
   leyendo = false;
-try {
-  document.documentElement.classList.toggle(
-    "dark",
-    localStorage.getItem("lsf-theme") === "dark",
-  );
-} catch {}
 function aviso(texto = "", error = false) {
   const a = $("alerta");
   (
@@ -123,7 +117,14 @@ function limpiar() {
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   for (const id of ["pieza", "auth", "perfil", "canjear"]) $(id).reset();
   for (const id of ["lista", "opciones"]) $(id).replaceChildren();
-  for (const id of ["correo", "vigencia", "saludo", "recuento", "plan"])
+  for (const id of [
+    "correo",
+    "vigencia",
+    "saludo",
+    "recuento",
+    "plan",
+    "planMochila",
+  ])
     txt(id, "");
   $("confirmarBorrado").value = "";
   $("foto").removeAttribute("src");
@@ -205,6 +206,7 @@ function cabecera() {
     "plan",
     { beta: "Beta", premium: "Premium", gratis: "Gratis" }[perfil.plan],
   );
+  txt("planMochila", "Pasaporte · " + $("plan").textContent);
   show("bloqueado", !activo());
   show("secciones", activo());
   show("coleccion", activo() && seccion === "coleccion");
@@ -744,7 +746,7 @@ async function arranque() {
   if (data.session) await iniciar();
   else acceso();
 }
-let seccion = "coleccion",
+let seccion = location.hash === "#firmas" ? "firmas" : "coleccion",
   cruces = [],
   preparadas = new Set(),
   hoy = "",
@@ -768,7 +770,7 @@ function cerrarFirmas() {
   txt("faltan", "");
   txt("totalFirmas", "");
   txt("avisoFirmas", "");
-  txt("misFirmas", "Firmas");
+  contadorFirmas(0);
   txt("miMochila", "Mochila");
   for (const id of ["firmas", "mochila", "coleccion", "secciones"])
     show(id, false);
@@ -799,7 +801,12 @@ async function obtenerFirmas(n) {
       sel.add(new Option(e.nombre, e.id));
   if (cruces.some((r) => r.evento.id === anterior)) sel.value = anterior;
   const conCruce = cruces.filter((r) => r.coincidencias.length).length;
-  txt("misFirmas", conCruce ? "Firmas · " + conCruce : "Firmas");
+  contadorFirmas(conCruce);
+}
+function contadorFirmas(n) {
+  $("misFirmas").replaceChildren();
+  $("misFirmas").insertAdjacentHTML("afterbegin", Senda.icon("pen"));
+  $("misFirmas").append(n ? "Firmas · " + n : "Firmas");
 }
 const fechaCorta = (iso) =>
   new Intl.DateTimeFormat("es-ES", {
@@ -962,6 +969,13 @@ function pintarMochila() {
         el("strong", p.titulo),
         el("small", p.firma || clases[p.tipo][0]),
       );
+      detalles.append(
+        el(
+          "small",
+          check.checked ? "Preparada" : "Por preparar",
+          "estado-pieza",
+        ),
+      );
       label.append(check, detalles);
       check.onchange = () => {
         if (ocupado) {
@@ -1015,6 +1029,7 @@ for (const [panel, id] of Object.entries(secciones))
   $(id).onclick = () => {
     aviso();
     mostrarSeccion(panel);
+    window.scrollTo(0, 0);
   };
 $("soloFaltan").onchange = pintarMochila;
 $("buscarPiezas").onclick = () => mostrarSeccion("coleccion");
