@@ -13,7 +13,9 @@ export function conEdicion(f, datos, lineas = []) {
     titulo = clave(f.titulo);
   const filas = op
     ? Object.entries(datos.op)
-        .filter(([, [t]]) => clave(t) === titulo)
+        .filter(
+          ([id, [t]]) => clave(t) === titulo && (!f.codigo || id === f.codigo),
+        )
         .map(([id, [, firma]]) => [id.split("-")[0], id, firma])
     : datos.sw
         .filter(

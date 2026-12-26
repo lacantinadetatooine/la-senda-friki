@@ -1,8 +1,9 @@
+import { cargarSWU, versionesSWU } from "./swu.mjs?v=23";
 import { normal } from "./coincidencias.mjs";
-import { autor, juego, varianteCarta } from "./coleccion.mjs?v=26";
+import { autor, juego, varianteCarta } from "./coleccion.mjs?v=29";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic } from "./magic.mjs?v=23";
-import { resolverFicha } from "./mercado.mjs?v=27";
+import { resolverFicha } from "./mercado.mjs?v=29";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
 const indices = new WeakMap();
@@ -29,7 +30,7 @@ export function admitePrecio(p) {
     !p.mercado &&
     !p.swu &&
     !!clave(p.titulo) &&
-    ["Magic", "One Piece"].includes(juego(p))
+    ["Magic", "One Piece", "Star Wars Unlimited"].includes(juego(p))
   );
 }
 
@@ -81,11 +82,53 @@ export function basicaOP(filas, id) {
   // Algunas tiradas solo existen en foil, incluso con el arte original.
   return opciones.length === 1 ? opciones[0] : null;
 }
+// El OCR puede devolver el nombre inglés del set y el catálogo, el español.
+// Mantener las variantes de la misma ficha disponibles para la elección manual.
+export function catalogoSWU(p, indice, sets) {
+  const edicion = clave(p.obra?.split("·").slice(1).join("·"));
+  const artista = clave(autor(p));
+  const filas = versionesSWU({ titulo: p.titulo, sub: p.sub }, indice);
+  if (!filas.length) return {};
+  const versiones = async () => filas;
+  let candidatas = filas.filter(
+    (f) =>
+      (!edicion ||
+        [f.set, f.coleccion, sets?.[f.set]].some(
+          (s) => clave(s) === edicion,
+        )) &&
+      (!p.sub || clave(p.sub) === clave(f.sub)) &&
+      f.normal === (varianteCarta(p) === "normal"),
+  );
+  const acreditadas = candidatas.filter(
+    (f) => artista && clave(f.firma) === artista,
+  );
+  if (
+    acreditadas.length ||
+    p.autor?.trim() ||
+    (artista && filas.some((f) => clave(f.firma) === artista))
+  )
+    candidatas = acreditadas;
+  if (candidatas.length !== 1) return { versiones };
+  return { f: candidatas[0], versiones };
+}
+
 export async function cotizarFoto(p, identificar) {
+  if (juego(p) === "Star Wars Unlimited") {
+    const [indice, artistas] = await Promise.all([
+      cargarSWU(),
+      cargarArtistas(),
+    ]);
+    if (!indice) throw Error("Catálogo no disponible");
+    return catalogoSWU(p, indice, artistas?.sets);
+  }
   const op = juego(p) === "One Piece";
   const datos = await (op ? cargarArtistas() : cargarMagic());
   if (!datos) throw Error("Catálogo no disponible");
-  const ids = referencias(p, datos);
+  const codigo =
+    op && datos.op[p.codigo] && clave(datos.op[p.codigo][0]) === clave(p.titulo)
+      ? p.codigo
+      : "";
+  const ids = codigo ? [codigo.split("_")[0]] : referencias(p, datos);
   if (!ids.length) return {};
   const consultar = (id) => resolverFicha({ juego: op ? "op" : "mtg", id });
   // Evitar consultas masivas para nombres comunes. Las alternativas solo
@@ -94,7 +137,8 @@ export async function cotizarFoto(p, identificar) {
     ids.length <= 12
       ? async () => (await Promise.all(ids.map(consultar))).flat()
       : null;
-  if (varianteCarta(p) === "especial") return { versiones };
+  if (varianteCarta(p) === "especial" || codigo.includes("_"))
+    return { versiones };
   let id = ids[0];
   if (op && ids.length > 1) {
     const codigo = await identificar?.(ids);
@@ -126,5 +170,10 @@ export async function cotizarFoto(p, identificar) {
   }
   const filas = await consultar(id);
   const f = op ? basicaOP(filas, id) : filas.find((f) => f.normal);
-  return { f, versiones };
+  // Una estimación del precio básico no basta para cambiar la ilustración.
+  const artista = clave(autor(p));
+  const soloPrecio = op
+    ? !!artista && clave(datos.op[id]?.[1]) !== artista
+    : ids.length > 1 || (!!artista && clave(f?.firma) !== artista);
+  return { f, versiones, soloPrecio };
 }

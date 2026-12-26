@@ -208,3 +208,27 @@ impresión se muestran las alternativas de esa carta.
   anverso, aunque los metadatos de la web repiten el nombre de la normal.
   En HMW 004, 276 y 786 se toma la cara de La Estrella de la Muerte, con
   Stephen Zavala en las dos primeras y Andre Mealha en la última.
+
+## Reconocimiento y miniaturas del Pasaporte 29
+
+Se añaden 1.636 huellas de One Piece a partir de las imágenes de Bandai.
+Para las referencias de `artistas.json` ausentes del índice anterior, se
+consulta `https://en.onepiece-cardgame.com/images/cardlist/card/{id}.png`
+y, si falta el archivo, el mismo directorio en `asia-en.onepiece-cardgame.com`.
+Se toman hasta 48 puntos de `puntos(imagen, 300, true)` en Chromium,
+con el mismo formato binario y un mínimo de diez puntos. El índice resultante
+cubre 3.955 de las 3.977 referencias de One Piece registradas. Las 22 que
+faltan corresponden a ilustraciones alternativas. Las imágenes se mantienen
+en los servidores de origen.
+
+El lector conserva el código de la ilustración hasta consultar la edición.
+Por ejemplo, OP18-049 de Misa Matoki tiene un dibujo distinto al de
+OP18-049_p1 de Sunohara. El dibujo por sí solo no confirma el acabado.
+Si la edición es dudosa, se puede escoger en el selector.
+
+Cuando se carga la imagen de catálogo de una nueva carta sin firmar y
+se guarda la referencia, la foto capturada no se sube. Al mostrar una
+pieza antigua, la foto guardada sigue disponible para comparar o si falla
+la imagen externa. Se da prioridad a la foto propia si está firmada.
+La comprobación de duplicados consulta la lista de la cuenta sin descargar
+sus fotos. Una segunda copia requiere confirmación.

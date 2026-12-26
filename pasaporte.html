@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=26" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=29" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=28"></script>
+    <script type="module" src="pasaporte/app.js?v=29"></script>
   </head>
   <body>
     <header class="topbar">
@@ -694,13 +694,14 @@
               <li>One Piece · enlace de la imagen de Bandai o búsqueda oficial por código.</li>
               <li>TCGplayer · enlace de producto de SWU, One Piece o Magic.</li>
             </ul>
-            <p>Con una foto de One Piece o Magic buscamos el precio de la versión normal por título, colección e ilustrador. Si tienes una especial, elige su edición en «Ver versiones».</p>
+            <p>Buscamos la imagen y el precio de la carta por título, colección e ilustrador. Usamos la versión normal por defecto. Si tienes una especial, elige su edición en «Ver versiones».</p>
             <p>Los precios son orientativos. El idioma, la conservación, la firma y los gastos de envío pueden cambiar el precio final.</p>
           </details>
           <p id="avisoSWU" class="peque" role="status"></p>
         </div>
         <div class="fotos">
           <div class="marco">
+            <img id="fotoCatalogo" hidden referrerpolicy="no-referrer" alt="Carta del catálogo" />
             <img id="foto" hidden alt="Foto de la pieza" /><svg
               aria-hidden="true"
               class="lucide lucide-image"
@@ -777,6 +778,10 @@
             />
             <input hidden id="archivo" type="file" accept="image/*" />
           </div>
+        </div>
+        <div id="vistaCatalogo" hidden>
+          <span id="infoCatalogo"></span>
+          <button type="button" class="enlace" id="compararFoto">Ver mi foto</button>
         </div>
         <div id="fuenteSWU" hidden>
           <button type="button" id="ampliarSWU">Ampliar carta</button>
