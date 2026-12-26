@@ -188,9 +188,17 @@ function opcionesOP(d, id, artistas) {
         normal: !especial,
         firma: creditos.size === 1 ? [...creditos][0] || "" : "",
         foto:
-          "https://tcgplayer-cdn.tcgplayer.com/product/" +
-          Number(pid) +
-          "_400w.jpg",
+          !especial &&
+          codigoOP.test(id) &&
+          !id.includes("_") &&
+          serie.split(":")[0].replace(/([A-Z]+)-(\d+)/g, "$1$2") ===
+            id.split("-")[0]
+            ? "https://en.onepiece-cardgame.com/images/cardlist/card/" +
+              id +
+              ".png"
+            : "https://tcgplayer-cdn.tcgplayer.com/product/" +
+              Number(pid) +
+              "_400w.jpg",
         enlace: tcg(pid),
         precio,
       };

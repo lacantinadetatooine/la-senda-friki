@@ -405,15 +405,20 @@ details p {
   margin-top: 20px;
 }
 .tarjeta {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
   width: 100%;
   text-align: left;
   padding: 0;
   overflow: hidden;
-  align-self: start;
+  align-self: stretch;
   border-radius: 19px;
 }
 .tarjeta .poster {
+  flex: none;
   height: 210px;
   background: var(--muted);
   display: grid;
@@ -441,6 +446,10 @@ details p {
 }
 .info > :not(.distintivo, .estado-firma) {
   grid-column: 1 / -1;
+}
+.formato-funko + .info strong {
+  line-height: 1.28;
+  min-height: 2.56em;
 }
 .info strong {
   margin-top: 3px;
@@ -561,7 +570,30 @@ dialog::backdrop {
   height: 145px;
   object-fit: contain;
 }
-.marco img:not([hidden]) + svg {
+.marco:has(#fotoCatalogo:not([hidden])) {
+  position: relative;
+  min-height: 145px;
+}
+#fotoCatalogo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+#vistaCatalogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 13px;
+}
+#compararFoto {
+  flex: none;
+  padding: 6px;
+  font-size: 13px;
+}
+#fotoCatalogo:not([hidden]) + #foto,
+.marco img:not([hidden]) ~ svg {
   display: none;
 }
 #alerta {
@@ -631,13 +663,6 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .tarjeta {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    align-self: stretch;
-    gap: 0;
-  }
   .info {
     display: flex;
     flex: 1;
@@ -695,7 +720,13 @@ dialog::backdrop {
 }
 @media (max-width: 520px) {
   #editor {
+    padding-bottom: 0;
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
     max-height: 96dvh;
+  }
+  #editor .guardar-foto {
+    bottom: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
   #pieza {
     gap: 12px;
@@ -907,9 +938,6 @@ dialog::backdrop {
   #secciones button {
     font-size: 12px;
     padding: 6px 3px;
-  }
-  #secciones {
-    margin-bottom: 20px;
   }
 }
 .topbar .wordmark {
@@ -1681,7 +1709,7 @@ progress::-webkit-progress-value {
 .dato-orden {font-size:13px;color:var(--accent)}
 .fuente {display:inline-flex;align-items:center;gap:3px}
 .fuente .ico,#origenSWU .ico {height:15px;width:15px}
-.tarjeta .formato-carta img {
+.tarjeta :is(.formato-carta, .formato-funko) img {
   display:block;
   width:150px;
   height:210px;
@@ -1694,5 +1722,5 @@ progress::-webkit-progress-value {
   .cabecera-grupo small {flex-basis:100%}
 }
 @media (max-width:520px) {
-  .tarjeta .formato-carta img {height:153px;width:109px}
+  .tarjeta :is(.formato-carta, .formato-funko) img {height:153px;width:109px}
 }

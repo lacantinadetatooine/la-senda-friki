@@ -689,3 +689,43 @@ test("El índice visual distingue las cartas de One Piece con el mismo título e
     if (ids.length > 1) for (const id of ids) assert(huellas.has(id), id);
   }
 });
+
+import { catalogoSWU } from "../pasaporte/cotizacion.mjs";
+test("Recupera la imagen de Centinela jedi con colección en inglés y respeta dudas de versión", () => {
+  const p = {
+    tipo: "carta",
+    titulo: "Centinela jedi",
+    obra: "Star Wars · Legends of the Force",
+    autor: "Benjamin Paulus",
+  };
+  const { f } = catalogoSWU(p, swu, datos.sets);
+  assert.equal(f.ref, "6abbba293f2b7ff70bcaea6a");
+  assert.match(f.foto, /0196_/);
+  assert.equal(
+    catalogoSWU({ ...p, obra: "Star Wars · " + f.coleccion }, swu, datos.sets).f
+      .ref,
+    f.ref,
+  );
+  assert(!catalogoSWU({ ...p, autor: "Otro artista" }, swu, datos.sets).f);
+  assert(
+    !catalogoSWU({ ...p, variante: "especial" }, swu, datos.sets).f?.normal,
+  );
+});
+test("La lámina OP18-049 de Misa Matoki y la alternativa de Sunohara tienen referencia visual distinta", () => {
+  const huellas = new Map(
+    JSON.parse(
+      readFileSync(new URL("../pasaporte/huellas.json", import.meta.url)),
+    ),
+  );
+  for (const [codigo, firma] of [
+    ["OP18-049", "Misa Matoki"],
+    ["OP18-049_p1", "Sunohara"],
+  ]) {
+    assert(huellas.has(codigo));
+    const f = conEdicion({ ...porIlustracion(codigo, datos), codigo }, datos);
+    assert.equal(f.titulo, "Mr.2.Bon.Kurei(Bentham)");
+    assert.equal(f.coleccion, "The Dominance of God");
+    assert.equal(f.firma, firma);
+    assert.equal(f.codigo, codigo);
+  }
+});

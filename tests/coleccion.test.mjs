@@ -167,6 +167,32 @@ test("Las fotos recuperan el precio básico de su edición sin mezclar promocion
     return { ok: true, json: async () => data };
   });
   assert.equal((await cotizarFoto(gunko)).f, undefined);
+  const bentham = {
+    ...brook,
+    titulo: "Mr.2.Bon.Kurei(Bentham)",
+    firma: "Misa Matoki",
+    codigo: "OP18-049",
+  };
+  const { f: base, soloPrecio } = await cotizarFoto(bentham);
+  assert.equal(base.ref, "op:732600:foil");
+  assert.equal(
+    base.foto,
+    "https://en.onepiece-cardgame.com/images/cardlist/card/OP18-049.png",
+  );
+  assert(!soloPrecio);
+  assert(
+    !(
+      await cotizarFoto({
+        ...bentham,
+        codigo: "OP18-049_p1",
+        firma: "Sunohara",
+      })
+    ).f,
+  );
+  assert.equal(
+    (await cotizarFoto({ ...gunko, codigo: "OP18-084" })).f.codigo,
+    "OP18-084",
+  );
   const zoro = { ...brook, titulo: "Roronoa Zoro", firma: "" };
   const sinFoto = await cotizarFoto(zoro);
   assert(!sinFoto.f);
@@ -222,4 +248,26 @@ test("Las fotos recuperan el precio básico de su edición sin mezclar promocion
     assert.equal(f.codigo, "TMT " + n);
     assert.equal(f.precio.eur, 0.15);
   }
+});
+
+test("Avisa entre foto, alta manual y enlace sin confundir juegos ni versiones", () => {
+  const manual = { tipo: "carta", titulo: "Mr. Prince", obra: "One Piece" };
+  const enlace = {
+    ...manual,
+    titulo: "Mr.Prince",
+    obra: "One Piece · OP18: The Dominance of God",
+    mercado: "op:732975:normal",
+  };
+  assert(duplicada(manual, [enlace]));
+  assert(duplicada({ ...manual, obra: brook.obra }, [enlace]));
+  assert(
+    !duplicada({ ...manual, obra: "One Piece · Otra expansión" }, [enlace]),
+  );
+  assert(!duplicada({ ...manual, obra: "Magic" }, [enlace]));
+  assert(!duplicada({ ...manual, variante: "especial" }, [enlace]));
+  assert(
+    !duplicada({ ...manual, titulo: "Carta · Sin identificar" }, [
+      { ...manual, titulo: "Carta · Sin identificar" },
+    ]),
+  );
 });

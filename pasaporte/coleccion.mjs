@@ -96,19 +96,30 @@ export function secciones(
   return resultado;
 }
 export function duplicada(p, lista) {
-  return lista.some((q) => q.id !== p.id && mismaCarta(p, q));
+  return lista.some((q) => (p.id == null || q.id !== p.id) && mismaCarta(p, q));
+}
+const compactar = (s) => normal(s).replaceAll(" ", "");
+function expansion(p) {
+  // El mercado incluye el prefijo del set, el lector suele dar solo su nombre.
+  const nombre = p.obra?.split("·").slice(1).join("·") || "";
+  return compactar(nombre.replace(/^\s*(?:OP|ST|EB|PRB)-?\d{2}\s*:\s*/i, ""));
 }
 export function mismaCarta(p, q) {
   if (p.tipo !== "carta" || q.tipo !== "carta") return false;
   const ref = p.swu || p.mercado;
   const otra = q.swu || q.mercado;
   if (ref && otra) return ref === otra;
-  if (!normal(p.titulo) || /sin identificar/i.test(p.titulo)) return false;
+  if (!normal(p.titulo) || /sin identificar|^pieza\s*·/i.test(p.titulo))
+    return false;
+  const a = expansion(p),
+    b = expansion(q);
+  const x = juego(p),
+    y = juego(q);
   return (
-    normal(q.titulo) === normal(p.titulo) &&
-    normal(juego(p)) === normal(juego(q)) &&
+    compactar(q.titulo) === compactar(p.titulo) &&
+    (normal(x) === normal(y) || [x, y].includes("Cartas sin colección")) &&
     varianteCarta(p) === varianteCarta(q) &&
-    normal(p.obra) === normal(q.obra)
+    (!a || !b || a === b)
   );
 }
 

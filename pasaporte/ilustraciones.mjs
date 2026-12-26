@@ -174,7 +174,7 @@ async function indiceCartas() {
   if (!lote)
     lote = Promise.all(
       ["huellas.json", "huellas.bin"].map(async (path) => {
-        const r = await fetch(new URL("./" + path + "?v=27", import.meta.url), {
+        const r = await fetch(new URL("./" + path + "?v=29", import.meta.url), {
           signal: AbortSignal.timeout(8500),
         });
         if (!r.ok) throw Error();
@@ -301,6 +301,8 @@ export async function identificar(imagen, signal, tipo = "carta") {
     if (ref.startsWith("MTG-"))
       return porIlustracionMagic(ref, await cargarMagic());
     const ficha = porIlustracion(ref, datos);
+    if (ficha && Object.hasOwn(datos.op, ref))
+      return { ...ficha, ilustracion: true, codigo: ref };
     return ficha ? { ...ficha, ilustracion: true } : null;
   }
   if (!c) return null;
