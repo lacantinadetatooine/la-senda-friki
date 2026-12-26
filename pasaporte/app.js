@@ -31,8 +31,8 @@ import {
   codigoEnTexto,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=26";
+} from "./codigos.mjs?v=28";
+import { crearEscaner } from "./escaner.mjs?v=28";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -1223,6 +1223,36 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
         once: true,
       }),
     );
+    // Si en la foto se ve el código de barras de la contraportada, el ISBN
+    // identifica el tomo con exactitud y no hace falta adivinar por la portada.
+    if (tipo === "funko" || (tipo === "comic" && !soloTitulo)) {
+      const codigo = await Promise.race([
+        decodificar(lienzo, false, {
+          tipo,
+          signal,
+          presupuesto: tipo === "comic" ? 1500 : 4000,
+        }).catch(() => ""),
+        cancelada,
+      ]);
+      if (signal.aborted || id !== editorId) return;
+      if (tipoCodigo(codigo) === tipo) {
+        txt(
+          "estadoFoto",
+          tipo === "comic"
+            ? "Código de barras detectado. Consultando el ISBN…"
+            : "Buscando en el catálogo de Funko…",
+        );
+        const ficha = await buscarCodigo(codigo, tipo, signal).catch(
+          () => null,
+        );
+        if (signal.aborted || id !== editorId) return;
+        if (ficha) {
+          completar(ficha);
+          txt("estadoFoto", codigo + " · " + ficha.fuente);
+          return;
+        }
+      }
+    }
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
@@ -1253,23 +1283,6 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
         }
         completar(ficha);
         return;
-      }
-    }
-    if (tipo === "funko") {
-      const codigo = await Promise.race([
-        decodificar(lienzo).catch(() => ""),
-        cancelada,
-      ]);
-      if (signal.aborted || id !== editorId) return;
-      if (tipoCodigo(codigo) === "funko") {
-        const ficha = await buscarCodigo(codigo, tipo, signal).catch(
-          () => null,
-        );
-        if (signal.aborted || id !== editorId) return;
-        if (ficha) {
-          completar(ficha);
-          return;
-        }
       }
     }
     const catalogo =
@@ -1496,6 +1509,7 @@ function categoria(key) {
     show("usarTitulo", false);
     show("usarMarca", false);
   }
+  show("avisoISBN", key === "comic");
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   grupo("categorias", tipo, (elegido) => {

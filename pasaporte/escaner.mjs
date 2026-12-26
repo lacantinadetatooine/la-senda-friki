@@ -4,7 +4,8 @@ import {
   tipoCodigo,
   decodificar,
   buscarCodigo,
-} from "./codigos.mjs?v=19";
+  votar,
+} from "./codigos.mjs?v=28";
 const $ = (id) => document.getElementById(id);
 export function crearEscaner(aplicar) {
   const modal = $("lectorBarras"),
@@ -61,7 +62,7 @@ export function crearEscaner(aplicar) {
     $("buscarBarras").disabled = true;
     mensaje(
       tipo === "comic"
-        ? "Consultando el ISBN en Open Library…"
+        ? "Consultando el ISBN…"
         : "Buscando en el catálogo de Funko…",
     );
     try {
@@ -98,6 +99,7 @@ export function crearEscaner(aplicar) {
           facingMode: { ideal: "environment" },
           width: { ideal: 1920 },
           height: { ideal: 1080 },
+          advanced: [{ focusMode: "continuous" }],
         },
         audio: false,
       });
@@ -115,24 +117,33 @@ export function crearEscaner(aplicar) {
       };
       await video.play();
       if (!vigente(id)) return;
-      mensaje("Centra las barras verticales sobre la línea.");
-      let anterior = "";
+      mensaje(
+        tipo === "comic"
+          ? "Centra el código y acércalo hasta que ocupe la mitad de la pantalla."
+          : "Centra las barras verticales sobre la línea.",
+      );
+      const control = (peticion = new AbortController());
+      const historial = [];
       const inicio = performance.now();
       async function detectar() {
         if (!vigente(id)) return;
         try {
-          const codigo = await decodificar(video, true);
+          const codigo = await decodificar(video, true, {
+            tipo,
+            signal: control.signal,
+          });
           if (!vigente(id)) return;
-          if (codigo && codigo === anterior) {
+          if (votar(historial, codigo)) {
             consultar(codigo);
             return;
           }
-          if (tipo === "funko" && performance.now() - inicio > 6500)
+          if (performance.now() - inicio > 6500)
             mensaje(
-              "Acerca el código de Funko o elige «Foto del código» para leer también el Item No.",
+              tipo === "funko"
+                ? "Acerca el código de Funko o elige «Foto del código» para leer también el Item No."
+                : "Si no lo lee, aleja un poco el móvil para que enfoque, busca más luz o elige «Foto del código».",
             );
-          anterior = codigo;
-          espera = setTimeout(detectar, 230);
+          espera = setTimeout(detectar, 120);
         } catch {
           if (vigente(id)) {
             detener();
@@ -180,7 +191,11 @@ export function crearEscaner(aplicar) {
       await img.decode();
       if (!vigente(id)) return;
       if (img.naturalWidth * img.naturalHeight > 55000000) throw Error();
-      let codigo = await decodificar(img);
+      const lectura = (peticion = new AbortController());
+      let codigo = await decodificar(img, false, {
+        tipo,
+        signal: lectura.signal,
+      });
       if (!vigente(id)) return;
       if (tipo === "funko" && tipoCodigo(codigo) !== "funko") {
         mensaje("Buscando el número Item No. en la etiqueta…");
@@ -212,7 +227,7 @@ export function crearEscaner(aplicar) {
       if (codigo) consultar(codigo);
       else
         mensaje(
-          "No se distinguen las barras. Incluye los márgenes blancos o prueba con las cifras.",
+          "No he podido leer las barras. Haz la foto más cerca (el código debe ocupar buena parte de la imagen), con luz y sin reflejos, o escribe las cifras.",
         );
     } catch {
       if (vigente(id))
@@ -251,11 +266,11 @@ export function crearEscaner(aplicar) {
       tipo === "comic" ? "Escanear ISBN" : "Escanear Funko";
     $("guiaBarras").textContent =
       tipo === "comic"
-        ? "Busca el código de la contraportada que empieza por 978 o 979."
+        ? "Busca el código de la contraportada que empieza por 978 o 979. Acércalo hasta que ocupe la mitad de la pantalla."
         : "Acerca el código de la base hasta llenar el marco. Usa la etiqueta de Funko con «Item No.».";
     $("privacidadBarras").textContent =
       tipo === "comic"
-        ? "Se consulta el ISBN en Open Library. La imagen del código se queda en tu dispositivo."
+        ? "Se consulta el ISBN en Open Library y, si no lo tiene, en Google Books. La imagen del código se queda en tu dispositivo."
         : "Consulta local. La imagen del código no se guarda ni sustituye la foto de la caja.";
     modal.showModal();
     modal.scrollTop = 0;
