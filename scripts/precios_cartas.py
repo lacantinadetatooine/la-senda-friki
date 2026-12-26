@@ -61,13 +61,14 @@ def catalogo():
                 precios[x["productId"]][x["subTypeName"]] = x["marketPrice"]
             for x in datos(ruta + "products"):
                 pid, nombre = x["productId"], x["name"]
+                rareza = next((v["value"] for v in x["extendedData"] if v["name"] == "Rarity"), "")
                 num = next((v["value"].strip() for v in x["extendedData"]
                             if v["name"] == "Number" and v["value"]), "")
                 if juego == 79 and re.fullmatch(r"\d+(?:/\d+)?", num):
-                    sw[sigla, int(num.split("/")[0])].append((pid, nombre, precios[pid]))
+                    sw[sigla, int(num.split("/")[0])].append((pid, nombre, precios[pid], rareza))
                 elif juego == 68 and re.fullmatch(r"(?:(?:OP|ST|EB|PRB)\d{2}|P)-\d{3}", num):
                     for acabado, valor in (precios[pid] or {"": None}).items():
-                        op[num].append([pid, nombre, grupo, acabado, valor])
+                        op[num].append([pid, nombre, grupo, acabado, valor, rareza])
     return op, sw, series
 
 
@@ -82,14 +83,14 @@ def vincular(cartas, sw):
         opciones = sw.get((expansion, int(numero)), [])
         if len(opciones) != 1:
             continue
-        pid, nombre, precios = opciones[0]
+        pid, nombre, precios, rareza = opciones[0]
         if any((v in variante) != (v in nombre.lower())
                for v in ("showcase", "hyperspace", "prestige")):
             continue
         acabado = "Foil" if "foil" in variante or variante == "showcase" else "Normal"
         if precios and acabado not in precios:
             continue
-        resultado[ref] = [pid, acabado, precios.get(acabado)]
+        resultado[ref] = [pid, acabado, precios.get(acabado), rareza]
     return resultado
 
 

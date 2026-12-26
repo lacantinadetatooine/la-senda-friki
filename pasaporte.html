@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books; img-src 'self' data: blob: https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=24" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=25" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=24"></script>
+    <script type="module" src="pasaporte/app.js?v=25"></script>
   </head>
   <body>
     <header class="topbar">
@@ -441,6 +441,20 @@
               <option value="firmada">Firmadas</option>
             </select>
           </div>
+          <div id="filtrosCartas" hidden>
+            <label>Colección<select id="juego"><option value="">Todas las colecciones</option></select></label>
+            <label>Versión<select id="versionCarta">
+              <option value="">Todas las versiones</option><option value="normal">Normales</option>
+              <option value="especial">Especiales</option><option value="sin">Sin indicar</option>
+            </select></label>
+            <label>Autor<select id="autor" disabled><option value="">Elige colección</option></select></label>
+            <label>Ordenar por<select id="orden">
+              <option value="">Más recientes</option><option value="antiguas">Más antiguas</option>
+              <option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option>
+              <option value="rareza">Rareza y nombre</option><option value="autor">Autor y nombre</option>
+              <option value="manual">Mi orden</option>
+            </select></label>
+          </div>
           <div id="lista"></div>
           <div class="vacio" id="vacio" hidden>
             <svg
@@ -525,6 +539,14 @@
           identificador. Al ver estas imágenes, el navegador las solicita a
           Asmodee, que recibe tu dirección IP. La foto que uses para reconocer
           la carta se procesa en el dispositivo y no se envía a Asmodee.
+        </p>
+        <p>
+          Para otras cartas guardamos la referencia de la edición. El navegador
+          consulta la guía diaria de TCGplayer (TCGCSV) en GitHub y, según la
+          carta, solicita datos e imágenes a Scryfall, TCGdex o TCGplayer.
+          Estos servicios reciben tu IP y, cuando procede, el código de la carta.
+          No enviamos tu foto a los mercados. Los importes en euros marcados con
+          ≈ usan el cambio del Banco Central Europeo.
         </p>
         <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
@@ -654,12 +676,24 @@
           <p id="datoBarras" class="peque" role="status" hidden></p>
         </div>
         <div id="enlaceSWU" hidden>
-          <label for="urlSWU">Enlace oficial de Star Wars Unlimited</label>
+          <label for="urlSWU">Enlace de la carta</label>
+          <p class="peque" id="ayudaEnlace">Star Wars Unlimited · Magic · Pokémon · One Piece</p>
           <div class="entradaSWU">
             <input id="urlSWU" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                   placeholder="Pega aquí el enlace" aria-describedby="avisoSWU" />
+                   placeholder="Pega aquí el enlace" aria-describedby="ayudaEnlace avisoSWU" />
             <button type="button" class="primario" id="buscarSWU">Buscar</button>
           </div>
+          <details class="peque ayudaMercado">
+            <summary>¿Qué enlaces puedo pegar?</summary>
+            <ul>
+              <li>Star Wars Unlimited · ficha oficial con «Copiar enlace».</li>
+              <li>Magic · Scryfall o Gatherer con edición y número.</li>
+              <li>Pokémon · ficha de Pokémon con serie y número o TCGdex con código de carta.</li>
+              <li>One Piece · enlace de la imagen de Bandai o búsqueda oficial por código.</li>
+              <li>TCGplayer · enlace de producto de SWU, One Piece o Magic.</li>
+            </ul>
+            <p>Los precios son orientativos. El idioma, la conservación, la firma y los gastos de envío pueden cambiar el precio final.</p>
+          </details>
           <p id="avisoSWU" class="peque" role="status"></p>
         </div>
         <div class="fotos">
@@ -745,6 +779,7 @@
           <button type="button" id="ampliarSWU">Ampliar carta</button>
           <a id="origenSWU" rel="noopener noreferrer" target="_blank">Ficha oficial ↗</a>
         </div>
+        <div id="precioFicha" hidden aria-live="polite"></div>
         <p class="peque" id="estadoFoto" aria-live="polite">
           Lector 23 · Encaja la pieza en el marco o elige una foto de la galería.
         </p>
@@ -792,6 +827,13 @@
             maxlength="100"
             placeholder="Nombre del artista"
         /></label>
+        <details id="datosCarta" hidden>
+          <summary>Autor, rareza y orden</summary>
+          <label>Ilustrador de la carta<input name="autor" maxlength="100" placeholder="Nombre del ilustrador"></label>
+          <label>Rareza<input name="rareza" list="rarezas" maxlength="60" placeholder="Sin indicar"></label>
+          <datalist id="rarezas"><option>Común</option><option>Poco común</option><option>Rara</option><option>Superrara</option><option>Ultrarrara</option><option>Mítica</option><option>Legendaria</option><option>Secreta</option><option>Especial</option><option>Líder</option><option>Promo</option></datalist>
+          <label>Posición en «Mi orden»<input name="posicion" type="number" inputmode="numeric" min="1" max="999999" placeholder="1, 2, 3…"></label>
+        </details>
         <label>Evento<select name="evento"></select></label>
         <label class="check"
           ><input type="checkbox" name="firmada" />Ya tengo la firma</label

@@ -12,7 +12,7 @@ El alta normal crea una cuenta gratuita. Los permisos de pago deben proceder de 
 
 ## Imágenes
 
-Cada cuenta con acceso puede guardar hasta 30 piezas en esta beta. La cámara y el selector de archivos solo se abren al pulsar su botón. El cliente reduce cada imagen y la vuelve a codificar en JPEG sin copiar los metadatos de origen. Se guarda con la ficha en la base privada. No hay contenedor de archivos público. Las imágenes se solicitan por separado. Revisar uso y transferencia antes de ampliar la beta. Borrar la colección sigue disponible al vencer el acceso.
+Tras aplicar la migración 202612260002, las cuentas con acceso pueden guardar cartas sin límite de cantidad. El tope de 30 se aplica al conjunto de cómics y Funkos. La cámara y el selector de archivos solo se abren al pulsar su botón. El cliente reduce cada imagen y la vuelve a codificar en JPEG sin copiar los metadatos de origen. Se guarda con la ficha en la base privada. No hay contenedor de archivos público. Las imágenes se solicitan por separado. Revisar uso y transferencia antes de ampliar la beta. Borrar la colección sigue disponible al vencer el acceso.
 
 ## Firmas y mochila
 
