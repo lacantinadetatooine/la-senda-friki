@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=30" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=31" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=30"></script>
+    <script type="module" src="pasaporte/app.js?v=31"></script>
   </head>
   <body>
     <header class="topbar">
@@ -879,6 +879,17 @@
           Eliminar pieza
         </button>
       </form>
+    </dialog>
+    <dialog id="misVersiones" aria-labelledby="nombreVersiones">
+      <div class="fila">
+        <div>
+          <p id="recuentoVersiones"></p>
+          <h2 id="nombreVersiones"></h2>
+        </div>
+        <button data-close aria-label="Cerrar mis versiones">✕</button>
+      </div>
+      <div id="ejemplares"></div>
+      <button id="anadirVersion" type="button" class="primario">Añadir otra versión</button>
     </dialog>
     <dialog id="selectorSWU" aria-labelledby="titSWU">
       <div class="fila">

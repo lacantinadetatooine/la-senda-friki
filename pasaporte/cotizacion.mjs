@@ -3,7 +3,7 @@ import { normal } from "./coincidencias.mjs";
 import { autor, juego, varianteCarta } from "./coleccion.mjs?v=30";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic } from "./magic.mjs?v=23";
-import { resolverFicha } from "./mercado.mjs?v=30";
+import { resolverFicha } from "./mercado.mjs?v=31";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
 const indices = new WeakMap();
@@ -90,14 +90,16 @@ export function catalogoSWU(p, indice, sets) {
   const filas = versionesSWU({ titulo: p.titulo, sub: p.sub }, indice);
   if (!filas.length) return {};
   const versiones = async () => filas;
-  let candidatas = filas.filter(
+  const mismaCarta = filas.filter(
     (f) =>
       (!edicion ||
         [f.set, f.coleccion, sets?.[f.set]].some(
           (s) => clave(s) === edicion,
         )) &&
-      (!p.sub || clave(p.sub) === clave(f.sub)) &&
-      f.normal === (varianteCarta(p) === "normal"),
+      (!p.sub || clave(p.sub) === clave(f.sub)),
+  );
+  let candidatas = mismaCarta.filter(
+    (f) => f.normal === (varianteCarta(p) === "normal"),
   );
   const acreditadas = candidatas.filter(
     (f) => artista && clave(f.firma) === artista,
@@ -108,7 +110,14 @@ export function catalogoSWU(p, indice, sets) {
     (artista && filas.some((f) => clave(f.firma) === artista))
   )
     candidatas = acreditadas;
-  if (candidatas.length !== 1) return { versiones };
+  if (candidatas.length !== 1) {
+    // Conocer la carta no basta para decidir qué variante tiene la persona.
+    const grupos = new Set(mismaCarta.map((f) => f.grupo));
+    return {
+      versiones,
+      grupoSWU: grupos.size === 1 ? mismaCarta[0].grupo : null,
+    };
+  }
   return { f: candidatas[0], versiones };
 }
 
@@ -138,7 +147,7 @@ export async function cotizarFoto(p, identificar) {
       ? async () => (await Promise.all(ids.map(consultar))).flat()
       : null;
   if (varianteCarta(p) === "especial" || codigo.includes("_"))
-    return { versiones };
+    return { versiones, codigoOP: op && ids.length === 1 ? ids[0] : null };
   let id = ids[0];
   if (op && ids.length > 1) {
     const codigo = await identificar?.(ids);
