@@ -118,3 +118,79 @@ test("La guía diferencia Poggle Hiperespacio y Showcase y no presenta precios a
     "Sin precio",
   );
 });
+
+import {
+  admitePrecio,
+  cotizarFoto,
+  referencias,
+} from "../pasaporte/cotizacion.mjs";
+const brook = {
+  tipo: "carta",
+  obra: "One Piece · The Dominance of God",
+  titulo: "Brook",
+  firma: "Ryuda",
+  id: 42,
+};
+test("Las cartas antiguas sin versión se filtran y comparan como normales", () => {
+  assert.equal(secciones([brook], { variante: "normal" })[0][1][0], brook);
+  assert(duplicada({ ...brook, id: null, variante: "normal" }, [brook]));
+  assert(!duplicada({ ...brook, id: null, variante: "especial" }, [brook]));
+  assert(admitePrecio(brook));
+  assert(!admitePrecio({ ...brook, mercado: "op:732999:normal" }));
+});
+test("Las fotos recuperan el precio básico de su edición sin mezclar promociones, foil o juegos", async (t) => {
+  const archivo = (n) =>
+    JSON.parse(
+      readFileSync(new URL("../pasaporte/" + n + ".json", import.meta.url)),
+    );
+  const artistas = archivo("artistas");
+  const precios = archivo("precios");
+  const gunko = { ...brook, titulo: "Saint Gunko", firma: "" };
+  assert(referencias(gunko, artistas).length > 1);
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const ruta = new URL(url).pathname;
+    let data;
+    if (ruta.endsWith("/precios.json")) data = precios;
+    else if (ruta.endsWith("/artistas.json")) data = artistas;
+    else if (ruta.endsWith("/magic.json")) data = archivo("magic");
+    else {
+      assert.match(ruta, /^\/cards\/tmt\/(16|29)$/);
+      data = {
+        set: "tmt",
+        collector_number: ruta.split("/").pop(),
+        lang: "en",
+        finishes: ["foil", "nonfoil"],
+        cardmarket_id: 321,
+        prices: { eur: "0.15", eur_foil: "2.00" },
+      };
+    }
+    return { ok: true, json: async () => data };
+  });
+  assert.equal((await cotizarFoto(gunko)).f, undefined);
+  assert.equal(
+    (await cotizarFoto({ ...brook, variante: "especial" })).f,
+    undefined,
+  );
+  for (const [titulo, firma, id] of [
+    ["Brook", "Ryuda", 732999],
+    ["Mr. Prince", "Yoichi Amano", 732975],
+    ["Saint Gunko", "Hoshi Rusk", 732996],
+    ["Roronoa Zoro", "phima", 722652],
+  ]) {
+    const { f } = await cotizarFoto({ ...brook, titulo, firma });
+    assert.equal(f.ref.split(":")[1], String(id));
+    assert(f.normal);
+  }
+  for (const [titulo, n] of [
+    ["April 0 Neil, hacktivista", 29],
+    ["Leonardo, líder de azul", 16],
+  ]) {
+    const { f } = await cotizarFoto({
+      tipo: "carta",
+      obra: "Magic · Teenage Mutant Ninja Turtles",
+      titulo,
+    });
+    assert.equal(f.codigo, "TMT " + n);
+    assert.equal(f.precio.eur, 0.15);
+  }
+});

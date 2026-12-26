@@ -1,5 +1,7 @@
+import { admitePrecio, cotizarFoto } from "./cotizacion.mjs?v=26";
 import {
   juego,
+  varianteCarta,
   autor,
   rareza,
   agrupar,
@@ -7,15 +9,15 @@ import {
   mismaCarta,
   duplicada,
   anteriores,
-} from "./coleccion.mjs?v=25";
+} from "./coleccion.mjs?v=26";
 import {
   cargarPrecios,
   precioSWU,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=25";
+} from "./mercado.mjs?v=26";
 import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=25";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=26";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=23";
 import {
@@ -30,7 +32,7 @@ import {
   decodificar,
   tipoCodigo,
 } from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=23";
+import { crearEscaner } from "./escaner.mjs?v=26";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -38,7 +40,7 @@ import {
   sinMargenes,
   personaje,
   porSubtitulo,
-} from "./lectura.mjs?v=23";
+} from "./lectura.mjs?v=26";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -582,7 +584,7 @@ function renovarMercado() {
     !ocupado &&
     !document.querySelector("dialog[open]") &&
     Date.now() - ultimaVista > 3600000 &&
-    piezas.some((p) => p.swu || p.mercado)
+    piezas.some((p) => p.swu || p.mercado || admitePrecio(p))
   )
     pintar();
 }
@@ -628,10 +630,7 @@ function pintar() {
         datos = el("span", null, "info");
       poster.classList.toggle("formato-carta", p.tipo === "carta");
       poster.append(icon(clases[p.tipo][1]));
-      const variante =
-        p.tipo === "carta" && ["normal", "especial"].includes(p.variante)
-          ? p.variante
-          : "";
+      const variante = varianteCarta(p);
       const especial = variante === "especial";
       b.classList.toggle("especial", especial);
       const distintivo = el("span", null, "distintivo");
@@ -679,23 +678,35 @@ function pintar() {
         if (texto) datos.append(el("span", texto));
       b.append(poster, datos);
       b.onclick = () => abrir(p);
-      if (p.swu || p.mercado) {
+      const inferir = admitePrecio(p);
+      if (p.swu || p.mercado || inferir) {
         const grupo = el("article", null, "con-mercado");
         const precio = el("div", "Consultando precio…", "pie-precio");
         grupo.classList.toggle("especial", especial);
         grupo.append(b, precio);
         $("lista").append(grupo);
         alVer(grupo, async () => {
-          const f = await cargarFicha(p);
+          if (inferir && p.conFoto) {
+            pendientes.push({ p, poster });
+            cargarFotos();
+          }
+          const consulta = inferir
+            ? await cotizarFoto(p).catch(() => null)
+            : null;
+          const f = inferir ? consulta?.f : await cargarFicha(p);
           if (v !== version) return;
+          if (!f && inferir) {
+            precio.textContent = avisoPrecio(consulta);
+            return;
+          }
           if (!f) {
             poster.replaceChildren(el("small", "Ficha no disponible"));
             precio.textContent = "Sin conexión con el catálogo";
             return;
           }
-          poster.replaceChildren(imagenOficial(f));
+          if (!inferir || !p.conFoto) poster.replaceChildren(imagenOficial(f));
           const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
-          if (v === version) mostrarPrecio(precio, f, dato, p.variante, true);
+          if (v === version) mostrarPrecio(precio, f, dato, variante, true);
         });
       } else {
         if (p.tipo === "carta")
@@ -829,15 +840,66 @@ function mostrarOficial(f) {
   };
   txt("estadoFoto", info + ". Solo se guarda la referencia.");
 }
+function avisoPrecio(consulta) {
+  if (!consulta) return "Sin conexión con el catálogo";
+  return consulta.versiones
+    ? "Elige la edición para ver el precio"
+    : "Comprueba el título o vincula la edición";
+}
+let revisionPrecio = 0,
+  demoraPrecio;
+function cancelarPrecio() {
+  revisionPrecio++;
+  clearTimeout(demoraPrecio);
+  show("precioFicha", false);
+  show("versionesSWU", tipo === "carta");
+}
 async function precioEditor() {
-  const f = oficial;
-  if (!f) return;
+  cancelarPrecio();
+  const turno = revisionPrecio;
+  const pieza = { tipo };
+  for (const k of ["titulo", "obra", "autor", "firma", "variante"])
+    pieza[k] = campo("pieza", k).value.trim();
+  if (!pieza.autor) pieza.autor = null;
+  if (!oficial && !admitePrecio(pieza)) return;
+  show("versionesSWU", !!oficial);
   show("precioFicha");
   txt("precioFicha", "Consultando precio…");
-  const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
-  if (oficial === f)
-    mostrarPrecio($("precioFicha"), f, dato, campo("pieza", "variante").value);
+  const consulta = oficial ? null : await cotizarFoto(pieza).catch(() => null);
+  if (turno !== revisionPrecio) return;
+  const f = oficial || consulta?.f;
+  if (f) {
+    const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
+    if (turno !== revisionPrecio) return;
+    mostrarPrecio($("precioFicha"), f, dato, pieza.variante);
+    if (!oficial)
+      $("precioFicha").prepend(el("small", f.codigo + " · " + f.version));
+  } else txt("precioFicha", avisoPrecio(consulta));
+  if (consulta?.versiones) {
+    const boton = el("button", "Ver versiones de " + juego(pieza), "enlace");
+    boton.type = "button";
+    boton.onclick = async () => {
+      boton.disabled = true;
+      const opciones = await consulta.versiones().catch(() => []);
+      if (turno !== revisionPrecio || !$("editor").open) return;
+      boton.disabled = false;
+      if (opciones.length) selector.mostrar(opciones);
+      else
+        txt(
+          "estadoFoto",
+          "No se pudieron cargar las versiones. Prueba con el enlace de la carta.",
+        );
+    };
+    $("precioFicha").append(boton);
+  }
 }
+function programarPrecio() {
+  if (oficial) return;
+  cancelarPrecio();
+  demoraPrecio = setTimeout(precioEditor, 400);
+}
+for (const k of ["titulo", "obra", "autor", "firma"])
+  campo("pieza", k).addEventListener("input", programarPrecio);
 campo("pieza", "variante").addEventListener("change", precioEditor);
 const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma"])
@@ -1045,6 +1107,7 @@ function completar(datos = {}) {
     show("elegirEdicion");
   }
   txt("estadoFoto", mensaje);
+  programarPrecio();
   if (
     datos.obra?.startsWith("Star Wars") &&
     tipo === "carta" &&
@@ -1391,6 +1454,7 @@ function categoria(key) {
   grupo("categorias", tipo, (elegido) => {
     tipoManual = true;
     categoria(elegido);
+    programarPrecio();
   });
 }
 function previsualizar(src) {
@@ -1398,7 +1462,7 @@ function previsualizar(src) {
   oficial = null;
   referenciaSWU = null;
   referenciaMercado = null;
-  show("precioFicha", false);
+  cancelarPrecio();
   txt("versionesSWU", "Ver versiones de Star Wars Unlimited");
   $("foto").onerror = null;
   txt("quitar", "Quitar foto");
@@ -1432,7 +1496,7 @@ async function abrir(p = null, sugerencia = null) {
   show("eliminar", !!p);
   for (const key of ["titulo", "obra", "firma"])
     campo("pieza", key).value = p?.[key] || "";
-  campo("pieza", "variante").value = p?.variante || "";
+  campo("pieza", "variante").value = p?.variante || "normal";
   campo("pieza", "firmada").checked = !!p?.firmada;
   $("datosCarta").open = $("orden").value === "manual";
   campo("pieza", "autor").value = p ? autor(p) : "";
@@ -1493,6 +1557,7 @@ async function abrir(p = null, sugerencia = null) {
         );
     }
   }
+  if (id === editorId && p && !p.swu && !p.mercado && !leyendo) precioEditor();
 }
 $("nueva").onclick = $("primera").onclick = () => abrir();
 function confirmarFormato(formato) {
@@ -1672,7 +1737,7 @@ $("pieza").onsubmit = (e) => {
       tipo,
       id: edicion?.id,
       variante:
-        tipo === "carta" ? campo("pieza", "variante").value || null : null,
+        tipo === "carta" ? campo("pieza", "variante").value || "normal" : null,
       firmada: campo("pieza", "firmada").checked,
       foto: fotoNueva,
       swu: tipo === "carta" ? referenciaSWU : null,

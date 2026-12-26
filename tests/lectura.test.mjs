@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extraer } from "../pasaporte/lectura.mjs";
+import { extraer, sinMargenes } from "../pasaporte/lectura.mjs";
 import { motivo } from "../pasaporte/coincidencias.mjs";
 
 const leer = (...datos) =>
@@ -641,5 +641,33 @@ test("Las imágenes externas proceden solo del CDN oficial y las referencias son
     if (f.foto)
       assert.equal(new URL(f.foto).origin, "https://cdn.svc.asmodee.net");
     assert.equal(resolverEnlace(f.enlace, swu)[0], f);
+  }
+});
+
+test("Al quitar bordes se recorta en píxeles de la foto, no de la miniatura CSS", () => {
+  const img = {
+    naturalWidth: 720,
+    naturalHeight: 1000,
+    width: 109,
+    height: 153,
+  };
+  const ctx = {
+    drawImage() {},
+    getImageData() {
+      const data = new Uint8ClampedArray(180 * 250 * 4).fill(255);
+      for (let y = 20; y < 230; ++y)
+        data.fill(0, (180 * y + 15) * 4, (180 * y + 165) * 4);
+      return { data };
+    },
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
+  try {
+    for (const fuente of [img, { width: 720, height: 1000 }]) {
+      const salida = sinMargenes(fuente);
+      assert.equal(salida.width, 600);
+      assert.equal(salida.height, 840);
+    }
+  } finally {
+    delete globalThis.document;
   }
 });
