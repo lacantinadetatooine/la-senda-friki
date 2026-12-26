@@ -1458,8 +1458,8 @@ progress::-webkit-progress-value {
   font-weight: 650;
 }
 #buscarCarta label {display:block;margin:10px 0}
-#resultadosCarta {max-height:215px;overflow:auto}
-#resultadosCarta button {
+#edicionesCarta, #resultadosCarta {max-height:215px;overflow:auto}
+#edicionesCarta button, #resultadosCarta button {
   width:100%;
   text-align:left;
   padding:10px;
@@ -1469,4 +1469,33 @@ progress::-webkit-progress-value {
   margin-top:5px;
   white-space:normal;
 }
-#resultadosCarta small {color:var(--dim);font-weight:500;overflow-wrap:anywhere}
+#edicionesCarta small, #resultadosCarta small {color:var(--dim);font-weight:500;overflow-wrap:anywhere}
+
+#enlaceSWU {min-width:0}
+.entradaSWU {display:flex;align-items:stretch;gap:8px;margin-top:6px}
+.entradaSWU input {flex:1;margin:0}
+#avisoSWU:empty {display:none}
+#avisoSWU {margin-top:5px}
+#fuenteSWU {display:flex; align-items:center;justify-content:space-between;gap:8px;color:var(--accent)}
+#fuenteSWU button {padding:8px 12px}
+#selectorSWU { max-width:860px; padding:clamp(16px,3vw,28px) }
+#selectorSWU .fila, #detalleSWU .fila {justify-content:space-between;align-items:center}
+#selectorSWU h2, #detalleSWU h2 {font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}
+#opcionesSWU {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px;margin:18px 0 6px}
+#opcionesSWU article {display:flex;flex-direction:column;min-width:0;gap:3px}
+#opcionesSWU .elegirSWU {border-radius:16px;padding:8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;gap:5px;flex:1;overflow-wrap:anywhere}
+#opcionesSWU .elegirSWU:hover, #opcionesSWU .elegirSWU:focus-visible {border-color:var(--accent);background:var(--muted)}
+#opcionesSWU .elegirSWU[aria-pressed=true] {border:2px solid var(--accent)}
+#opcionesSWU img,.sinImagenSWU {display:block;width:100%;aspect-ratio:716/1000;object-fit:contain;max-height:42dvh;background:var(--muted);border-radius:10px;margin-bottom:4px}
+#opcionesSWU small {font-size:13px;font-weight:500;line-height:1.35;color:var(--dim)}
+#opcionesSWU b {color:var(--accent);font-size:13px}
+#opcionesSWU .enlace,#mantenerSWU {width:100%;padding:6px 0}
+#detalleSWU {max-width:740px;padding:16px}
+#imagenSWU img {display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;margin:12px auto}
+#usarSWU {width:100%}
+#usarSWU[hidden] {display:none}
+@media (max-width:520px) {
+  #opcionesSWU {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #opcionesSWU .elegirSWU {font-size:13px}
+  #opcionesSWU small {font-size:12px}
+}

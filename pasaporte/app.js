@@ -1,24 +1,28 @@
+import { cargarSWU } from "./swu.mjs?v=23";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=23";
+import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
+import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=23";
 import {
   cargarArtistas,
   reconocerEdicion,
   sugerencias,
-} from "./artistas.mjs?v=22";
-import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=22";
+} from "./artistas.mjs?v=23";
+import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=23";
 import {
   buscarCodigo,
   codigoEnTexto,
   decodificar,
   tipoCodigo,
 } from "./codigos.mjs?v=19";
-import { crearEscaner } from "./escaner.mjs?v=22";
-import { crearVisor } from "./visor.mjs?v=22";
+import { crearEscaner } from "./escaner.mjs?v=23";
+import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
   leer,
   sinMargenes,
   personaje,
   porSubtitulo,
-} from "./lectura.mjs?v=22";
+} from "./lectura.mjs?v=23";
 import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
@@ -487,7 +491,14 @@ function pintar() {
     b.append(poster, datos);
     b.onclick = () => abrir(p);
     $("lista").append(b);
-    if (p.conFoto) pendientes.push({ p, poster });
+    if (p.swu) {
+      cargarSWU().then((idx) => {
+        if (v !== version) return;
+        const f = idx?.porId.get(p.swu);
+        if (f) poster.replaceChildren(imagenOficial(f));
+        else poster.replaceChildren(el("small", "Ficha no disponible"));
+      });
+    } else if (p.conFoto) pendientes.push({ p, poster });
   }
   if (piezas.length && !$("lista").children.length)
     $("lista").append(el("p", "No hay piezas con estos filtros."));
@@ -520,10 +531,69 @@ function pintar() {
 $("estado").onchange = pintar;
 let lectorActivo, tipoManual, tipoInicial, originalFoto;
 const sugeridos = new Set();
+let oficial = null,
+  referenciaSWU = null;
+const selector = selectorSWU({
+  actual: () => oficial,
+  titulo: () => campo("pieza", "titulo").value.trim(),
+  seleccionar(f) {
+    if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
+    const firma = campo("pieza", "firma");
+    const cambiarFirma =
+      !firma.value.trim() ||
+      sugeridos.has("firma") ||
+      (oficial?.firma &&
+        firma.value === oficial.firma &&
+        edicion?.firma === firma.value);
+    tipoManual = true;
+    fotoNueva = null;
+    originalFoto = null;
+    borrarSugerencias();
+    for (const [k, v] of Object.entries({
+      titulo: f.titulo,
+      obra: "Star Wars · " + f.coleccion,
+      ...(cambiarFirma ? { firma: f.firma } : {}),
+    })) {
+      campo("pieza", k).value = v;
+      sugeridos.add(k);
+    }
+    campo("pieza", "variante").value = f.normal ? "normal" : "especial";
+    mostrarOficial(f);
+  },
+});
+function mostrarOficial(f) {
+  previsualizar(f.foto);
+  oficial = f;
+  referenciaSWU = f.ref;
+  $("origenSWU").href = f.enlace;
+  show("fuenteSWU");
+  show("quitar");
+  txt("quitar", "Quitar referencia");
+  for (const k of ["ajustar", "leerTitulo", "releer"]) show(k, false);
+  const info =
+    f.codigo +
+    " · " +
+    f.version +
+    " · " +
+    (f.firma || "Ilustrador sin confirmar");
+  $("foto").onerror = () => {
+    if (oficial === f) {
+      show("foto", false);
+      txt("estadoFoto", info + ". No se pudo cargar la imagen oficial.");
+    }
+  };
+  txt("estadoFoto", info + ". Solo se guarda la referencia oficial.");
+}
 const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
+function limpiarMetadatosSugeridos() {
+  for (const n of ["obra", "firma"]) {
+    if (sugeridos.delete(n)) campo("pieza", n).value = "";
+  }
+}
 function borrarSugerencias() {
+  ocultarEdiciones();
   show("usarTitulo", false);
   show("usarMarca", false);
   for (const n of sugeridos) campo("pieza", n).value = edicion?.[n] || "";
@@ -544,7 +614,12 @@ function provisionalAnterior(titulo) {
   return /^Pieza · [0-9]/.test(titulo) || titulo === "Carta · Sin identificar";
 }
 let intento = 0;
+function ocultarEdiciones() {
+  show("elegirEdicion", false);
+  $("edicionesCarta").replaceChildren();
+}
 function cerrarBusqueda() {
+  ocultarEdiciones();
   intento++;
   $("buscarCarta").open = false;
   $("textoCarta").value = "";
@@ -565,17 +640,27 @@ $("textoCarta").oninput = async () => {
   txt("avisoCarta", "Buscando en el catálogo…");
   await new Promise((resolve) => setTimeout(resolve, 160));
   if (actual !== intento) return;
-  const datos = await cargarArtistas();
+  const [datos, magic] = await Promise.all([cargarArtistas(), cargarMagic()]);
   if (actual !== intento) return;
-  const opciones = sugerencias(q, datos);
+  const opciones = [
+    ...buscarMagic(q, magic),
+    ...sugerencias(q, datos).map((f) => ({
+      ...f,
+      coleccion: datos.sets?.[f.codigo.split(/[- ]/)[0]],
+    })),
+  ];
   txt(
     "avisoCarta",
-    !datos
+    !datos && !magic
       ? "Catálogo no disponible. Vuelve a intentarlo."
       : opciones.length
         ? "Elige la referencia para completar la ficha."
         : "No he encontrado ese nombre o código.",
   );
+  botonesEdicion("resultadosCarta", opciones);
+};
+function botonesEdicion(destino, opciones) {
+  $(destino).replaceChildren();
   for (const f of opciones) {
     const btn = el("button");
     btn.type = "button";
@@ -583,7 +668,7 @@ $("textoCarta").oninput = async () => {
       el("strong", f.titulo),
       el(
         "small",
-        [f.codigo, f.sub, f.firma || "Sin crédito verificado"]
+        [f.codigo, f.coleccion, f.sub, f.firma || "Sin crédito verificado"]
           .filter(Boolean)
           .join(" · "),
       ),
@@ -592,19 +677,40 @@ $("textoCarta").oninput = async () => {
       if (leyendo || ocupado) return;
       tipoManual = true;
       cerrarBusqueda();
-      borrarSugerencias();
+      if (destino === "edicionesCarta") limpiarMetadatosSugeridos();
+      else borrarSugerencias();
       const titulo = campo("pieza", "titulo");
       if (provisionalAnterior(titulo.value)) titulo.value = "";
       completar(f);
     };
-    $("resultadosCarta").append(btn);
+    $(destino).append(btn);
   }
-};
+}
 function completar(datos = {}) {
+  ocultarEdiciones();
+  if (
+    datos.coleccion &&
+    datos.obra &&
+    (datos.obra + " · " + datos.coleccion).length <= 100
+  ) {
+    const obra = campo("pieza", "obra");
+    if (
+      normal(obra.value) === normal(datos.obra) ||
+      (datos.obra === "Magic: The Gathering" && normal(obra.value) === "magic")
+    )
+      obra.value = "";
+    datos = { ...datos, obra: datos.obra + " · " + datos.coleccion };
+  }
   show("usarTitulo", false);
   show("usarMarca", false);
   if (datos.tipo && !tipoManual) categoria(datos.tipo);
   const titulo = campo("pieza", "titulo");
+  if (
+    datos.catalogo &&
+    tituloCoincide(titulo.value, datos.titulo) &&
+    /\s+[-–—]\s*$/.test(titulo.value)
+  )
+    titulo.value = datos.titulo;
   // Reparar lecturas anteriores sin reemplazar un nombre personalizado.
   if (
     edicion &&
@@ -613,6 +719,7 @@ function completar(datos = {}) {
     (personaje(titulo.value) === datos.titulo ||
       (datos.tipo === "carta" &&
         porSubtitulo(titulo.value)?.[0] === datos.titulo) ||
+      (datos.sub && tituloCoincide(titulo.value, datos.sub)) ||
       provisionalAnterior(titulo.value))
   )
     titulo.value = "";
@@ -677,8 +784,57 @@ function completar(datos = {}) {
       };
     }
   }
+  if (datos.opciones?.length) {
+    mensaje = "He encontrado varias ediciones de esta carta.";
+    botonesEdicion("edicionesCarta", datos.opciones);
+    show("elegirEdicion");
+  }
   txt("estadoFoto", mensaje);
+  if (
+    datos.obra?.startsWith("Star Wars") &&
+    tipo === "carta" &&
+    !datos.codigo &&
+    (datos.opciones?.length || datos.ilustracion || datos.sub)
+  ) {
+    selector.versiones(datos, true);
+  }
 }
+$("porTitulo").onclick = async () => {
+  if (leyendo || ocupado) return;
+  const titulo = campo("pieza", "titulo").value.trim();
+  if (!titulo || provisionalAnterior(titulo)) {
+    txt("estadoFoto", "Añade una foto o indica el título de la carta.");
+    return;
+  }
+  const id = editorId;
+  const filas = [0.1, 0.88].map((y) => ({ text: titulo, y, confidence: 100 }));
+  bloquearFoto(true);
+  try {
+    txt("estadoFoto", "Comprobando título y ediciones…");
+    const [d, m] = await Promise.all([cargarArtistas(), cargarMagic()]);
+    if (id !== editorId) return;
+    if (titulo !== campo("pieza", "titulo").value.trim()) {
+      txt(
+        "estadoFoto",
+        "El título ha cambiado. Vuelve a pulsar «Completar por título».",
+      );
+      return;
+    }
+    const ficha =
+      conEdicion(porTitulo(filas, d) || reconocerEdicion(filas, d), d) ||
+      reconocerMagic(filas, m, true);
+    if (ficha) {
+      limpiarMetadatosSugeridos();
+      completar(ficha);
+    } else
+      txt(
+        "estadoFoto",
+        "No he encontrado ese título. Prueba a buscar por código.",
+      );
+  } finally {
+    if (id === editorId) bloquearFoto(false);
+  }
+};
 function pararLectura() {
   lectorActivo?.abort();
   lectorActivo = null;
@@ -693,6 +849,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     () => control.abort(new DOMException("Tiempo agotado", "TimeoutError")),
     35000,
   );
+  if (tipo === "carta") $("urlSWU").disabled = false;
   show("omitirLectura");
   txt("estadoFoto", "Identificando la pieza en tu dispositivo…");
   try {
@@ -704,7 +861,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=22")
+        import("./ilustraciones.mjs?v=23")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )
@@ -713,7 +870,23 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       ]);
       if (signal.aborted || id !== editorId) return;
       if (visual) {
-        completar(visual);
+        const datos = visual.tipo === "carta" ? await cargarArtistas() : null;
+        if (id !== editorId || signal.aborted) return;
+        let ficha = conEdicion(visual, datos);
+        if (
+          ficha.obra === "Star Wars" &&
+          !ficha.coleccion &&
+          ficha.opciones?.length
+        ) {
+          txt("estadoFoto", "Comprobando la colección al pie de la carta…");
+          const lineas = await Promise.race([
+            leer(lienzo, signal, () => {}, "pieSW").catch(() => []),
+            cancelada.catch(() => []),
+          ]);
+          if (id !== editorId || lectorActivo !== control) return;
+          ficha = conEdicion(visual, datos, lineas);
+        }
+        completar(ficha);
         return;
       }
     }
@@ -776,7 +949,13 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
           { ...l, y: 0.1 },
           { ...l, y: 0.88 },
         ]);
-        const ficha = reconocerEdicion(filas, referencias);
+        const ficha =
+          conEdicion(
+            porTitulo(filas, referencias) ||
+              reconocerEdicion(filas, referencias),
+            referencias,
+          ) || reconocerMagic(filas, await cargarMagic(), true);
+        if (id !== editorId || signal.aborted) return;
         if (ficha) {
           completar(ficha);
           return;
@@ -789,14 +968,35 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (catalogo) {
       const [filas, ediciones] = await Promise.race([catalogo, cancelada]);
       if (id !== editorId || signal.aborted) return;
-      const ficha =
-        reconocerEdicion(lineas, ediciones) ||
-        reconocerCarta(
-          lineas.filter((l) => !l.lateral),
-          filas,
-        );
+      const otras = lineas.filter((l) => !l.zonaMagic && !l.lateral);
+      const porNombre = porTitulo(otras, ediciones);
+      const previa =
+        reconocerEdicion(
+          lineas.filter((l) => !l.zonaMagic),
+          ediciones,
+        ) || reconocerCarta(otras, filas);
+      let ficha =
+        porNombre &&
+        (!previa || !tituloCoincide(previa.titulo, porNombre.titulo))
+          ? porNombre
+          : previa;
+      if (ficha) ficha = conEdicion(ficha, ediciones, otras);
+      else if (
+        lineas.some(
+          (l) =>
+            (l.y < 0.25 && l.confidence >= 40) || l.zonaMagic === "credito",
+        )
+      ) {
+        const magic = await Promise.race([cargarMagic(), cancelada]);
+        if (id !== editorId || signal.aborted) return;
+        ficha = reconocerMagic(lineas, magic);
+      }
       if (ficha) {
-        if (!ficha.firma && ficha.obra !== "One Piece")
+        if (
+          !ficha.firma &&
+          ficha.obra !== "One Piece" &&
+          !ficha.opciones?.length
+        )
           ficha.firma = extraer(lineas, [], "carta").firma;
         completar(ficha);
         return;
@@ -862,6 +1062,7 @@ function limpiarBarras() {
 }
 campo("pieza", "titulo").addEventListener("input", () => {
   tituloBarras = "";
+  ocultarEdiciones();
 });
 const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
   if (!$("editor").open || formato !== tipo) return;
@@ -913,10 +1114,17 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
 $("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
   if (key !== tipo) limpiarBarras();
-  if (key !== tipo) cerrarBusqueda();
+  if (key !== tipo) {
+    cerrarBusqueda();
+    selector.cerrar();
+    if (referenciaSWU) previsualizar(null);
+  }
+  show("enlaceSWU", key === "carta");
+  show("versionesSWU", key === "carta");
   show("buscarCarta", key === "carta");
   show("varianteCarta", key === "carta");
-  show("leerTitulo", key !== "funko" && !$("foto").hidden);
+  show("porTitulo", key === "carta");
+  show("leerTitulo", !oficial && key !== "funko" && !$("foto").hidden);
   if (key !== tipo) {
     show("usarTitulo", false);
     show("usarMarca", false);
@@ -929,6 +1137,12 @@ function categoria(key) {
   });
 }
 function previsualizar(src) {
+  selector.cerrar();
+  oficial = null;
+  referenciaSWU = null;
+  $("foto").onerror = null;
+  txt("quitar", "Quitar foto");
+  show("fuenteSWU", false);
   cerrarBusqueda();
   const img = $("foto");
   if (src) img.src = src;
@@ -972,7 +1186,24 @@ async function abrir(p = null, sugerencia = null) {
   $("guardar").disabled = false;
   $("editor").showModal();
   $("editor").scrollTop = 0;
-  if (p?.conFoto) {
+  if (p?.swu) {
+    referenciaSWU = p.swu;
+    const idx = await cargarSWU();
+    if (
+      id !== editorId ||
+      referenciaSWU !== p.swu ||
+      fotoNueva !== undefined ||
+      leyendo
+    )
+      return;
+    const f = idx?.porId.get(p.swu);
+    if (f) mostrarOficial(f);
+    else
+      txt(
+        "estadoFoto",
+        "No se pudo abrir la ficha oficial. Se conservará la referencia.",
+      );
+  } else if (p?.conFoto) {
     try {
       const foto = await pasaporte("foto", { id: p.id });
       if (id === editorId && fotoNueva === undefined && !leyendo)
@@ -1081,10 +1312,17 @@ const controlesFoto = [
   "leerTitulo",
   "usarTitulo",
   "usarMarca",
+  "porTitulo",
+  "versionesSWU",
+  "buscarSWU",
   "eliminar",
 ];
+$("urlSWU").addEventListener("input", () => {
+  if (lectorActivo && $("urlSWU").value.trim()) pararLectura();
+});
 function bloquearFoto(valor) {
   leyendo = valor;
+  $("urlSWU").disabled = valor;
   show("buscarCarta", !valor && tipo === "carta");
   for (const key of controlesFoto) $(key).disabled = valor;
   for (const boton of $("categorias").children) boton.disabled = valor;
@@ -1121,6 +1359,7 @@ async function procesarFoto(file, guiada = false, ajuste = false) {
   if (leyendo || ocupado || !$("editor").open) return;
   aviso();
   const actual = editorId;
+  selector.cerrar();
   bloquearFoto(true);
   txt("estadoFoto", "Preparando la foto…");
   try {
@@ -1145,7 +1384,12 @@ async function procesarFoto(file, guiada = false, ajuste = false) {
 }
 $("pieza").onsubmit = (e) => {
   e.preventDefault();
-  if (leyendo) return;
+  if (leyendo || ocupado) return;
+  if (tipo === "carta" && $("urlSWU").value.trim()) {
+    selector.buscar();
+    $("enlaceSWU").scrollIntoView({ block: "nearest" });
+    return;
+  }
   tarea(async () => {
     const pieza = {
       tipo,
@@ -1154,6 +1398,7 @@ $("pieza").onsubmit = (e) => {
         tipo === "carta" ? campo("pieza", "variante").value || null : null,
       firmada: campo("pieza", "firmada").checked,
       foto: fotoNueva,
+      swu: tipo === "carta" ? referenciaSWU : null,
     };
     for (const n of ["titulo", "obra", "firma", "evento"])
       pieza[n] = campo("pieza", n).value.trim();

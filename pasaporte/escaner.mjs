@@ -202,7 +202,7 @@ export function crearEscaner(aplicar) {
           lienzo
             .getContext("2d")
             .drawImage(img, 0, 0, lienzo.width, lienzo.height);
-          const { leer } = await import("./lectura.mjs?v=22");
+          const { leer } = await import("./lectura.mjs?v=23");
           codigo = codigoEnTexto(await leer(lienzo, control.signal, () => {}));
         } finally {
           clearTimeout(plazo);

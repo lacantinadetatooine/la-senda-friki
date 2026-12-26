@@ -349,6 +349,28 @@ async function leerLateral(imagen, worker, signal) {
 // El motor y los idiomas se descargan del propio sitio al elegir una foto.
 export async function leer(imagen, signal, progreso, formato = "") {
   const original = imagen;
+  if (formato === "pieSW") {
+    // Algunas reediciones tienen el mismo dibujo. Ampliar el código de la
+    // esquina inferior derecha antes de pedir al usuario que elija.
+    imagen = document.createElement("canvas");
+    imagen.width = 760;
+    imagen.height = 158;
+    const ctx = imagen.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, 760, 158);
+    ctx.filter = "grayscale(1) invert(1) contrast(1.7)";
+    ctx.drawImage(
+      original,
+      original.width * 0.73,
+      original.height * 0.941,
+      original.width * 0.226,
+      original.height * 0.032,
+      20,
+      12,
+      720,
+      134,
+    );
+  }
   // Conserva las coordenadas del texto sin mostrar al OCR las reglas o el dibujo.
   if (formatos[formato]) {
     const bandas = document.createElement("canvas");
@@ -400,7 +422,11 @@ export async function leer(imagen, signal, progreso, formato = "") {
     signal.throwIfAborted();
     await worker.setParameters({
       tessedit_pageseg_mode:
-        formato === "titulo" ? T.PSM.SINGLE_BLOCK : T.PSM.SPARSE_TEXT,
+        formato === "pieSW"
+          ? T.PSM.SINGLE_LINE
+          : formato === "titulo"
+            ? T.PSM.SINGLE_BLOCK
+            : T.PSM.SPARSE_TEXT,
       user_defined_dpi: "240",
     });
     const { data } = await worker.recognize(
@@ -418,6 +444,8 @@ export async function leer(imagen, signal, progreso, formato = "") {
         })),
       ),
     );
+    if (formato === "pieSW")
+      return lineas.map((l) => ({ ...l, y: 0.95, soloCatalogo: true }));
     // Las letras claras o de color sobre fondos ilustrados suelen desaparecer
     // al convertir la portada a gris. Aislar tinta clara y colores saturados.
     if (formato === "portada" || formato === "comic" || formato === "titulo") {
@@ -469,7 +497,7 @@ export async function leer(imagen, signal, progreso, formato = "") {
     // Probar esa línea aislada y la cabecera de Pokémon con un fondo uniforme.
     if (formato === "carta" || formato === "coleccion") {
       await worker.setParameters({ tessedit_pageseg_mode: T.PSM.SINGLE_LINE });
-      for (const [x, y, w, h, clara] of [
+      for (const [x, y, w, h, clara, zonaMagic] of [
         [0.092, 0.863, 0.816, 0.058, true],
         // Referencia de One Piece y crédito al pie de Unlimited.
         [0.746, 0.932, 0.144, 0.026, true],
@@ -479,6 +507,10 @@ export async function leer(imagen, signal, progreso, formato = "") {
         [0.17, 0.063, 0.757, 0.046, false],
         [0.21, 0.115, 0.68, 0.02, false],
         [0.125, 0.03, 0.58, 0.066, false],
+        // Magic imprime la rareza y el número sobre la colección y el crédito.
+        [0.074, 0.052, 0.725, 0.046, false, "titulo"],
+        [0.058, 0.932, 0.163, 0.018, true, "numero"],
+        [0.057, 0.952, 0.47, 0.021, true, "credito"],
       ]) {
         signal.throwIfAborted();
         const franja = document.createElement("canvas");
@@ -520,6 +552,7 @@ export async function leer(imagen, signal, progreso, formato = "") {
             alto: (alto * original.width * w) / 750,
             y,
             soloCatalogo: true,
+            zonaMagic,
           });
       }
       if (
