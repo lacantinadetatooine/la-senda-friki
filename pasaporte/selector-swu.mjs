@@ -1,4 +1,12 @@
 import {
+  leerFicha,
+  resolverFicha,
+  desdeReferencia,
+  cargarPrecios,
+  precioSWU,
+  resumen,
+} from "./mercado.mjs?v=25";
+import {
   cargarSWU,
   leerEnlace,
   resolverEnlace,
@@ -48,7 +56,7 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
   }
   function mostrar(filas) {
     $("pistaSWU").textContent =
-      "Toca tu carta para elegirla. Se guardará la referencia oficial en lugar de la foto.";
+      "Toca tu carta para elegirla. Se guardará la referencia en lugar de la foto. Precios orientativos por acabado.";
     const lista = $("opcionesSWU");
     lista.replaceChildren();
     for (const f of filas) {
@@ -66,6 +74,14 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
         elemento("small", f.coleccion),
         elemento("small", f.firma || "Ilustrador sin confirmar"),
       );
+      const precio = elemento("small");
+      btn.append(precio);
+      cargarPrecios().then((d) => {
+        const r = resumen(f.juego ? f.precio : precioSWU(f, d));
+        precio.textContent = r
+          ? [r.valor, r.euros].filter(Boolean).join(" · ")
+          : "Sin cotización";
+      });
       btn.onclick = () => usar(f);
       const zoom = elemento("button", "Ampliar", "enlace");
       zoom.type = "button";
@@ -80,19 +96,28 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
   async function buscar() {
     const enlace = $("urlSWU").value.trim();
     const id = ++intento;
-    if (!leerEnlace(enlace)) {
+    const otra = leerFicha(enlace);
+    if (!otra && !leerEnlace(enlace)) {
       aviso.textContent =
-        "Usa «Copiar enlace» en la ficha de starwarsunlimited.com.";
+        "Enlace no reconocido. Consulta «¿Qué enlaces puedo pegar?» o prueba por código.";
       return;
     }
     aviso.textContent = "Buscando la impresión…";
-    const idx = await cargarSWU();
-    if (id !== intento) return;
-    const filas = resolverEnlace(enlace, idx);
+    const idx = otra ? null : await cargarSWU();
+    const filas = otra
+      ? await resolverFicha(otra).catch(() => null)
+      : resolverEnlace(enlace, idx);
+    if (id !== intento || !$("editor").open) return;
+    if (!filas) {
+      aviso.textContent =
+        "No se pudo consultar esa carta. Comprueba el enlace o vuelve a intentarlo.";
+      return;
+    }
     if (!filas.length) {
-      aviso.textContent = idx
-        ? "Esa referencia no está en el catálogo. Busca por título o código."
-        : "No se pudo cargar el catálogo. Vuelve a intentarlo.";
+      aviso.textContent =
+        idx || otra
+          ? "Esa referencia no está en el catálogo. Busca por título o código."
+          : "No se pudo cargar el catálogo. Vuelve a intentarlo.";
       return;
     }
     if (filas.length === 1 && !$("foto").hasAttribute("src")) usar(filas[0]);
@@ -105,6 +130,13 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
   async function versiones(f, automatico = false) {
     const id = ++intento,
       antes = titulo();
+    if (f.juego) {
+      const otras = await desdeReferencia(f.ref, true).catch(() => []);
+      if (id !== intento || !$("editor").open) return;
+      if (otras.length) mostrar(otras);
+      else aviso.textContent = "No se pudieron cargar las versiones.";
+      return;
+    }
     const idx = await cargarSWU();
     if (id !== intento || antes !== titulo() || !$("editor").open) return;
     const filas = versionesSWU(f, idx);

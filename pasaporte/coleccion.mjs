@@ -1,0 +1,134 @@
+import { normal } from "./coincidencias.mjs";
+
+const comparar = new Intl.Collator("es", { numeric: true, sensitivity: "base" })
+  .compare;
+export function juego(p) {
+  if (p.tipo !== "carta") return p.tipo === "comic" ? "Cómics" : "Funkos";
+  const obra = p.obra?.split("·")[0].trim() || "";
+  const clave = normal(obra);
+  if (p.swu || /^(star wars|swu|sw unlimited|sw)\b/.test(clave))
+    return "Star Wars Unlimited";
+  if (p.mercado?.startsWith("mtg:") || /^(magic|mtg)\b/.test(clave))
+    return "Magic";
+  if (
+    p.mercado?.startsWith("op:") ||
+    /^(one piece|onepiece|optcg)\b/.test(clave)
+  )
+    return "One Piece";
+  if (p.mercado?.startsWith("pkm:") || /^pokemon\b/.test(clave))
+    return "Pokémon";
+  return obra || "Cartas sin colección";
+}
+
+const rarezas = [
+  ["Común", "c", "common", "comun"],
+  ["Poco común", "uc", "uncommon", "poco comun", "infrecuente"],
+  ["Rara", "r", "rare", "rara"],
+  ["Rara holo", "rare holo", "holo rare", "rara holo"],
+  ["Superrara", "sr", "super rare", "superrara"],
+  ["Ultrarrara", "ultra rare", "rare ultra", "ultrarrara"],
+  ["Mítica", "mythic", "mythic rare", "mitica"],
+  ["Legendaria", "legendary", "legendaria"],
+  ["Secreta", "sec", "secret rare", "secreta"],
+  ["Especial", "special", "especial"],
+  ["Tesoro", "tr", "treasure rare", "tesoro"],
+  ["Líder", "l", "leader", "lider"],
+  ["Promo", "pr", "promo"],
+];
+export function rareza(texto) {
+  if (!texto || texto === "None") return "";
+  return rarezas.find((f) => f.includes(normal(texto)))?.[0] || texto;
+}
+function rango(p) {
+  if (!p.rareza) return -1;
+  const i = rarezas.findIndex((f) => f[0] === rareza(p.rareza));
+  return i < 0 ? 0 : i;
+}
+export function autor(p) {
+  return p.autor?.trim() || (p.autor == null ? p.firma?.trim() : "") || "";
+}
+export function agrupar(filas, clave) {
+  const grupos = new Map();
+  for (const p of filas) {
+    const k = clave(p);
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(p);
+  }
+  return grupos;
+}
+// La lista llega por fecha de alta descendente. Cambiar el orden dentro de
+// un juego nunca cambia la posición del grupo respecto a los demás juegos.
+export function secciones(
+  filas,
+  { tipo, estado, coleccion, variante, artista, orden },
+) {
+  const titulo = (a, b) => comparar(a.titulo, b.titulo);
+  const ordenar = {
+    az: titulo,
+    za: (a, b) => titulo(b, a),
+    rareza: (a, b) =>
+      rango(b) - rango(a) ||
+      comparar(rareza(a.rareza), rareza(b.rareza)) ||
+      titulo(a, b),
+    autor: (a, b) => comparar(autor(a) || "￿", autor(b) || "￿") || titulo(a, b),
+    manual: (a, b) => (a.posicion ?? Infinity) - (b.posicion ?? Infinity),
+  };
+  const grupos = agrupar(filas, juego),
+    resultado = [];
+  for (const [nombre, grupo] of grupos) {
+    const visibles = grupo.filter(
+      (p) =>
+        (!tipo || p.tipo === tipo) &&
+        (!estado || p.firmada === (estado === "firmada")) &&
+        (!coleccion || (p.tipo === "carta" && nombre === coleccion)) &&
+        (!variante ||
+          (p.tipo === "carta" && (p.variante || "sin") === variante)) &&
+        (!artista || normal(autor(p)) === artista),
+    );
+    if (!visibles.length) continue;
+    if (orden === "antiguas") visibles.reverse();
+    else if (ordenar[orden]) visibles.sort(ordenar[orden]);
+    resultado.push([nombre, visibles]);
+  }
+  return resultado;
+}
+export function duplicada(p, lista) {
+  return lista.some((q) => q.id !== p.id && mismaCarta(p, q));
+}
+export function mismaCarta(p, q) {
+  if (p.tipo !== "carta" || q.tipo !== "carta") return false;
+  const ref = p.swu || p.mercado;
+  const otra = q.swu || q.mercado;
+  if (ref && otra) return ref === otra;
+  if (!normal(p.titulo) || /sin identificar/i.test(p.titulo)) return false;
+  return (
+    normal(q.titulo) === normal(p.titulo) &&
+    normal(juego(p)) === normal(juego(q)) &&
+    (p.variante || "") === (q.variante || "") &&
+    normal(p.obra) === normal(q.obra)
+  );
+}
+
+// Nombres para anotar firmas pasadas. No se atribuyen fechas ni invitados de 2027.
+export const anteriores = [
+  "San Diego Comic-Con Málaga 2026",
+  "Japan Weekend Madrid (Febrero 2026)",
+  "Mangafest Mérida 2026",
+  "Salón del Cómic de València 2026",
+  "CifiMad 2026",
+  "Japan Weekend Bilbao (Febrero 2026)",
+  "Japan Weekend Barcelona 2026",
+  "Feria del Cómic de Madrid 2026",
+  "InterOcio 2026",
+  "Japan Weekend Alicante 2026",
+  "Valencia Card Show 2026",
+  "Albanime 2026",
+  "FicZone Granada 2026",
+  "Comic Barcelona 2026",
+  "Japan Weekend Valencia 2026",
+  "FreakCon 2026",
+  "Euskal Encounter 2026",
+  "Japan Weekend Madrid (Septiembre 2026)",
+  "Japan Weekend Bilbao (Otoño 2026)",
+  "Manga Barcelona 2026",
+];
