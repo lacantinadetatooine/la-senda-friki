@@ -671,3 +671,21 @@ test("Al quitar bordes se recorta en píxeles de la foto, no de la miniatura CSS
     delete globalThis.document;
   }
 });
+
+test("El índice visual distingue las cartas de One Piece con el mismo título en una expansión", () => {
+  const huellas = new Map(
+    JSON.parse(
+      readFileSync(new URL("../pasaporte/huellas.json", import.meta.url)),
+    ),
+  );
+  const grupos = new Map();
+  for (const [codigo, [nombre]] of Object.entries(datos.op)) {
+    if (codigo.includes("_")) continue;
+    const k = codigo.split("-")[0] + " " + nombre;
+    if (!grupos.has(k)) grupos.set(k, []);
+    grupos.get(k).push(codigo);
+  }
+  for (const ids of grupos.values()) {
+    if (ids.length > 1) for (const id of ids) assert(huellas.has(id), id);
+  }
+});

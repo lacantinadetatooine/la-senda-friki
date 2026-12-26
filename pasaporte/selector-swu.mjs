@@ -5,7 +5,7 @@ import {
   cargarPrecios,
   precioSWU,
   resumen,
-} from "./mercado.mjs?v=26";
+} from "./mercado.mjs?v=27";
 import {
   cargarSWU,
   leerEnlace,

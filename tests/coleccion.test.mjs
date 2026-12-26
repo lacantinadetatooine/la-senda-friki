@@ -167,6 +167,34 @@ test("Las fotos recuperan el precio básico de su edición sin mezclar promocion
     return { ok: true, json: async () => data };
   });
   assert.equal((await cotizarFoto(gunko)).f, undefined);
+  const zoro = { ...brook, titulo: "Roronoa Zoro", firma: "" };
+  const sinFoto = await cotizarFoto(zoro);
+  assert(!sinFoto.f);
+  assert.deepEqual(sinFoto.posibles.map((f) => f.codigo).sort(), [
+    "OP18-017",
+    "OP18-092",
+  ]);
+  for (const [codigo, pid] of [
+    ["OP18-017", 722652],
+    ["OP18-092", 724684],
+  ]) {
+    const porFoto = await cotizarFoto(zoro, async (ids) => {
+      assert(ids.includes(codigo));
+      return codigo;
+    });
+    assert.equal(porFoto.f.codigo, codigo);
+    assert.equal(porFoto.f.ref, "op:" + pid + ":normal");
+  }
+  assert(!(await cotizarFoto(zoro, async () => "OP18-065")).f);
+  assert(
+    !(
+      await cotizarFoto(
+        { ...zoro, variante: "especial" },
+        async () => "OP18-092",
+      )
+    ).f,
+  );
+
   assert.equal(
     (await cotizarFoto({ ...brook, variante: "especial" })).f,
     undefined,
@@ -175,6 +203,7 @@ test("Las fotos recuperan el precio básico de su edición sin mezclar promocion
     ["Brook", "Ryuda", 732999],
     ["Mr. Prince", "Yoichi Amano", 732975],
     ["Saint Gunko", "Hoshi Rusk", 732996],
+    ["Saint Gunko", "Sunohara", 732985],
     ["Roronoa Zoro", "phima", 722652],
   ]) {
     const { f } = await cotizarFoto({ ...brook, titulo, firma });

@@ -174,7 +174,7 @@ async function indiceCartas() {
   if (!lote)
     lote = Promise.all(
       ["huellas.json", "huellas.bin"].map(async (path) => {
-        const r = await fetch(new URL("./" + path + "?v=23", import.meta.url), {
+        const r = await fetch(new URL("./" + path + "?v=27", import.meta.url), {
           signal: AbortSignal.timeout(8500),
         });
         if (!r.ok) throw Error();
@@ -209,7 +209,7 @@ async function indiceCartas() {
           };
         });
         if (fin !== datos.length) throw Error();
-        return { patrones, elegir: preseleccion(patrones) };
+        return { patrones };
       })
       .catch(() => {
         lote = null;
@@ -241,6 +241,17 @@ export async function buscar(imagen, patrones, signal, elegir = null) {
   const a = resultados[0];
   const b = resultados.find((item) => item.grupo !== a?.grupo);
   return a && a.n >= (elegir ? 10 : 7) && a.n >= (b?.n ?? 0) + 3 ? a.id : null;
+}
+
+// Para una pieza ya guardada solo se comparan los códigos compatibles.
+// Una coincidencia de dibujo no determina si es foil o promocional.
+export async function codigoPorArte(imagen, ids) {
+  const indice = await indiceCartas();
+  if (!indice) return null;
+  const codigos = new Set(ids);
+  const candidatas = indice.patrones.filter((p) => codigos.has(p.id));
+  if (candidatas.length !== codigos.size) return null;
+  return buscar(imagen, candidatas);
 }
 
 const catalogos = new Map();
@@ -284,6 +295,7 @@ export async function identificar(imagen, signal, tipo = "carta") {
       cargarArtistas(),
     ]);
     if (!indice || !datos || signal.aborted) return null;
+    indice.elegir ??= preseleccion(indice.patrones);
     const ref = await buscar(imagen, indice.patrones, signal, indice.elegir);
     if (!ref) return null;
     if (ref.startsWith("MTG-"))

@@ -1,4 +1,4 @@
-import { admitePrecio, cotizarFoto } from "./cotizacion.mjs?v=26";
+import { admitePrecio, cotizarFoto } from "./cotizacion.mjs?v=27";
 import {
   juego,
   varianteCarta,
@@ -15,9 +15,9 @@ import {
   precioSWU,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=26";
+} from "./mercado.mjs?v=27";
 import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=26";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=27";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=23";
 import {
@@ -686,17 +686,24 @@ function pintar() {
         grupo.append(b, precio);
         $("lista").append(grupo);
         alVer(grupo, async () => {
+          let imagen;
           if (inferir && p.conFoto) {
-            pendientes.push({ p, poster });
+            imagen = new Promise((resolver) =>
+              pendientes.push({ p, poster, resolver }),
+            );
             cargarFotos();
           }
           const consulta = inferir
-            ? await cotizarFoto(p).catch(() => null)
+            ? await cotizarFoto(p, async (ids) => {
+                const src = await imagen;
+                if (v !== version) return null;
+                return identificarPrecio(src, ids);
+              }).catch(() => null)
             : null;
           const f = inferir ? consulta?.f : await cargarFicha(p);
           if (v !== version) return;
           if (!f && inferir) {
-            precio.textContent = avisoPrecio(consulta);
+            preciosPosibles(precio, consulta);
             return;
           }
           if (!f) {
@@ -729,9 +736,10 @@ function pintar() {
     if (cargando >= 3) return;
     cargando++;
     while (pendientes.length && v === version) {
-      const { p, poster } = pendientes.shift();
+      const { p, poster, resolver } = pendientes.shift();
+      let foto;
       try {
-        const foto = await pasaporte("foto", { id: p.id });
+        foto = await pasaporte("foto", { id: p.id });
         if (v !== version) return;
         if (foto) {
           const img = el("img");
@@ -755,6 +763,8 @@ function pintar() {
         }
         if (v === version)
           poster.replaceChildren(el("small", "Foto no disponible"));
+      } finally {
+        resolver?.(foto);
       }
     }
     cargando--;
@@ -840,6 +850,39 @@ function mostrarOficial(f) {
   };
   txt("estadoFoto", info + ". Solo se guarda la referencia.");
 }
+// Reutilizar la descarga de la miniatura, sin enviar la foto al mercado.
+async function identificarPrecio(src, ids) {
+  if (!src) return null;
+  try {
+    const img = new Image();
+    img.src = src;
+    const [vision] = await Promise.all([
+      import("./ilustraciones.mjs?v=27"),
+      img.decode(),
+    ]);
+    return await vision.codigoPorArte(sinMargenes(img), ids);
+  } catch {
+    return null;
+  }
+}
+function preciosPosibles(destino, consulta) {
+  if (!consulta?.posibles?.length) {
+    destino.textContent = avisoPrecio(consulta);
+    return;
+  }
+  destino.replaceChildren(el("small", "Compara el código al pie"));
+  for (const f of consulta.posibles) {
+    const r = resumen(f.precio);
+    const link = el("a", null, "oferta");
+    link.href = f.precio.enlace;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = f.precio.fuente + " · " + r.detalle;
+    link.append(el("span", f.codigo), el("b", r.euros || r.valor));
+    destino.append(link);
+  }
+  destino.append(el("small", "Precios orientativos · TCGplayer"));
+}
 function avisoPrecio(consulta) {
   if (!consulta) return "Sin conexión con el catálogo";
   return consulta.versiones
@@ -865,7 +908,11 @@ async function precioEditor() {
   show("versionesSWU", !!oficial);
   show("precioFicha");
   txt("precioFicha", "Consultando precio…");
-  const consulta = oficial ? null : await cotizarFoto(pieza).catch(() => null);
+  const consulta = oficial
+    ? null
+    : await cotizarFoto(pieza, (ids) =>
+        identificarPrecio($("foto").getAttribute("src"), ids),
+      ).catch(() => null);
   if (turno !== revisionPrecio) return;
   const f = oficial || consulta?.f;
   if (f) {
@@ -874,7 +921,7 @@ async function precioEditor() {
     mostrarPrecio($("precioFicha"), f, dato, pieza.variante);
     if (!oficial)
       $("precioFicha").prepend(el("small", f.codigo + " · " + f.version));
-  } else txt("precioFicha", avisoPrecio(consulta));
+  } else preciosPosibles($("precioFicha"), consulta);
   if (consulta?.versiones) {
     const boton = el("button", "Ver versiones de " + juego(pieza), "enlace");
     boton.type = "button";
@@ -1179,7 +1226,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=23")
+        import("./ilustraciones.mjs?v=27")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )

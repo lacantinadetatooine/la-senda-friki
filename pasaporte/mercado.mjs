@@ -173,7 +173,7 @@ function opcionesOP(d, id, artistas) {
         /release event|pre-?release|tournament|promotion cards|championship|anniversary/i.test(
           serie,
         ) ||
-        /\([^)]*\b(?:parallel|alternate art|manga|anniversary|promo|special|champion|treasure|winner|premium|SP)\b/i.test(
+        /\([^)]*\b(?:parallel|alt(?:ernate)?[ -]art|full art|pandaman art|wanted poster|box topper|gold stamped|TR|manga|anniversary|promo|special|champion|treasure|winner|premium|SP)\b/i.test(
           nombre,
         );
       return {
