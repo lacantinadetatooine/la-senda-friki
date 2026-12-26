@@ -5,7 +5,7 @@ import {
   cargarPrecios,
   precioSWU,
   resumen,
-} from "./mercado.mjs?v=30";
+} from "./mercado.mjs?v=31";
 import {
   cargarSWU,
   leerEnlace,
@@ -31,7 +31,7 @@ export function imagenOficial(f) {
   else return elemento("span", "Imagen no disponible", "sinImagenSWU");
   return img;
 }
-export function selectorSWU({ seleccionar, actual, titulo }) {
+export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
   let intento = 0;
   const ventana = $("selectorSWU"),
     detalle = $("detalleSWU"),
@@ -69,6 +69,8 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
         elemento("b", f.version + " · " + f.codigo.replace(" ", "\u00a0")),
         elemento("strong", f.titulo),
       );
+      if (enColeccion?.(f))
+        btn.append(elemento("span", "Ya la tienes", "yaGuardada"));
       if (f.sub) btn.append(elemento("small", f.sub));
       btn.append(
         elemento("small", f.coleccion),

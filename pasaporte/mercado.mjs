@@ -251,6 +251,7 @@ async function opcionesMagic(id, d) {
       if (precio) precio.consulta = true;
       return {
         juego: "Magic",
+        oraculo: carta.oracle_id,
         rareza: carta.rarity,
         ref: "mtg:" + ruta.replaceAll("/", ":") + ":" + k,
         codigo: clave.replace("/", " ").toUpperCase(),

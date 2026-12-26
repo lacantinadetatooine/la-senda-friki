@@ -1,4 +1,11 @@
-import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=30";
+import {
+  familia,
+  compararVersiones,
+  recuento,
+  nombreVersion,
+  edicionDe,
+} from "./versiones.mjs?v=31";
+import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=31";
 import {
   juego,
   varianteCarta,
@@ -19,9 +26,9 @@ import {
   valorColeccion,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=30";
+} from "./mercado.mjs?v=31";
 import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=30";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=31";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=29";
 import {
@@ -636,6 +643,173 @@ function rotuloValor(grupo, cantidad, filtrado) {
       .join(" · ");
   };
 }
+// Añadir desde la colección siempre abre un alta independiente.
+async function otraVersion({ p, f, consulta }) {
+  if (ocupado) return;
+  $("misVersiones").close();
+  await abrir();
+  if (f) return selector.versiones(f);
+  if (consulta?.versiones) {
+    const id = editorId;
+    const opciones = await consulta.versiones().catch(() => []);
+    if (editorId !== id || !$("editor").open) return;
+    if (opciones.length) return selector.mostrar(opciones);
+  }
+  completar({ tipo: "carta", titulo: p.titulo, obra: p.obra });
+  campo("pieza", "variante").value =
+    varianteCarta(p) === "normal" ? "especial" : "normal";
+}
+function imagenEjemplar({ p, f, consulta }, contenedor) {
+  const propia = () => {
+    if (!p.conFoto) return;
+    pasaporte("foto", { id: p.id })
+      .then((src) => {
+        if (!src || !contenedor.isConnected) return;
+        const img = el("img");
+        img.alt = p.titulo;
+        img.src = src;
+        contenedor.replaceChildren(img);
+      })
+      .catch(() => {});
+  };
+  contenedor.append(icon("layers"));
+  if (!f?.foto || (p.conFoto && (tieneFirma(p) || consulta?.soloPrecio)))
+    propia();
+  else {
+    const img = imagenOficial(f);
+    if (p.conFoto) img.onerror = propia;
+    contenedor.replaceChildren(img);
+  }
+}
+let grupoAbierto = null;
+function desplegar(grupo) {
+  if (ocupado) return;
+  const dialogo = $("misVersiones");
+  grupoAbierto = grupo;
+  const { texto } = recuento(grupo);
+  txt("recuentoVersiones", "Mis cartas · " + texto);
+  txt("nombreVersiones", grupo[0].p.titulo);
+  const lista = $("ejemplares");
+  lista.replaceChildren();
+  const copias = new Map();
+  for (const item of grupo) {
+    const { p, f, dato } = item;
+    const id = edicionDe(item);
+    const n = (copias.get(id) || 0) + 1;
+    copias.set(id, n);
+    const fila = el("article");
+    const editar = el("button", null, "editar-ejemplar");
+    editar.type = "button";
+    const imagen = el("span", null, "mini-edicion");
+    imagenEjemplar(item, imagen);
+    const info = el("span", null, "texto-edicion");
+    const nombre = nombreVersion(item) + (n > 1 ? " · Copia " + n : "");
+    info.append(el("strong", nombre));
+    if (f?.codigo) info.append(el("small", f.codigo + " · " + f.coleccion));
+    else if (p.obra) info.append(el("small", p.obra));
+    const artista = p.autor || f?.firma;
+    if (artista) info.append(el("small", artista));
+    const firmas = [p.firmada && p.firma, p.firmaExtra].filter(
+      (n) => n && n !== artista,
+    );
+    if (firmas.length)
+      info.append(el("small", "Firma · " + firmas.join(" y ")));
+    const estado = tieneFirma(p)
+      ? p.firmada && p.firmaExtra
+        ? "2 firmas"
+        : "Firmada"
+      : "Por firmar";
+    const linea = el("small", estado, "estado-firma");
+    linea.classList.toggle("firmada", tieneFirma(p));
+    linea.insertAdjacentHTML(
+      "afterbegin",
+      Senda.icon(tieneFirma(p) ? "check" : "pen"),
+    );
+    info.append(linea);
+    editar.append(imagen, info, el("span", "Editar", "editar-copia"));
+    editar.onclick = () => {
+      dialogo.close();
+      abrir(p);
+    };
+    fila.append(editar);
+    const pie = el("div", null, "precio-edicion");
+    if (f) mostrarPrecio(pie, f, dato, varianteCarta(p), true);
+    else pie.textContent = "Sin cotización";
+    fila.append(pie);
+    lista.append(fila);
+  }
+  $("anadirVersion").onclick = () => otraVersion(grupo[0]);
+  if (!dialogo.open) {
+    dialogo.showModal();
+    dialogo.scrollTop = 0;
+  }
+}
+$("misVersiones").addEventListener("close", () => {
+  grupoAbierto = null;
+  $("ejemplares").replaceChildren();
+  $("anadirVersion").onclick = null;
+});
+// Conserva el lugar de la primera coincidencia según la ordenación elegida,
+// aunque la edición destacada se resuelva más tarde.
+function agruparEjemplar(pilas, item) {
+  const clave = familia(item);
+  if (!pilas.has(clave)) pilas.set(clave, []);
+  const grupo = pilas.get(clave);
+  const anterior = grupo[0];
+  grupo.push(item);
+  grupo.sort(compararVersiones);
+  const principal = grupo[0];
+  if (anterior) {
+    const primero = item.orden < grupo.posicion ? item : anterior;
+    const segundo = primero === item ? anterior : item;
+    if (primero !== principal) primero.nodo.replaceWith(principal.nodo);
+    else segundo.nodo.remove();
+    grupo.posicion = Math.min(grupo.posicion, item.orden);
+  } else grupo.posicion = item.orden;
+  const { p, b, nodo, f } = principal;
+  if (!anterior && !f && !item.consulta?.versiones) return;
+  if (!anterior && nodo === b) return;
+  let boton = nodo.querySelector(".accion-version");
+  if (!boton) {
+    boton = el(nodo === b ? "span" : "button", null, "accion-version");
+    if (nodo !== b) boton.type = "button";
+    nodo.append(boton);
+  }
+  if (!anterior) {
+    boton.textContent = "+ Añadir versión";
+    boton.setAttribute("aria-label", "Añadir otra versión de " + p.titulo);
+    boton.onclick = () => otraVersion(item);
+    return;
+  }
+  const { versiones, copias, texto } = recuento(grupo);
+  const cantidad = versiones === 1 ? "×" + copias : String(versiones);
+  let indicador = b.querySelector(".contador-versiones");
+  if (!indicador) {
+    indicador = el("span", null, "contador-versiones");
+    indicador.setAttribute("aria-hidden", "true");
+    b.prepend(indicador);
+  }
+  indicador.replaceChildren(icon("layers"), cantidad);
+  if (f) {
+    const distintivo = b.querySelector(".distintivo");
+    distintivo.replaceChildren(
+      icon(varianteCarta(p) === "especial" ? "destellos" : "layers"),
+      nombreVersion(principal),
+    );
+  }
+  const abrirGrupo = () => desplegar(grupo);
+  b.onclick = abrirGrupo;
+  if (nodo !== b) boton.onclick = abrirGrupo;
+  for (const control of nodo === b ? [b] : [b, boton]) {
+    control.setAttribute("aria-haspopup", "dialog");
+    control.setAttribute("aria-label", p.titulo + " · Ver " + texto);
+  }
+  boton.textContent =
+    versiones === 1
+      ? "Ver " + copias + " copias"
+      : "Ver " + versiones + " versiones";
+  if (grupoAbierto === grupo && $("misVersiones").open) desplegar(grupo);
+}
 function pintar() {
   ultimaVista = Date.now();
   const v = ++version;
@@ -706,7 +880,8 @@ function pintar() {
         });
       }
     }
-    for (const p of filas) {
+    const pilas = new Map();
+    for (const [orden, p] of filas.entries()) {
       const b = el("button", null, "tarjeta"),
         poster = el("span", null, "poster"),
         datos = el("span", null, "info");
@@ -789,7 +964,7 @@ function pintar() {
             }
           };
           const { consulta, f, dato } = await consultas.get(p);
-          if (v !== version) return;
+          if (v !== version || !grupo.isConnected) return;
           if (!f && inferir) {
             original();
             preciosPosibles(precio, consulta);
@@ -823,6 +998,13 @@ function pintar() {
             pendientes.push({ p, poster });
             cargarFotos();
           });
+      }
+      if (p.tipo === "carta") {
+        const nodo = $("lista").lastElementChild;
+        consultas.get(p).then((resultado) => {
+          if (v !== version) return;
+          agruparEjemplar(pilas, { p, b, nodo, orden, ...resultado });
+        });
       }
     }
   }
@@ -884,6 +1066,7 @@ let oficial = null,
   referenciaMercado = null;
 const selector = selectorSWU({
   actual: () => oficial,
+  enColeccion: (f) => piezas.some((p) => (p.swu || p.mercado) === f.ref),
   titulo: () => campo("pieza", "titulo").value.trim(),
   seleccionar(f) {
     if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
