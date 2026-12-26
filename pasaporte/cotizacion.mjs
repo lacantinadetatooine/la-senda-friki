@@ -2,7 +2,7 @@ import { normal } from "./coincidencias.mjs";
 import { autor, juego, varianteCarta } from "./coleccion.mjs?v=26";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic } from "./magic.mjs?v=23";
-import { resolverFicha } from "./mercado.mjs?v=26";
+import { resolverFicha } from "./mercado.mjs?v=27";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
 const indices = new WeakMap();
@@ -81,7 +81,7 @@ export function basicaOP(filas, id) {
   // Algunas tiradas solo existen en foil, incluso con el arte original.
   return opciones.length === 1 ? opciones[0] : null;
 }
-export async function cotizarFoto(p) {
+export async function cotizarFoto(p, identificar) {
   const op = juego(p) === "One Piece";
   const datos = await (op ? cargarArtistas() : cargarMagic());
   if (!datos) throw Error("Catálogo no disponible");
@@ -96,9 +96,24 @@ export async function cotizarFoto(p) {
       : null;
   if (varianteCarta(p) === "especial") return { versiones };
   let id = ids[0];
-  if (ids.length > 1) {
+  if (op && ids.length > 1) {
+    const codigo = await identificar?.(ids);
+    if (!ids.includes(codigo)) {
+      // Si la foto no resuelve la duda, mostrar cada precio con su código.
+      const posibles =
+        ids.length <= 4
+          ? await Promise.all(
+              ids.map(async (k) => basicaOP(await consultar(k), k)),
+            )
+          : [];
+      return {
+        versiones,
+        posibles: posibles.filter((f) => f?.precio),
+      };
+    }
+    id = codigo;
+  } else if (ids.length > 1) {
     if (
-      op ||
       !ids.every(
         (k) => k.split("/")[0] === id.split("/")[0] && /\/\d+$/.test(k),
       )
