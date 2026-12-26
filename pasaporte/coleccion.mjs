@@ -44,6 +44,10 @@ function rango(p) {
   const i = rarezas.findIndex((f) => f[0] === rareza(p.rareza));
   return i < 0 ? 0 : i;
 }
+export function varianteCarta(p) {
+  if (p.tipo !== "carta") return "";
+  return p.variante === "especial" ? "especial" : "normal";
+}
 export function autor(p) {
   return p.autor?.trim() || (p.autor == null ? p.firma?.trim() : "") || "";
 }
@@ -81,8 +85,7 @@ export function secciones(
         (!tipo || p.tipo === tipo) &&
         (!estado || p.firmada === (estado === "firmada")) &&
         (!coleccion || (p.tipo === "carta" && nombre === coleccion)) &&
-        (!variante ||
-          (p.tipo === "carta" && (p.variante || "sin") === variante)) &&
+        (!variante || varianteCarta(p) === variante) &&
         (!artista || normal(autor(p)) === artista),
     );
     if (!visibles.length) continue;
@@ -104,7 +107,7 @@ export function mismaCarta(p, q) {
   return (
     normal(q.titulo) === normal(p.titulo) &&
     normal(juego(p)) === normal(juego(q)) &&
-    (p.variante || "") === (q.variante || "") &&
+    varianteCarta(p) === varianteCarta(q) &&
     normal(p.obra) === normal(q.obra)
   );
 }

@@ -242,9 +242,12 @@ export function extraer(lineas, perfiles = [], formato = "") {
 // Una imagen de tienda puede llevar márgenes blancos anchos. Recortar solo
 // para el análisis y únicamente si el interior tiene proporciones de carta.
 export function sinMargenes(imagen) {
+  // drawImage recorta en píxeles de origen, incluso si CSS reduce la foto.
+  const ancho = imagen.naturalWidth || imagen.width,
+    alto = imagen.naturalHeight || imagen.height;
   const mini = document.createElement("canvas");
   mini.width = 180;
-  mini.height = Math.round((180 * imagen.height) / imagen.width);
+  mini.height = Math.round((180 * alto) / ancho);
   if (mini.height < 112 || mini.height > 380) return imagen;
   const ctx = mini.getContext("2d");
   ctx.drawImage(imagen, 0, 0, mini.width, mini.height);
@@ -273,8 +276,8 @@ export function sinMargenes(imagen) {
   )
     return imagen;
   const salida = document.createElement("canvas");
-  const sx = imagen.width / mini.width,
-    sy = imagen.height / mini.height;
+  const sx = ancho / mini.width,
+    sy = alto / mini.height;
   salida.width = Math.round(w * sx);
   salida.height = Math.round(h * sy);
   salida

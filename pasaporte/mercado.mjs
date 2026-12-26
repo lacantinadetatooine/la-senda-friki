@@ -167,8 +167,13 @@ function opcionesOP(d, id, artistas) {
   return (d.op[id] || []).map(
     ([pid, nombre, grupo, acabado, valor, rareza]) => {
       const precio = mercadoTCG(pid, acabado, valor, d.fecha, d.cambio);
+      // Una promo de lanzamiento puede compartir nombre y acabado con la básica.
+      const serie = d.series[grupo];
       const especial =
-        /parallel|alternate art|manga|anniversary|promo|special|champion|treasure|winner|premium/i.test(
+        /release event|pre-?release|tournament|promotion cards|championship|anniversary/i.test(
+          serie,
+        ) ||
+        /\([^)]*\b(?:parallel|alternate art|manga|anniversary|promo|special|champion|treasure|winner|premium|SP)\b/i.test(
           nombre,
         );
       return {
@@ -178,7 +183,7 @@ function opcionesOP(d, id, artistas) {
         titulo: base || nombre.split(" (")[0],
         sub: nombre,
         codigo: id,
-        coleccion: d.series[grupo],
+        coleccion: serie,
         version: acabado || "Sin acabado",
         normal: !especial,
         firma: creditos.size === 1 ? [...creditos][0] || "" : "",

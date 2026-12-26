@@ -5,7 +5,7 @@ import {
   cargarPrecios,
   precioSWU,
   resumen,
-} from "./mercado.mjs?v=25";
+} from "./mercado.mjs?v=26";
 import {
   cargarSWU,
   leerEnlace,
@@ -165,5 +165,5 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
       buscar();
     }
   };
-  return { cerrar, versiones, buscar };
+  return { cerrar, versiones, buscar, mostrar };
 }
