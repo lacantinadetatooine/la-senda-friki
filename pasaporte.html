@@ -653,15 +653,15 @@
           </button>
           <p id="datoBarras" class="peque" role="status" hidden></p>
         </div>
-        <details id="enlaceSWU" hidden>
-          <summary>Enlace oficial de Star Wars Unlimited</summary>
-          <label>Pega el enlace de «Copiar enlace»
+        <div id="enlaceSWU" hidden>
+          <label for="urlSWU">Enlace oficial de Star Wars Unlimited</label>
+          <div class="entradaSWU">
             <input id="urlSWU" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                   placeholder="https://www.starwarsunlimited.com/es/card/…" />
-          </label>
-          <button type="button" id="buscarSWU">Buscar carta</button>
+                   placeholder="Pega aquí el enlace" aria-describedby="avisoSWU" />
+            <button type="button" class="primario" id="buscarSWU">Buscar</button>
+          </div>
           <p id="avisoSWU" class="peque" role="status"></p>
-        </details>
+        </div>
         <div class="fotos">
           <div class="marco">
             <img id="foto" hidden alt="Foto de la pieza" /><svg

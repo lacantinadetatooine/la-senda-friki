@@ -849,6 +849,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     () => control.abort(new DOMException("Tiempo agotado", "TimeoutError")),
     35000,
   );
+  if (tipo === "carta") $("urlSWU").disabled = false;
   show("omitirLectura");
   txt("estadoFoto", "Identificando la pieza en tu dispositivo…");
   try {
@@ -1314,11 +1315,14 @@ const controlesFoto = [
   "porTitulo",
   "versionesSWU",
   "buscarSWU",
-  "urlSWU",
   "eliminar",
 ];
+$("urlSWU").addEventListener("input", () => {
+  if (lectorActivo && $("urlSWU").value.trim()) pararLectura();
+});
 function bloquearFoto(valor) {
   leyendo = valor;
+  $("urlSWU").disabled = valor;
   show("buscarCarta", !valor && tipo === "carta");
   for (const key of controlesFoto) $(key).disabled = valor;
   for (const boton of $("categorias").children) boton.disabled = valor;
@@ -1380,7 +1384,12 @@ async function procesarFoto(file, guiada = false, ajuste = false) {
 }
 $("pieza").onsubmit = (e) => {
   e.preventDefault();
-  if (leyendo) return;
+  if (leyendo || ocupado) return;
+  if (tipo === "carta" && $("urlSWU").value.trim()) {
+    selector.buscar();
+    $("enlaceSWU").scrollIntoView({ block: "nearest" });
+    return;
+  }
   tarea(async () => {
     const pieza = {
       tipo,

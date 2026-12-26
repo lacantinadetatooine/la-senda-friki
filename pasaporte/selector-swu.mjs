@@ -32,7 +32,6 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
     intento++;
     detalle.close();
     ventana.close();
-    $("enlaceSWU").open = false;
     $("urlSWU").value = "";
     aviso.textContent = "";
   }
@@ -97,7 +96,11 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
       return;
     }
     if (filas.length === 1 && !$("foto").hasAttribute("src")) usar(filas[0]);
-    else mostrar(filas);
+    else {
+      $("urlSWU").value = "";
+      aviso.textContent = "";
+      mostrar(filas);
+    }
   }
   async function versiones(f, automatico = false) {
     const id = ++intento,
@@ -130,5 +133,5 @@ export function selectorSWU({ seleccionar, actual, titulo }) {
       buscar();
     }
   };
-  return { cerrar, versiones };
+  return { cerrar, versiones, buscar };
 }

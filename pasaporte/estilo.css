@@ -1471,8 +1471,11 @@ progress::-webkit-progress-value {
 }
 #edicionesCarta small, #resultadosCarta small {color:var(--dim);font-weight:500;overflow-wrap:anywhere}
 
-#enlaceSWU summary { color:var(--accent); font-size:14px; font-weight:650; padding:6px 0 }
-#enlaceSWU label {display:block;margin:10px 0}
+#enlaceSWU {min-width:0}
+.entradaSWU {display:flex;align-items:stretch;gap:8px;margin-top:6px}
+.entradaSWU input {flex:1;margin:0}
+#avisoSWU:empty {display:none}
+#avisoSWU {margin-top:5px}
 #fuenteSWU {display:flex; align-items:center;justify-content:space-between;gap:8px;color:var(--accent)}
 #fuenteSWU button {padding:8px 12px}
 #selectorSWU { max-width:860px; padding:clamp(16px,3vw,28px) }
