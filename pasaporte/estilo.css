@@ -431,21 +431,59 @@ details p {
 }
 .info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 5px;
   padding: 15px;
   overflow-wrap: anywhere;
   font-weight: 450;
   color: var(--dim);
 }
+.info > :not(.distintivo, .estado-firma) {
+  grid-column: 1 / -1;
+}
 .info strong {
+  margin-top: 3px;
   font-size: 18px;
   color: var(--fg);
 }
-.info em {
+.distintivo,
+.estado-firma {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
-  font-weight: 700;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.distintivo svg,
+.estado-firma svg {
+  width: 14px;
+  height: 14px;
+}
+.distintivo {
+  justify-self: start;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--fg);
+}
+.tarjeta.especial {
+  border-color: #b78a34;
+}
+.especial .poster {
+  background: linear-gradient(125deg, var(--amber-bg), var(--muted), var(--amber-bg));
+}
+.especial .distintivo {
+  color: #442600;
+  background: linear-gradient(115deg, #f8c460, #ffe9aa 55%, #efb348);
+  font-weight: 750;
+}
+.estado-firma {
   color: var(--warm);
-  font-style: normal;
+}
+.estado-firma.firmada {
+  color: var(--green);
 }
 .vacio {
   text-align: center;
@@ -593,9 +631,29 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+  .tarjeta {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 0;
+  }
   .info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 12px;
     font-size: 12px;
+  }
+  .distintivo {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .estado-firma {
+    order: 1;
+    margin-top: auto;
+    padding-top: 4px;
   }
   .info strong {
     font-size: 15px;

@@ -469,23 +469,23 @@ function pintar() {
       poster = el("span", null, "poster"),
       datos = el("span", null, "info");
     poster.append(icon(clases[p.tipo][1]));
+    const variante = p.tipo === "carta" && ["normal", "especial"].includes(p.variante)
+      ? p.variante
+      : "";
+    const especial = variante === "especial";
+    b.classList.toggle("especial", especial);
+    const distintivo = el("span", null, "distintivo");
+    distintivo.append(
+      icon(especial ? "destellos" : clases[p.tipo][1]),
+      clases[p.tipo][0] + (variante ? " " + variante : ""),
+    );
+    const firma = el("span", p.firmada ? "Firmada" : "Por firmar", "estado-firma");
+    firma.classList.toggle("firmada", p.firmada);
+    firma.insertAdjacentHTML("afterbegin", Senda.icon(p.firmada ? "check" : "pen"));
+    datos.append(distintivo, firma, el("strong", p.titulo));
     if (cruces.some((r) => r.coincidencias.some((c) => c.pieza.id === p.id))) {
       datos.append(el("span", "Ver en Firmas", "marca-cruce"));
     }
-    datos.append(
-      el(
-        "em",
-        clases[p.tipo][0] +
-          (p.variante === "especial"
-            ? " especial"
-            : p.variante === "normal"
-              ? " normal"
-              : "") +
-          " · " +
-          (p.firmada ? "Firmada" : "Por firmar"),
-      ),
-      el("strong", p.titulo),
-    );
     for (const texto of [p.obra, p.firma, eventoNombre(p.evento)])
       if (texto) datos.append(el("span", texto));
     b.append(poster, datos);
