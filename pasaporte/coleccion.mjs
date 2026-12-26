@@ -48,8 +48,45 @@ export function varianteCarta(p) {
   if (p.tipo !== "carta") return "";
   return p.variante === "especial" ? "especial" : "normal";
 }
+export const rolesFirma = {
+  ilustrador: "Ilustrador/a",
+  actor: "Actor o actriz",
+  doblaje: "Actor o actriz de doblaje",
+  autor: "Autor/a",
+  otro: "Otra persona",
+};
 export function autor(p) {
-  return p.autor?.trim() || (p.autor == null ? p.firma?.trim() : "") || "";
+  const credito = p.autor?.trim();
+  if (credito) return credito;
+  if (p.rolFirma === "ilustrador") return p.firma?.trim() || "";
+  if (p.rolExtra === "ilustrador") return p.firmaExtra?.trim() || "";
+  // Compatibilidad con el lector antiguo, que solo guardaba la firma.
+  return !p.rolFirma && p.autor == null ? p.firma?.trim() || "" : "";
+}
+export function tieneFirma(p) {
+  return !!(p.firmada || p.firmaExtra);
+}
+export function detallesFirma(p) {
+  const lineas = [];
+  const credito = p.autor?.trim();
+  const mismoNombre = credito && normal(credito) === normal(p.firma);
+  const pendienteIlustrador =
+    !p.firmada && mismoNombre && (!p.rolFirma || p.rolFirma === "ilustrador");
+  if (
+    credito &&
+    !(p.firmada && mismoNombre) &&
+    !(p.rolExtra === "ilustrador" && normal(p.firmaExtra) === normal(credito))
+  )
+    lineas.push("Ilustración · " + credito);
+  function agregar(nombre, rol, obtenida) {
+    if (!nombre && !rol) return;
+    const quien = [rolesFirma[rol], nombre].filter(Boolean).join(" · ");
+    lineas.push((obtenida ? "Firma" : "Pendiente") + " · " + quien);
+  }
+  if (!pendienteIlustrador || p.firmaExtra)
+    agregar(p.firma, p.rolFirma, p.firmada);
+  if (p.firmaExtra) agregar(p.firmaExtra, p.rolExtra, true);
+  return lineas;
 }
 export function agrupar(filas, clave) {
   const grupos = new Map();
@@ -83,7 +120,7 @@ export function secciones(
     const visibles = grupo.filter(
       (p) =>
         (!tipo || p.tipo === tipo) &&
-        (!estado || p.firmada === (estado === "firmada")) &&
+        (!estado || (estado === "firmada" ? tieneFirma(p) : !p.firmada)) &&
         (!coleccion || (p.tipo === "carta" && nombre === coleccion)) &&
         (!variante || varianteCarta(p) === variante) &&
         (!artista || normal(autor(p)) === artista),

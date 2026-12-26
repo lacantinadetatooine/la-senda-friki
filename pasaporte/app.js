@@ -1,7 +1,10 @@
-import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=29";
+import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=30";
 import {
   juego,
   varianteCarta,
+  rolesFirma,
+  detallesFirma,
+  tieneFirma,
   autor,
   rareza,
   agrupar,
@@ -9,15 +12,16 @@ import {
   mismaCarta,
   duplicada,
   anteriores,
-} from "./coleccion.mjs?v=29";
+} from "./coleccion.mjs?v=30";
 import {
   cargarPrecios,
   precioSWU,
+  valorColeccion,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=29";
+} from "./mercado.mjs?v=30";
 import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=29";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=30";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=29";
 import {
@@ -259,7 +263,7 @@ function cabecera() {
   show("coleccion", activo() && seccion === "coleccion");
   show("mochila", activo() && seccion === "mochila");
   show("firmas", activo() && seccion === "firmas");
-  const firmadas = piezas.filter((p) => p.firmada).length;
+  const firmadas = piezas.filter(tieneFirma).length;
   txt(
     "recuento",
     activo()
@@ -285,7 +289,7 @@ async function refrescar() {
       for (const p of lista) {
         if (!p.swu) continue;
         p.rareza ||= rareza(d?.swu[p.swu]?.[3]);
-        p.autor ||= idx?.porId.get(p.swu)?.firma || p.firma;
+        p.autor ||= idx?.porId.get(p.swu)?.firma || null;
       }
       if (
         $("orden").value === "rareza" ||
@@ -591,6 +595,47 @@ function renovarMercado() {
 
 document.addEventListener("visibilitychange", renovarMercado);
 setInterval(renovarMercado, 300000);
+// La valoración abarca el juego entero, incluso las cartas fuera de pantalla.
+// El listado comparte las consultas y sigue cargando imágenes bajo demanda.
+async function cotizacionPieza(p) {
+  const consulta = admitePrecio(p)
+    ? await cotizarFoto(p, async (ids) =>
+        p.conFoto
+          ? identificarPrecio(await pasaporte("foto", { id: p.id }), ids)
+          : null,
+      )
+    : null;
+  const f = consulta ? consulta.f : await cargarFicha(p);
+  const dato = !f
+    ? null
+    : f.juego
+      ? f.precio
+      : precioSWU(f, await cargarPrecios());
+  return { consulta, f, dato };
+}
+function rotuloValor(grupo, cantidad, filtrado) {
+  const rotulo = el("small", null, "valor-coleccion");
+  const titulo = el("b", "Calculando…");
+  const nota = el("em");
+  rotulo.append("Reventa sin firmas ", titulo, " ", nota);
+  grupo.append(rotulo);
+  return ({ total, valoradas, revisadas }) => {
+    const completo = revisadas === cantidad;
+    titulo.textContent = total
+      ? "≈ " + total
+      : completo
+        ? "Sin cotización"
+        : "Calculando…";
+    nota.textContent = [
+      completo
+        ? valoradas + " de " + cantidad + " con precio"
+        : "Revisando " + revisadas + " de " + cantidad,
+      filtrado ? "Colección completa" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
+}
 function pintar() {
   ultimaVista = Date.now();
   const v = ++version;
@@ -622,8 +667,45 @@ function pintar() {
     trabajos.set(nodo, fn);
     observador.observe(nodo);
   };
+  const colecciones = agrupar(
+    piezas.filter((p) => p.tipo === "carta"),
+    juego,
+  );
+  const tareas = [],
+    consultas = new Map();
   for (const [nombre, filas] of grupos) {
-    $("lista").append(cabeceraGrupo(nombre, filas.length));
+    const cabecera = cabeceraGrupo(nombre, filas.length);
+    $("lista").append(cabecera);
+    if (filas[0].tipo === "carta") {
+      const todas = colecciones.get(nombre);
+      const mostrar = rotuloValor(
+        cabecera,
+        todas.length,
+        filas.length !== todas.length,
+      );
+      const anotar = valorColeccion();
+      for (const p of todas) {
+        let resolver;
+        consultas.set(
+          p,
+          new Promise((r) => {
+            resolver = r;
+          }),
+        );
+        tareas.push(async () => {
+          const resultado = await cotizacionPieza(p).catch(() => ({}));
+          resolver(resultado);
+          if (v !== version) return;
+          mostrar(
+            anotar(
+              p,
+              resultado.f,
+              resultado.consulta?.soloPrecio ? null : resultado.dato,
+            ),
+          );
+        });
+      }
+    }
     for (const p of filas) {
       const b = el("button", null, "tarjeta"),
         poster = el("span", null, "poster"),
@@ -641,13 +723,19 @@ function pintar() {
       );
       const firma = el(
         "span",
-        p.firmada ? "Firmada" : "Por firmar",
+        p.firmaExtra
+          ? p.firmada
+            ? "2 firmas"
+            : "1 firma"
+          : p.firmada
+            ? "Firmada"
+            : "Por firmar",
         "estado-firma",
       );
-      firma.classList.toggle("firmada", p.firmada);
+      firma.classList.toggle("firmada", tieneFirma(p));
       firma.insertAdjacentHTML(
         "afterbegin",
-        Senda.icon(p.firmada ? "check" : "pen"),
+        Senda.icon(tieneFirma(p) ? "check" : "pen"),
       );
       const titulo = el("strong");
       for (const parte of p.titulo.split(/(?=\()/)) {
@@ -677,9 +765,11 @@ function pintar() {
       }
       for (const texto of [
         p.obra,
-        autor(p),
-        p.firma && p.firma !== autor(p) ? "Firma · " + p.firma : "",
+        ...(p.tipo === "carta" ? detallesFirma(p) : [p.firma]),
         eventoNombre(p.evento),
+        p.eventoExtra && p.eventoExtra !== p.evento
+          ? "2.ª firma · " + eventoNombre(p.eventoExtra)
+          : "",
       ])
         if (texto) datos.append(el("span", texto));
       b.append(poster, datos);
@@ -692,26 +782,13 @@ function pintar() {
         grupo.append(b, precio);
         $("lista").append(grupo);
         alVer(grupo, async () => {
-          // Solo descargar la foto privada si hace falta comparar ilustraciones
-          // o si la ficha pública no se puede mostrar.
-          let imagen;
-          function original() {
-            if (!imagen && p.conFoto && v === version) {
-              imagen = new Promise((resolver) =>
-                pendientes.push({ p, poster, resolver }),
-              );
+          const original = () => {
+            if (p.conFoto && v === version) {
+              pendientes.push({ p, poster });
               cargarFotos();
             }
-            return imagen;
-          }
-          const consulta = inferir
-            ? await cotizarFoto(p, async (ids) => {
-                const src = await original();
-                if (v !== version) return null;
-                return identificarPrecio(src, ids);
-              }).catch(() => null)
-            : null;
-          const f = inferir ? consulta?.f : await cargarFicha(p);
+          };
+          const { consulta, f, dato } = await consultas.get(p);
           if (v !== version) return;
           if (!f && inferir) {
             original();
@@ -724,7 +801,7 @@ function pintar() {
             return;
           }
           if (!p.conFoto) poster.replaceChildren(imagenOficial(f));
-          else if (p.firmada || consulta?.soloPrecio || !f.foto) original();
+          else if (tieneFirma(p) || consulta?.soloPrecio || !f.foto) original();
           else {
             const limpia = imagenOficial(f);
             limpia.loading = "eager";
@@ -733,7 +810,6 @@ function pintar() {
             };
             limpia.onerror = original;
           }
-          const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
           if (v === version) mostrarPrecio(precio, f, dato, variante, true);
         });
       } else {
@@ -752,12 +828,18 @@ function pintar() {
   }
   if (piezas.length && !$("lista").children.length)
     $("lista").append(el("p", "No hay piezas con estos filtros."));
+  let siguiente = 0;
+  async function valorar() {
+    while (v === version && siguiente < tareas.length)
+      await tareas[siguiente++]();
+  }
+  for (let i = 0; i < 4; i++) valorar();
   let cargando = 0;
   async function cargarFotos() {
     if (cargando >= 3) return;
     cargando++;
     while (pendientes.length && v === version) {
-      const { p, poster, resolver } = pendientes.shift();
+      const { p, poster } = pendientes.shift();
       let foto;
       try {
         foto = await pasaporte("foto", { id: p.id });
@@ -784,8 +866,6 @@ function pintar() {
         }
         if (v === version)
           poster.replaceChildren(el("small", "Foto no disponible"));
-      } finally {
-        resolver?.(foto);
       }
     }
     cargando--;
@@ -809,11 +889,12 @@ const selector = selectorSWU({
     if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
     const firma = campo("pieza", "firma");
     const cambiarFirma =
-      !firma.value.trim() ||
-      sugeridos.has("firma") ||
-      (oficial?.firma &&
-        firma.value === oficial.firma &&
-        edicion?.firma === firma.value);
+      permiteIlustrador() &&
+      (!firma.value.trim() ||
+        sugeridos.has("firma") ||
+        (oficial?.firma &&
+          firma.value === oficial.firma &&
+          edicion?.firma === firma.value));
     tipoManual = true;
     fotoNueva = null;
     originalFoto = null;
@@ -828,6 +909,7 @@ const selector = selectorSWU({
     }
     campo("pieza", "variante").value = f.normal ? "normal" : "especial";
     campo("pieza", "autor").value = (f.firma || "").slice(0, 100);
+    if (cambiarFirma && f.firma) sugerirIlustrador();
     campo("pieza", "rareza").value = rareza(f.rareza);
     mostrarOficial(f);
   },
@@ -920,12 +1002,7 @@ function ocultarCatalogo() {
   show("vistaCatalogo", false);
 }
 function presentarCatalogo(f, turno) {
-  if (
-    !f.foto ||
-    !$("foto").hasAttribute("src") ||
-    campo("pieza", "firmada").checked
-  )
-    return;
+  if (!f.foto || !$("foto").hasAttribute("src") || hayAutografo()) return;
   const img = $("fotoCatalogo");
   img.onload = () => {
     if (turno !== revisionPrecio || !$("editor").open || img.src !== f.foto)
@@ -952,6 +1029,51 @@ $("compararFoto").onclick = () => {
   show("fotoCatalogo", ver);
   txt("compararFoto", ver ? "Ver mi foto" : "Ver catálogo");
 };
+function hayAutografo() {
+  return (
+    campo("pieza", "firmada").checked || campo("pieza", "conExtra").checked
+  );
+}
+function sugerirIlustrador() {
+  if (!campo("pieza", "rolFirma").value) {
+    campo("pieza", "rolFirma").value = "ilustrador";
+    sugeridos.add("rolFirma");
+  }
+}
+function permiteIlustrador() {
+  const rol = campo("pieza", "rolFirma").value;
+  return !rol || rol === "ilustrador";
+}
+function actualizarFirmas() {
+  txt(
+    "nombreFirma",
+    tipo === "carta" ? "Nombre de quien firma" : "¿De quién quieres la firma?",
+  );
+  show("camposExtra", tipo === "carta" && campo("pieza", "conExtra").checked);
+}
+for (const extra of [false, true]) {
+  const selectorRol = campo("pieza", extra ? "rolExtra" : "rolFirma");
+  const campoNombre = campo("pieza", extra ? "firmaExtra" : "firma");
+  selectorRol.add(new Option("Sin indicar", ""));
+  for (const [k, v] of Object.entries(rolesFirma))
+    selectorRol.add(new Option(v, k));
+  selectorRol.onchange = () => {
+    const ilustrador = campo("pieza", "autor").value.trim();
+    if (selectorRol.value === "ilustrador" && ilustrador)
+      campoNombre.value = ilustrador;
+    else if (selectorRol.value && campoNombre.value.trim() === ilustrador)
+      campoNombre.value = "";
+    if (!extra) {
+      sugeridos.delete("firma");
+      sugeridos.delete("rolFirma");
+    }
+    programarPrecio();
+  };
+}
+campo("pieza", "conExtra").onchange = () => {
+  actualizarFirmas();
+  precioEditor();
+};
 campo("pieza", "firmada").addEventListener("change", precioEditor);
 let revisionPrecio = 0,
   demoraPrecio;
@@ -966,7 +1088,7 @@ async function precioEditor(datos = {}) {
   cancelarPrecio();
   const turno = revisionPrecio;
   const pieza = { tipo };
-  for (const k of ["titulo", "obra", "autor", "firma", "variante"])
+  for (const k of ["titulo", "obra", "autor", "firma", "variante", "rolFirma"])
     pieza[k] = campo("pieza", k).value.trim();
   if (!pieza.autor) pieza.autor = null;
   if (datos.titulo && tituloCoincide(pieza.titulo, datos.titulo)) {
@@ -1031,7 +1153,7 @@ const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma", "autor"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
 function limpiarMetadatosSugeridos() {
-  for (const n of ["obra", "firma", "autor"]) {
+  for (const n of ["obra", "firma", "autor", "rolFirma"]) {
     if (sugeridos.delete(n)) campo("pieza", n).value = "";
   }
 }
@@ -1182,7 +1304,11 @@ function completar(datos = {}) {
   }
   for (const n of ["titulo", "obra", "firma"]) {
     const c = campo("pieza", n);
-    if (c.value.trim()) continue;
+    if (
+      c.value.trim() ||
+      (tipo === "carta" && n === "firma" && !permiteIlustrador())
+    )
+      continue;
     const valor = datos[n] || (n === "titulo" ? provisional() : "");
     if (valor) {
       c.value = valor;
@@ -1198,6 +1324,7 @@ function completar(datos = {}) {
   ) {
     campo("pieza", "autor").value = datos.firma.slice(0, 100);
     sugeridos.add("autor");
+    if (sugeridos.has("firma")) sugerirIlustrador();
   }
   let mensaje =
     "Foto lista. Al guardar buscaremos coincidencias con los invitados.";
@@ -1505,9 +1632,10 @@ const obraPieza = campo("pieza", "obra");
 obraPieza.addEventListener("input", () => {
   obraBarras = "";
 });
-campo("pieza", "firma").addEventListener("input", () =>
-  show("usarMarca", false),
-);
+campo("pieza", "firma").addEventListener("input", () => {
+  show("usarMarca", false);
+  if (sugeridos.delete("rolFirma")) campo("pieza", "rolFirma").value = "";
+});
 function limpiarBarras() {
   const titulo = campo("pieza", "titulo");
   if (tituloBarras && titulo.value === tituloBarras)
@@ -1583,6 +1711,8 @@ function categoria(key) {
   show("buscarCarta", key === "carta");
   show("varianteCarta", key === "carta");
   show("datosCarta", key === "carta");
+  for (const id of ["creditoCarta", "tipoFirma", "otraFirma"])
+    show(id, key === "carta");
   campo("pieza", "posicion").disabled = key !== "carta";
   show("porTitulo", key === "carta");
   show("leerTitulo", !oficial && key !== "funko" && !$("foto").hidden);
@@ -1593,6 +1723,7 @@ function categoria(key) {
   show("avisoISBN", key === "comic");
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
+  actualizarFirmas();
   grupo("categorias", tipo, (elegido) => {
     tipoManual = true;
     categoria(elegido);
@@ -1641,7 +1772,11 @@ async function abrir(p = null, sugerencia = null) {
   campo("pieza", "variante").value = p?.variante || "normal";
   campo("pieza", "firmada").checked = !!p?.firmada;
   $("datosCarta").open = $("orden").value === "manual";
-  campo("pieza", "autor").value = p ? autor(p) : "";
+  campo("pieza", "autor").value = p?.autor || "";
+  for (const k of ["rolFirma", "rolExtra", "firmaExtra"])
+    campo("pieza", k).value = p?.[k] || "";
+  campo("pieza", "conExtra").checked = !!p?.firmaExtra;
+  actualizarFirmas();
   campo("pieza", "rareza").value = p?.rareza || "";
   campo("pieza", "posicion").value = p?.posicion || "";
   const sel = campo("pieza", "evento");
@@ -1652,8 +1787,10 @@ async function abrir(p = null, sugerencia = null) {
   for (const nombre of anteriores) archivo.append(new Option(nombre, nombre));
   sel.append(archivo);
   sel.onchange = () => {
-    if (anteriores.includes(sel.value))
+    if (anteriores.includes(sel.value)) {
       campo("pieza", "firmada").checked = true;
+      precioEditor();
+    }
   };
   if (
     p?.evento &&
@@ -1661,6 +1798,16 @@ async function abrir(p = null, sugerencia = null) {
     !agenda.some((e) => e.id === p.evento)
   )
     sel.add(new Option(p.evento, p.evento));
+  const otroEvento = campo("pieza", "eventoExtra");
+  otroEvento.replaceChildren(
+    ...Array.from(sel.children, (n) => n.cloneNode(true)),
+  );
+  if (
+    p?.eventoExtra &&
+    !Array.from(otroEvento.options).some((o) => o.value === p.eventoExtra)
+  )
+    otroEvento.add(new Option(p.eventoExtra, p.eventoExtra));
+  otroEvento.value = p?.eventoExtra || "";
   sel.value = sugerencia?.evento.id || p?.evento || "";
   if (sugerencia) campo("pieza", "firma").value = sugerencia.persona.nombre;
   previsualizar(null);
@@ -1897,12 +2044,32 @@ $("pieza").onsubmit = (e) => {
     };
     for (const n of ["titulo", "obra", "firma", "evento"])
       pieza[n] = campo("pieza", n).value.trim();
+    if (tipo === "carta") {
+      pieza.rolFirma = campo("pieza", "rolFirma").value || null;
+      const extra = campo("pieza", "conExtra").checked;
+      for (const k of ["firmaExtra", "rolExtra", "eventoExtra"])
+        pieza[k] = extra ? campo("pieza", k).value.trim() || null : null;
+      if (extra && !pieza.firmaExtra) {
+        aviso(
+          "Escribe el nombre de la segunda persona que firmó la carta.",
+          true,
+        );
+        campo("pieza", "firmaExtra").focus();
+        return;
+      }
+      if (pieza.rolFirma === "ilustrador" && !pieza.firma)
+        pieza.firma = pieza.autor || "";
+      if (!pieza.autor && pieza.rolFirma === "ilustrador")
+        pieza.autor = pieza.firma || null;
+      if (!pieza.autor && pieza.rolExtra === "ilustrador")
+        pieza.autor = pieza.firmaExtra;
+    }
     // No sustituir fotos guardadas ni perder una firma manuscrita.
     if (
       !edicion &&
       tipo === "carta" &&
       fotoNueva &&
-      !pieza.firmada &&
+      !tieneFirma(pieza) &&
       sugerenciaCatalogo
     ) {
       const f = sugerenciaCatalogo;

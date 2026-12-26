@@ -1724,3 +1724,35 @@ progress::-webkit-progress-value {
 @media (max-width:520px) {
   .tarjeta :is(.formato-carta, .formato-funko) img {height:153px;width:109px}
 }
+.cabecera-grupo .valor-coleccion {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 9px;
+  margin-left:auto;
+  font-size:14px;
+}
+.valor-coleccion b {
+  color:var(--fg);
+  font-size:18px;
+  font-variant-numeric:tabular-nums;
+}
+.valor-coleccion em {
+  font-size:12px;
+  font-style:normal;
+}
+@media (max-width:760px) {
+  .valor-coleccion em {flex-basis:100%}
+}
+#otraFirma {
+  border-top:1px solid var(--line);
+  padding-top:10px;
+}
+#camposExtra {
+  display:grid;
+  gap:12px;
+  margin-top:10px;
+  padding:13px;
+  border-radius:14px;
+  background:var(--muted);
+}
