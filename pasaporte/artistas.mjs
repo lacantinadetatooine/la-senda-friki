@@ -44,11 +44,13 @@ export function porIlustracion(id, datos) {
     return ficha(datos.op[id][0], "One Piece", datos.op[id][1]);
   const [set, n] = id.split("-");
   const filas = datos.sw.filter(([s, num]) => s === set && n === num);
-  return resolver(
+  const resultado = resolver(
     filas.map(([, , t, a]) => [t, a]),
     "Star Wars",
     "",
   );
+  const sub = unico(filas.map((f) => f[4]));
+  return resultado && sub ? { ...resultado, sub } : resultado;
 }
 
 // Comparar fragmentos distintivos de las reglas solo como indicios de la
@@ -237,6 +239,7 @@ export function reconocerEdicion(lineas, datos) {
     opciones.push({
       t,
       a,
+      sub: subtitulo ? sub : "",
       peso:
         (referencia ? 12 : 0) +
         (nombre ? 6 : 0) +
@@ -246,11 +249,14 @@ export function reconocerEdicion(lineas, datos) {
   }
   if (!opciones.length) return null;
   const max = Math.max(...opciones.map((o) => o.peso));
-  return resolver(
-    opciones.filter((o) => o.peso === max).map((o) => [o.t, o.a]),
+  const mejores = opciones.filter((o) => o.peso === max);
+  const resultado = resolver(
+    mejores.map((o) => [o.t, o.a]),
     "Star Wars",
     pie,
   );
+  const sub = unico(mejores.map((o) => o.sub));
+  return resultado && sub ? { ...resultado, sub } : resultado;
 }
 
 export function sugerencias(consulta, datos) {

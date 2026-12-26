@@ -16,7 +16,10 @@ export function conEdicion(f, datos, lineas = []) {
         .filter(([, [t]]) => clave(t) === titulo)
         .map(([id, [, firma]]) => [id.split("-")[0], id, firma])
     : datos.sw
-        .filter(([, , t]) => clave(t) === titulo)
+        .filter(
+          ([, , t, , sub]) =>
+            clave(t) === titulo && (!f.sub || clave(sub) === clave(f.sub)),
+        )
         .map(([set, num, , firma]) => [set, set + " " + num, firma]);
   if (!filas.length) return f;
   const pie = lineas

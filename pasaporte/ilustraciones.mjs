@@ -183,12 +183,30 @@ async function indiceCartas() {
           : r.json();
       }),
     )
-      .then(([ids, datos]) => {
+      .then(async ([ids, datos]) => {
+        // Si el marco cambia y la ilustración es la misma, ambas huellas
+        // respaldan la misma ficha. No inferir el acabado a partir del dibujo.
+        const catalogo = await cargarArtistas();
+        if (!catalogo) throw Error();
+        const grupos = new Map();
+        for (const [set, num, titulo, firma, sub] of catalogo.sw) {
+          if (!firma) continue;
+          const id = set + "-" + num + "-b";
+          const grupo = JSON.stringify([set, titulo, firma, sub]);
+          grupos.set(
+            id,
+            grupos.has(id) && grupos.get(id) !== grupo ? null : grupo,
+          );
+        }
         let fin = 0;
         const patrones = ids.map(([id, n]) => {
           const inicio = fin;
           fin += n * 18;
-          return { id, datos: datos.subarray(inicio, fin) };
+          return {
+            id,
+            grupo: grupos.get(id),
+            datos: datos.subarray(inicio, fin),
+          };
         });
         if (fin !== datos.length) throw Error();
         return { patrones, elegir: preseleccion(patrones) };
@@ -202,7 +220,11 @@ async function indiceCartas() {
 export async function buscar(imagen, patrones, signal, elegir = null) {
   const proporcion = imagen.width / imagen.height;
   if (proporcion > 1.65 || proporcion < 0.3) return null;
-  const resultados = patrones.map((p) => ({ id: p.id, n: 0 }));
+  const resultados = patrones.map((p) => ({
+    id: p.id,
+    grupo: p.grupo ?? p.id,
+    n: 0,
+  }));
   for (const escala of [410, 305, 540, 680]) {
     // Permitir omitir la búsqueda entre escalas en móviles lentos.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -217,7 +239,7 @@ export async function buscar(imagen, patrones, signal, elegir = null) {
   }
   resultados.sort((a, b) => b.n - a.n);
   const a = resultados[0];
-  const b = resultados.find((item) => item.id !== a?.id);
+  const b = resultados.find((item) => item.grupo !== a?.grupo);
   return a && a.n >= (elegir ? 10 : 7) && a.n >= (b?.n ?? 0) + 3 ? a.id : null;
 }
 

@@ -10,7 +10,7 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books; img-src 'self' data: blob: https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
@@ -521,6 +521,12 @@
           original. Evita incluir datos personales o fotos de terceros.
         </p>
         <p>
+          Si eliges una versión oficial de Star Wars Unlimited, guardamos su
+          identificador. Al ver estas imágenes, el navegador las solicita a
+          Asmodee, que recibe tu dirección IP. La foto que uses para reconocer
+          la carta se procesa en el dispositivo y no se envía a Asmodee.
+        </p>
+        <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
           conserva la foto de portada. Las referencias de Funko se consultan
           localmente. Para cómics se envía el ISBN a Open Library, que recibe
@@ -647,6 +653,15 @@
           </button>
           <p id="datoBarras" class="peque" role="status" hidden></p>
         </div>
+        <details id="enlaceSWU" hidden>
+          <summary>Enlace oficial de Star Wars Unlimited</summary>
+          <label>Pega el enlace de «Copiar enlace»
+            <input id="urlSWU" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                   placeholder="https://www.starwarsunlimited.com/es/card/…" />
+          </label>
+          <button type="button" id="buscarSWU">Buscar carta</button>
+          <p id="avisoSWU" class="peque" role="status"></p>
+        </details>
         <div class="fotos">
           <div class="marco">
             <img id="foto" hidden alt="Foto de la pieza" /><svg
@@ -726,6 +741,10 @@
             <input hidden id="archivo" type="file" accept="image/*" />
           </div>
         </div>
+        <div id="fuenteSWU" hidden>
+          <button type="button" id="ampliarSWU">Ampliar carta</button>
+          <a id="origenSWU" rel="noopener noreferrer" target="_blank">Ficha oficial ↗</a>
+        </div>
         <p class="peque" id="estadoFoto" aria-live="polite">
           Lector 23 · Encaja la pieza en el marco o elige una foto de la galería.
         </p>
@@ -753,6 +772,7 @@
             placeholder="Automático con foto"
         /></label>
         <button type="button" class="enlace" id="porTitulo" hidden>Completar por título</button>
+        <button type="button" class="enlace" id="versionesSWU" hidden>Ver versiones de Star Wars Unlimited</button>
         <label id="varianteCarta" hidden>Versión de la carta
           <select name="variante">
             <option value="">Sin indicar</option>
@@ -800,6 +820,20 @@
           Eliminar pieza
         </button>
       </form>
+    </dialog>
+    <dialog id="selectorSWU" aria-labelledby="titSWU">
+      <div class="fila">
+        <h2 id="titSWU">Elige tu versión</h2>
+        <button data-close aria-label="Cerrar versiones">✕</button>
+      </div>
+      <p class="peque" id="pistaSWU"></p>
+      <div id="opcionesSWU"></div>
+      <button type="button" id="mantenerSWU" class="enlace">Seguir sin elegir</button>
+    </dialog>
+    <dialog id="detalleSWU" aria-labelledby="nombreSWU">
+      <div class="fila"><h2 id="nombreSWU"></h2><button data-close aria-label="Cerrar ampliación">✕</button></div>
+      <div id="imagenSWU"></div>
+      <button id="usarSWU" class="primario" type="button">Usar esta versión</button>
     </dialog>
     <dialog id="lectorBarras" aria-labelledby="titBarras">
       <div class="cabVisor">

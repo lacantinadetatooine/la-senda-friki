@@ -172,3 +172,39 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Enlaces y versiones oficiales de Star Wars Unlimited
+
+El selector admite enlaces públicos de la forma
+`https://www.starwarsunlimited.com/es/card/<id>?printing=<impresión>&locale=es`.
+El navegador contrasta ambos identificadores con el índice local. Descarta los
+filtros y los demás parámetros del enlace. Si la impresión no existe o no
+pertenece a la carta, no sustituye la ficha por otra versión. En un enlace sin
+impresión se muestran las alternativas de esa carta.
+
+- El fichero `swu.json` guarda metadatos de la base de datos de cartas de
+  [Star Wars Unlimited](https://www.starwarsunlimited.com/es/). Para actualizar
+  el índice, ejecutar `python scripts/catalogo_swu.py --cache /tmp/swu-nueva`
+  con una carpeta nueva. Las páginas ya descargadas en esa carpeta se reutilizan
+  si se interrumpe una actualización. Revisar el resultado y ejecutar las
+  pruebas antes de publicar. Las altas posteriores requieren actualizar el índice.
+- Se muestran imágenes de `cdn.svc.asmodee.net/production-payload-swu/card_medias/`
+  sin enviar el enlace pegado, la foto ni la sesión de Pasaporte. En líderes se
+  utiliza la cara de unidad. Si la imagen no carga, el código, título, edición
+  y crédito disponible siguen siendo utilizables.
+- La columna privada `piezas.swu` contiene exclusivamente el identificador de
+  la impresión. Aplicar `supabase/migrations/202612260001_referencia_swu.sql`
+  antes de desplegar el cliente. Los clientes anteriores conservan la referencia
+  al actualizar una carta sin enviar el campo. Una selección oficial sustituye
+  la miniatura al guardar. Si se cierra el selector sin elegir, sigue disponible
+  la opción habitual de guardar la foto propia.
+- Las 54 referencias de líderes de [Mundos de origen](https://api.swu-db.com/cards/hmw)
+  utilizan la cara BackArt. Cuando dos patrones coinciden con la misma
+  colección, título, subtítulo y crédito, se agrupan al comprobar el margen de
+  confianza. El usuario elige el marco. Se incorporaron los 954 registros HMW
+  de SWU-DB a la tabla de nombres, con los títulos en español disponibles.
+- Se contrastan los créditos por impresión con el catálogo de ilustradores.
+  En HMW 012 y 284 se lee Aitor Prieto. En HMW 794 se lee Marc Escachx en el
+  anverso, aunque los metadatos de la web repiten el nombre de la normal.
+  En HMW 004, 276 y 786 se toma la cara de La Estrella de la Muerte, con
+  Stephen Zavala en las dos primeras y Andre Mealha en la última.

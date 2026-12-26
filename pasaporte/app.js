@@ -1,3 +1,5 @@
+import { cargarSWU } from "./swu.mjs?v=23";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=23";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=23";
 import {
@@ -489,7 +491,14 @@ function pintar() {
     b.append(poster, datos);
     b.onclick = () => abrir(p);
     $("lista").append(b);
-    if (p.conFoto) pendientes.push({ p, poster });
+    if (p.swu) {
+      cargarSWU().then((idx) => {
+        if (v !== version) return;
+        const f = idx?.porId.get(p.swu);
+        if (f) poster.replaceChildren(imagenOficial(f));
+        else poster.replaceChildren(el("small", "Ficha no disponible"));
+      });
+    } else if (p.conFoto) pendientes.push({ p, poster });
   }
   if (piezas.length && !$("lista").children.length)
     $("lista").append(el("p", "No hay piezas con estos filtros."));
@@ -522,6 +531,59 @@ function pintar() {
 $("estado").onchange = pintar;
 let lectorActivo, tipoManual, tipoInicial, originalFoto;
 const sugeridos = new Set();
+let oficial = null,
+  referenciaSWU = null;
+const selector = selectorSWU({
+  actual: () => oficial,
+  titulo: () => campo("pieza", "titulo").value.trim(),
+  seleccionar(f) {
+    if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
+    const firma = campo("pieza", "firma");
+    const cambiarFirma =
+      !firma.value.trim() ||
+      sugeridos.has("firma") ||
+      (oficial?.firma &&
+        firma.value === oficial.firma &&
+        edicion?.firma === firma.value);
+    tipoManual = true;
+    fotoNueva = null;
+    originalFoto = null;
+    borrarSugerencias();
+    for (const [k, v] of Object.entries({
+      titulo: f.titulo,
+      obra: "Star Wars · " + f.coleccion,
+      ...(cambiarFirma ? { firma: f.firma } : {}),
+    })) {
+      campo("pieza", k).value = v;
+      sugeridos.add(k);
+    }
+    campo("pieza", "variante").value = f.normal ? "normal" : "especial";
+    mostrarOficial(f);
+  },
+});
+function mostrarOficial(f) {
+  previsualizar(f.foto);
+  oficial = f;
+  referenciaSWU = f.ref;
+  $("origenSWU").href = f.enlace;
+  show("fuenteSWU");
+  show("quitar");
+  txt("quitar", "Quitar referencia");
+  for (const k of ["ajustar", "leerTitulo", "releer"]) show(k, false);
+  const info =
+    f.codigo +
+    " · " +
+    f.version +
+    " · " +
+    (f.firma || "Ilustrador sin confirmar");
+  $("foto").onerror = () => {
+    if (oficial === f) {
+      show("foto", false);
+      txt("estadoFoto", info + ". No se pudo cargar la imagen oficial.");
+    }
+  };
+  txt("estadoFoto", info + ". Solo se guarda la referencia oficial.");
+}
 const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
@@ -657,6 +719,7 @@ function completar(datos = {}) {
     (personaje(titulo.value) === datos.titulo ||
       (datos.tipo === "carta" &&
         porSubtitulo(titulo.value)?.[0] === datos.titulo) ||
+      (datos.sub && tituloCoincide(titulo.value, datos.sub)) ||
       provisionalAnterior(titulo.value))
   )
     titulo.value = "";
@@ -727,6 +790,14 @@ function completar(datos = {}) {
     show("elegirEdicion");
   }
   txt("estadoFoto", mensaje);
+  if (
+    datos.obra?.startsWith("Star Wars") &&
+    tipo === "carta" &&
+    !datos.codigo &&
+    (datos.opciones?.length || datos.ilustracion || datos.sub)
+  ) {
+    selector.versiones(datos, true);
+  }
 }
 $("porTitulo").onclick = async () => {
   if (leyendo || ocupado) return;
@@ -1042,11 +1113,17 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
 $("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
   if (key !== tipo) limpiarBarras();
-  if (key !== tipo) cerrarBusqueda();
+  if (key !== tipo) {
+    cerrarBusqueda();
+    selector.cerrar();
+    if (referenciaSWU) previsualizar(null);
+  }
+  show("enlaceSWU", key === "carta");
+  show("versionesSWU", key === "carta");
   show("buscarCarta", key === "carta");
   show("varianteCarta", key === "carta");
   show("porTitulo", key === "carta");
-  show("leerTitulo", key !== "funko" && !$("foto").hidden);
+  show("leerTitulo", !oficial && key !== "funko" && !$("foto").hidden);
   if (key !== tipo) {
     show("usarTitulo", false);
     show("usarMarca", false);
@@ -1059,6 +1136,12 @@ function categoria(key) {
   });
 }
 function previsualizar(src) {
+  selector.cerrar();
+  oficial = null;
+  referenciaSWU = null;
+  $("foto").onerror = null;
+  txt("quitar", "Quitar foto");
+  show("fuenteSWU", false);
   cerrarBusqueda();
   const img = $("foto");
   if (src) img.src = src;
@@ -1102,7 +1185,24 @@ async function abrir(p = null, sugerencia = null) {
   $("guardar").disabled = false;
   $("editor").showModal();
   $("editor").scrollTop = 0;
-  if (p?.conFoto) {
+  if (p?.swu) {
+    referenciaSWU = p.swu;
+    const idx = await cargarSWU();
+    if (
+      id !== editorId ||
+      referenciaSWU !== p.swu ||
+      fotoNueva !== undefined ||
+      leyendo
+    )
+      return;
+    const f = idx?.porId.get(p.swu);
+    if (f) mostrarOficial(f);
+    else
+      txt(
+        "estadoFoto",
+        "No se pudo abrir la ficha oficial. Se conservará la referencia.",
+      );
+  } else if (p?.conFoto) {
     try {
       const foto = await pasaporte("foto", { id: p.id });
       if (id === editorId && fotoNueva === undefined && !leyendo)
@@ -1212,6 +1312,9 @@ const controlesFoto = [
   "usarTitulo",
   "usarMarca",
   "porTitulo",
+  "versionesSWU",
+  "buscarSWU",
+  "urlSWU",
   "eliminar",
 ];
 function bloquearFoto(valor) {
@@ -1252,6 +1355,7 @@ async function procesarFoto(file, guiada = false, ajuste = false) {
   if (leyendo || ocupado || !$("editor").open) return;
   aviso();
   const actual = editorId;
+  selector.cerrar();
   bloquearFoto(true);
   txt("estadoFoto", "Preparando la foto…");
   try {
@@ -1285,6 +1389,7 @@ $("pieza").onsubmit = (e) => {
         tipo === "carta" ? campo("pieza", "variante").value || null : null,
       firmada: campo("pieza", "firmada").checked,
       foto: fotoNueva,
+      swu: tipo === "carta" ? referenciaSWU : null,
     };
     for (const n of ["titulo", "obra", "firma", "evento"])
       pieza[n] = campo("pieza", n).value.trim();

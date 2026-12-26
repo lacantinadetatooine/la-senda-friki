@@ -547,3 +547,99 @@ test("El código del pie distingue IC27 aunque se lea la I como un uno", () => {
   assert.equal(f.firma, "Brian Matyas");
   assert.deepEqual(f.opciones, []);
 });
+
+import {
+  indiceSWU,
+  leerEnlace,
+  resolverEnlace,
+  versionesSWU,
+} from "../pasaporte/swu.mjs";
+const swu = indiceSWU(
+  JSON.parse(readFileSync(new URL("../pasaporte/swu.json", import.meta.url))),
+);
+const urlPoggle =
+  "https://www.starwarsunlimited.com/es/card/6abb9a8fec4dc2579c2844ec?printing=6abbd4af28cdb4fbe99b6f4b&locale=es&fromQuery=?artists[0]=6b06e1bb76e7de9f9d5b9fcb%26printingType=all%26cardTypes[0]=leader";
+test("El enlace oficial conserva la impresión, descarta los filtros y usa la cara de unidad", () => {
+  const [f] = resolverEnlace(urlPoggle, swu);
+  assert.equal(f.codigo, "HMW 284");
+  assert.equal(f.titulo, "Poggle el Menor");
+  assert.equal(f.firma, "Aitor Prieto");
+  assert.equal(f.coleccion, "Mundos de origen");
+  assert.equal(f.version, "Hiperespacio");
+  assert.ok(
+    f.foto.startsWith(
+      "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/0284b_",
+    ),
+  );
+  assert.equal(f.enlace, urlPoggle.split("&fromQuery")[0]);
+  assert.deepEqual(resolverEnlace(f.enlace, swu), [f]);
+  assert.equal(resolverEnlace(urlPoggle.split("?")[0], swu).length, 3);
+  assert.equal(versionesSWU(f, swu).length, 3);
+});
+test("No mezcla cartas ni abre dominios o impresiones no verificadas", () => {
+  for (const s of [
+    "",
+    urlPoggle.replace("https:", "http:"),
+    urlPoggle.replace(".com/", ".com.ejemplo.org/"),
+    urlPoggle + "&printing=1",
+    urlPoggle.replace("/card/", "/set/"),
+  ]) {
+    assert.equal(leerEnlace(s), null);
+  }
+  assert.deepEqual(
+    resolverEnlace(urlPoggle.replace("6abb9a8f", "6abb9a9f"), swu),
+    [],
+  );
+  assert.deepEqual(
+    resolverEnlace(urlPoggle.replace("6abbd4af", "6abbd4aa"), swu),
+    [],
+  );
+});
+test("Poggle usa el subtítulo para distinguir la carta, pero requiere el arte o el crédito para identificar la versión", () => {
+  const pista = linea("QUE EMPIECEN LAS EJECUCIONES", 0.119);
+  const f = conEdicion(edicion(pista), datos);
+  assert.equal(f.titulo, "Poggle el Menor");
+  assert.equal(f.firma, "");
+  assert.equal(f.coleccion, "Mundos de origen");
+  const versiones = versionesSWU(f, swu);
+  assert.deepEqual(
+    versiones.map((v) => v.codigo),
+    ["HMW 012", "HMW 284", "HMW 794"],
+  );
+  assert.deepEqual(
+    versiones.map((v) => v.firma),
+    ["Aitor Prieto", "Aitor Prieto", "Marc Escachx"],
+  );
+  assert.equal(
+    edicion(pista, linea("AITOR PRIETO", 0.95)).firma,
+    "Aitor Prieto",
+  );
+  assert.equal(edicion(linea("POGGLE EL MENOR", 0.07)).firma, "");
+  assert.equal(
+    edicion(
+      linea("POGGLE EL MENOR", 0.07),
+      linea("Archiduque de la colmena Stalgasin", 0.12),
+    ).firma,
+    "Amad Mir",
+  );
+  for (const v of versiones) {
+    const f = conEdicion(
+      porIlustracion(v.codigo.replace(" ", "-") + "-b", datos),
+      datos,
+    );
+    assert.equal(f.firma, v.firma);
+    assert.equal(f.titulo, v.titulo);
+    assert.equal(f.coleccion, v.coleccion);
+  }
+});
+test("Las imágenes externas proceden solo del CDN oficial y las referencias son únicas", () => {
+  const filas = JSON.parse(
+    readFileSync(new URL("../pasaporte/swu.json", import.meta.url)),
+  ).cartas;
+  assert.equal(swu.porId.size, filas.length);
+  for (const f of swu.porId.values()) {
+    if (f.foto)
+      assert.equal(new URL(f.foto).origin, "https://cdn.svc.asmodee.net");
+    assert.equal(resolverEnlace(f.enlace, swu)[0], f);
+  }
+});
