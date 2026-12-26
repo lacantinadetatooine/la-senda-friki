@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=29" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=30" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=29"></script>
+    <script type="module" src="pasaporte/app.js?v=30"></script>
   </head>
   <body>
     <header class="topbar">
@@ -828,15 +828,17 @@
             maxlength="100"
             placeholder="Por ejemplo, Star Wars"
         /></label>
-        <label
-          >¿De quién quieres la firma?<input
-            name="firma"
-            maxlength="100"
-            placeholder="Nombre del artista"
-        /></label>
+        <label id="creditoCarta" hidden>Ilustrador de la carta
+          <input name="autor" maxlength="100" placeholder="Nombre del ilustrador">
+        </label>
+        <label id="tipoFirma" hidden>Quién firma
+          <select name="rolFirma"></select>
+        </label>
+        <label><span id="nombreFirma">¿De quién quieres la firma?</span>
+          <input name="firma" maxlength="100" placeholder="Nombre de la persona">
+        </label>
         <details id="datosCarta" hidden>
-          <summary>Autor, rareza y orden</summary>
-          <label>Ilustrador de la carta<input name="autor" maxlength="100" placeholder="Nombre del ilustrador"></label>
+          <summary>Rareza y orden</summary>
           <label>Rareza<input name="rareza" list="rarezas" maxlength="60" placeholder="Sin indicar"></label>
           <datalist id="rarezas"><option>Común</option><option>Poco común</option><option>Rara</option><option>Superrara</option><option>Ultrarrara</option><option>Mítica</option><option>Legendaria</option><option>Secreta</option><option>Especial</option><option>Líder</option><option>Promo</option></datalist>
           <label>Posición en «Mi orden»<input name="posicion" type="number" inputmode="numeric" min="1" max="999999" placeholder="1, 2, 3…"></label>
@@ -845,6 +847,14 @@
         <label class="check"
           ><input type="checkbox" name="firmada" />Ya tengo la firma</label
         >
+        <div id="otraFirma" hidden>
+          <label class="check"><input type="checkbox" name="conExtra">Tengo otra firma en esta carta</label>
+          <div id="camposExtra" hidden>
+            <label>Quién ha firmado también<select name="rolExtra"></select></label>
+            <label>Nombre de la segunda persona<input name="firmaExtra" maxlength="100" placeholder="Nombre de la persona"></label>
+            <label>Evento de la segunda firma<select name="eventoExtra"></select></label>
+          </div>
+        </div>
         <div class="guardar-foto"><button class="primario" id="guardar">Guardar pieza</button></div>
         <button type="button" class="peligro" id="eliminar" hidden>
           <svg

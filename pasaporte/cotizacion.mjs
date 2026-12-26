@@ -1,9 +1,9 @@
 import { cargarSWU, versionesSWU } from "./swu.mjs?v=23";
 import { normal } from "./coincidencias.mjs";
-import { autor, juego, varianteCarta } from "./coleccion.mjs?v=29";
+import { autor, juego, varianteCarta } from "./coleccion.mjs?v=30";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic } from "./magic.mjs?v=23";
-import { resolverFicha } from "./mercado.mjs?v=29";
+import { resolverFicha } from "./mercado.mjs?v=30";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
 const indices = new WeakMap();

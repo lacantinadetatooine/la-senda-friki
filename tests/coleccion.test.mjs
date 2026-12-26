@@ -7,8 +7,16 @@ import {
   duplicada,
   rareza,
   anteriores,
+  detallesFirma,
+  autor,
+  tieneFirma,
 } from "../pasaporte/coleccion.mjs";
-import { leerFicha, precioSWU, resumen } from "../pasaporte/mercado.mjs";
+import {
+  leerFicha,
+  precioSWU,
+  resumen,
+  valorColeccion,
+} from "../pasaporte/mercado.mjs";
 const carta = {
   tipo: "carta",
   titulo: "Hera",
@@ -269,5 +277,55 @@ test("Avisa entre foto, alta manual y enlace sin confundir juegos ni versiones",
     !duplicada({ ...manual, titulo: "Carta · Sin identificar" }, [
       { ...manual, titulo: "Carta · Sin identificar" },
     ]),
+  );
+});
+
+test("Valora cada ejemplar una vez, con independencia de las firmas, y evita ediciones dudosas", () => {
+  const sumar = valorColeccion();
+  const fecha = new Date().toISOString();
+  const base = { normal: true },
+    firmada = { ...brook, firmada: true, firmaExtra: "Otra persona" };
+  const usd = { fecha, usd: 3, cambio: [fecha, 1.2] };
+  const una = sumar(firmada, base, usd);
+  assert.equal(una.total.replaceAll(" ", " "), "2,50 €");
+  sumar(brook, base, usd);
+  sumar(brook, base, { fecha, eur: 1.04 });
+  sumar(brook, base, { fecha: "2020-04-04", eur: 5 });
+  sumar(brook, base, null);
+  sumar({ ...brook, variante: "especial" }, base, usd);
+  const r = sumar(brook, base, { fecha, usd: 1, cambio: ["2020-01-01", 2] });
+  assert.equal(r.valoradas, 4);
+  assert.equal(r.revisadas, 7);
+  assert.match(r.total, /6,04.*€.*[+].*1,00.*US/);
+  const vacia = valorColeccion()(brook, base, { fecha, eur: 0 });
+  assert.equal(vacia.total, "");
+  assert.equal(vacia.valoradas, 0);
+});
+test("Una firma de reparto no sustituye al ilustrador ni impide buscar la otra", () => {
+  const p = {
+    ...carta,
+    autor: "David Buisán",
+    firma: "Felicity Jones",
+    rolFirma: "actor",
+    firmada: false,
+    rolExtra: "ilustrador",
+    firmaExtra: "David Buisán",
+  };
+  assert(tieneFirma(p));
+  assert.equal(autor(p), "David Buisán");
+  assert.equal(
+    autor({ ...p, autor: null, firmaExtra: null, rolExtra: null }),
+    "",
+  );
+  for (const estado of ["firmada", "pendiente"])
+    assert.equal(secciones([p], { estado })[0][1].length, 1);
+  const textos = detallesFirma(p).join(" ");
+  assert.match(textos, /Pendiente.*Actor o actriz.*Felicity Jones/);
+  assert.match(textos, /Firma.*Ilustrador.*David Buisán/);
+  assert.equal(textos.split("David Buisán").length, 2);
+  assert.equal(detallesFirma({ ...brook, autor: "Ryuda" }).length, 1);
+  assert.equal(
+    secciones([{ ...p, firmada: true }], { estado: "pendiente" }).length,
+    0,
   );
 });

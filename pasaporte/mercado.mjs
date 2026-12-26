@@ -371,6 +371,7 @@ export function resumen(precio) {
   else if (usd) valor = formato(usd, "USD");
   const convertir =
     reciente &&
+    !eur &&
     usd &&
     cambio?.[1] > 0 &&
     Date.now() - Date.parse(cambio[0]) < 8 * 86400000;
@@ -382,6 +383,10 @@ export function resumen(precio) {
     });
   return {
     valor,
+    importe: reciente
+      ? importe(eur) || (convertir ? importe(usd / cambio[1]) : importe(usd))
+      : null,
+    moneda: eur || convertir ? "EUR" : "USD",
     euros: convertir ? "≈ " + formato(usd / cambio[1], "EUR") : "",
     detalle: [
       fuente,
@@ -392,5 +397,34 @@ export function resumen(precio) {
     ]
       .filter(Boolean)
       .join(" · "),
+  };
+}
+
+// Sumar cada ejemplar al precio de su impresión, sin prima de firma.
+// Si falta el cambio, conservar los dólares como subtotal independiente.
+export function valorColeccion() {
+  const centimos = new Map();
+  let valoradas = 0,
+    revisadas = 0;
+  return (pieza, ficha, precio) => {
+    revisadas++;
+    const dato = resumen(precio);
+    if (
+      dato?.importe &&
+      ficha &&
+      ficha.normal === (pieza.variante !== "especial")
+    ) {
+      valoradas++;
+      const moneda = dato.moneda;
+      centimos.set(
+        moneda,
+        (centimos.get(moneda) || 0) + Math.round(dato.importe * 100),
+      );
+    }
+    const total = ["EUR", "USD"]
+      .filter((m) => centimos.has(m))
+      .map((m) => formato(centimos.get(m) / 100, m))
+      .join(" + ");
+    return { total, valoradas, revisadas };
   };
 }
