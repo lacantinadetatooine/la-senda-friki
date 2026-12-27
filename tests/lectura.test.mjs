@@ -488,6 +488,36 @@ test("Magic distingue versiones por número y reconoce la puntuación del OCR", 
     );
   }
 });
+test("Magic distingue rareza y colección al corregir una lectura incompleta", () => {
+  const visual = porIlustracionMagic("MTG-TLE-80", magic);
+  assert.equal(visual.titulo, "Koala-Sheep");
+  assert.equal(visual.firma, "Dee Nguyen");
+  assert.equal(visual.coleccion, "Avatar: The Last Airbender Eternal");
+  for (const q of ["TLE 0080", "TLE C0080", "C 0080 TLE"]) {
+    const opciones = buscarMagic(q, magic);
+    assert.equal(opciones.length, 1);
+    assert.equal(opciones[0].codigo, "TLE 80");
+  }
+  const opciones = buscarMagic("c0080", magic, "K eep 2%)");
+  assert(opciones.length > 1);
+  assert.equal(opciones[0].titulo, visual.titulo);
+  assert.equal(opciones[0].firma, visual.firma);
+  assert.equal(
+    reconocerMagic([linea(visual.titulo, 0.07)], magic).codigo,
+    visual.codigo,
+  );
+  const pie = [linea("C0080", 0.94), linea("TLE EN", 0.96)];
+  assert.equal(
+    reconocerMagic([...pie, linea("K eep 2%)", 0.07)], magic).firma,
+    visual.firma,
+  );
+  assert.equal(
+    reconocerMagic([...pie, linea("Dee Nguyen", 0.96)], magic).titulo,
+    visual.titulo,
+  );
+  assert.equal(reconocerMagic([...pie, linea("eep", 0.07)], magic), null);
+  assert.equal(reconocerMagic([linea("K eep 2%)", 0.07)], magic), null);
+});
 test("Magic exige corroborar el código si no hay título", () => {
   const pie = [linea("R 0029", 0.93), linea("TMT SP", 0.95)];
   assert.equal(reconocerMagic(pie, magic), null);

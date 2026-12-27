@@ -1,4 +1,4 @@
-import { cargarMagic, porIlustracionMagic } from "./magic.mjs?v=23";
+import { cargarMagic, porIlustracionMagic } from "./magic.mjs?v=36";
 import { cargarArtistas, porIlustracion } from "./artistas.mjs?v=23";
 import vision from "./vendor/jsfeat.mjs";
 
@@ -174,7 +174,7 @@ async function indiceCartas() {
   if (!lote)
     lote = Promise.all(
       ["huellas.json", "huellas.bin"].map(async (path) => {
-        const r = await fetch(new URL("./" + path + "?v=29", import.meta.url), {
+        const r = await fetch(new URL("./" + path + "?v=36", import.meta.url), {
           signal: AbortSignal.timeout(8500),
         });
         if (!r.ok) throw Error();
