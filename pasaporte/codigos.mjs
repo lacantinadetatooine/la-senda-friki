@@ -194,6 +194,11 @@ function fichaLibro(v, codigo, fuente) {
     codigo,
     titulo,
     fuente,
+    libro: limitar(v.key || v.url).match(/\/books\/(OL\d+M)\b/)?.[1] || "",
+    cubierta: limitar(
+      v.cover_i || v.cover?.medium?.match(/\/id\/(\d+)-/)?.[1],
+      15,
+    ),
     editorial: limitar(v.publisher || v.publishers?.[0]?.name),
     fecha: limitar(v.publishedDate || v.publish_date, 45),
     paginas: limitar(v.pageCount || v.number_of_pages, 6),
@@ -272,7 +277,7 @@ export async function buscarLibros(q, signal) {
     consultarLibro(
       "https://openlibrary.org/search.json?title=" +
         texto +
-        "&limit=12&fields=title,author_name,editions,editions.title,editions.isbn,editions.publisher,editions.publish_date",
+        "&limit=12&fields=key,title,author_name,editions,editions.key,editions.title,editions.isbn,editions.publisher,editions.publish_date,editions.cover_i,editions.language",
       signal,
     ),
   ]);
@@ -283,7 +288,7 @@ export async function buscarLibros(q, signal) {
     const id = identificador(v);
     const f = porCodigoComic(id) || fichaLibro(v, id, fuente);
     if (!f) return;
-    const key = id || [f.titulo, f.editorial, f.fecha].join("/");
+    const key = id || f.libro || [f.titulo, f.editorial, f.fecha].join("/");
     if (!resultados.has(key)) resultados.set(key, f);
   }
   for (const i of servicios[0].value?.items || [])
@@ -294,8 +299,13 @@ export async function buscarLibros(q, signal) {
       {
         title: ed?.title || obra.title,
         authors: obra.author_name,
+        key: ed?.key,
+        cover_i: ed?.cover_i,
+        language: ed?.language?.[0],
         publisher: ed?.publisher?.[0],
-        publish_date: ed?.publish_date,
+        publish_date: Array.isArray(ed?.publish_date)
+          ? ed.publish_date[0]
+          : ed?.publish_date,
         industryIdentifiers: (ed?.isbn || []).map((identifier) => ({
           identifier,
         })),

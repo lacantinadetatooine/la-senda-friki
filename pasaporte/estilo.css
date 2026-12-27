@@ -2052,3 +2052,5 @@ progress::-webkit-progress-value {
 #quitarCreditos button {text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
 #fichaComic #desvincularComic {color:var(--red)}
 .tarjeta .poster.formato-comic img {object-fit:contain}
+
+#foto:not([hidden]) + #vistaComic {display:none}
