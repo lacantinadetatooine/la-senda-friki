@@ -1981,3 +1981,47 @@ progress::-webkit-progress-value {
   inset: 0;
   height: 100%;
 }
+
+#buscadorCartas {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding-left: 13px;
+  color: var(--dim);
+  border-radius: 12px;
+}
+#buscadorCartas:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+#buscarMisCartas {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  margin: 0;
+  padding: 11px 8px;
+  min-height: 44px;
+  outline: none;
+}
+#buscarMisCartas::-webkit-search-cancel-button { display: none; }
+#limpiarBusqueda {
+  border: 0;
+  background: transparent;
+  font-size: 23px;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+}
+#resultadoBusqueda {
+  margin: 15px 0 0;
+  color: var(--dim);
+  font-size: 14px;
+}
+#lista > [hidden], #limpiarBusqueda[hidden], #resultadoBusqueda[hidden] {display: none}
+@media (max-width: 359px) {
+  #filtrosCartas {grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);}
+  #filtrosCartas select {font-size: 12px; padding-inline: 3px;}
+}

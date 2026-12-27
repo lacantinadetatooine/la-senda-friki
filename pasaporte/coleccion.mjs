@@ -112,7 +112,6 @@ export function secciones(
       comparar(rareza(a.rareza), rareza(b.rareza)) ||
       titulo(a, b),
     autor: (a, b) => comparar(autor(a) || "￿", autor(b) || "￿") || titulo(a, b),
-    manual: (a, b) => (a.posicion ?? Infinity) - (b.posicion ?? Infinity),
   };
   const grupos = agrupar(filas, juego),
     resultado = [];

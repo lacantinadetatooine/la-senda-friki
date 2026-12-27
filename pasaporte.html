@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=33" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=34" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=33"></script>
+    <script type="module" src="pasaporte/app.js?v=34"></script>
   </head>
   <body>
     <header class="topbar">
@@ -442,19 +442,29 @@
             </select>
           </div>
           <div id="filtrosCartas" hidden>
-            <label>Colección<select id="juego"><option value="">Todas las colecciones</option></select></label>
+            <div id="buscadorCartas" role="search">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="7"></circle><path d="m16 16 5 5"></path>
+              </svg>
+              <input id="buscarMisCartas" type="search" aria-label="Buscar en mis cartas por nombre, código o autor" placeholder="Nombre, código o autor" autocomplete="off" spellcheck="false">
+              <button id="limpiarBusqueda" type="button" aria-label="Borrar búsqueda" hidden>×</button>
+            </div>
+            <label>Colección<select id="juego"><option value="">Todas</option></select></label>
             <label>Versión<select id="versionCarta">
-              <option value="">Todas las versiones</option><option value="normal">Normales</option>
+              <option value="">Todas</option><option value="normal">Normales</option>
               <option value="especial">Especiales</option>
             </select></label>
             <label>Autor<select id="autor" disabled><option value="">Elige colección</option></select></label>
             <label>Ordenar por<select id="orden">
+              <option value="precio-desc" aria-label="Precio descendente">Precio ↓ Alto a bajo</option>
+              <option value="precio-asc" aria-label="Precio ascendente">Precio ↑ Bajo a alto</option>
+              <option value="autor">Autor A–Z</option><option value="autor-za">Autor Z–A</option>
               <option value="">Más recientes</option><option value="antiguas">Más antiguas</option>
               <option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option>
-              <option value="rareza">Rareza y nombre</option><option value="autor">Autor y nombre</option>
-              <option value="manual">Mi orden</option>
+              <option value="rareza">Rareza y nombre</option>
             </select></label>
           </div>
+          <p id="resultadoBusqueda" role="status" hidden></p>
           <div id="lista"></div>
           <div class="vacio" id="vacio" hidden>
             <svg
@@ -853,10 +863,9 @@
           <input name="firma" maxlength="100" placeholder="Nombre de la persona">
         </label>
         <details id="datosCarta" hidden>
-          <summary>Rareza y orden</summary>
+          <summary>Rareza de la carta</summary>
           <label>Rareza<input name="rareza" list="rarezas" maxlength="60" placeholder="Sin indicar"></label>
           <datalist id="rarezas"><option>Común</option><option>Poco común</option><option>Rara</option><option>Superrara</option><option>Ultrarrara</option><option>Mítica</option><option>Legendaria</option><option>Secreta</option><option>Especial</option><option>Líder</option><option>Promo</option></datalist>
-          <label>Posición en «Mi orden»<input name="posicion" type="number" inputmode="numeric" min="1" max="999999" placeholder="1, 2, 3…"></label>
         </details>
         <label>Evento<select name="evento"></select></label>
         <label class="check"
