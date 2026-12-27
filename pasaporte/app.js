@@ -1,4 +1,9 @@
 import {
+  variantesDe,
+  rotuloVariante,
+  datosVariante,
+} from "./variantes.mjs?v=32";
+import {
   familia,
   compararVersiones,
   recuento,
@@ -673,7 +678,13 @@ function imagenEjemplar({ p, f, consulta }, contenedor) {
       .catch(() => {});
   };
   contenedor.append(icon("layers"));
-  if (!f?.foto || (p.conFoto && (tieneFirma(p) || consulta?.soloPrecio)))
+  if (
+    !f?.foto ||
+    (p.conFoto &&
+      !p.swu &&
+      !p.mercado &&
+      (tieneFirma(p) || consulta?.soloPrecio))
+  )
     propia();
   else {
     const img = imagenOficial(f);
@@ -975,8 +986,17 @@ function pintar() {
             precio.textContent = "Sin conexión con el catálogo";
             return;
           }
+          if (p.swu)
+            distintivo.replaceChildren(
+              icon(especial ? "destellos" : "layers"),
+              nombreVersion({ p, f }),
+            );
           if (!p.conFoto) poster.replaceChildren(imagenOficial(f));
-          else if (tieneFirma(p) || consulta?.soloPrecio || !f.foto) original();
+          else if (
+            (!p.swu && !p.mercado && (tieneFirma(p) || consulta?.soloPrecio)) ||
+            !f.foto
+          )
+            original();
           else {
             const limpia = imagenOficial(f);
             limpia.loading = "eager";
@@ -1070,6 +1090,10 @@ const selector = selectorSWU({
   titulo: () => campo("pieza", "titulo").value.trim(),
   seleccionar(f) {
     if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
+    if (opcionesFicha.some((opcion) => opcion.ref === f.ref)) {
+      aplicarVariante(f);
+      return;
+    }
     const firma = campo("pieza", "firma");
     const cambiarFirma =
       permiteIlustrador() &&
@@ -1097,7 +1121,92 @@ const selector = selectorSWU({
     mostrarOficial(f);
   },
 });
-function mostrarOficial(f) {
+let opcionesFicha = [];
+function aplicarVariante(f) {
+  if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
+  const previa = { firmada: campo("pieza", "firmada").checked };
+  for (const k of ["rolFirma", "firma", "autor"])
+    previa[k] = campo("pieza", k).value.trim();
+  tipoManual = true;
+  const enfocar = $("listaVariantes").open;
+  const datos = datosVariante(f, previa);
+  for (const [k, v] of Object.entries(datos)) campo("pieza", k).value = v;
+  if (datos.firma) sugerirIlustrador();
+  campo("pieza", "rareza").value = rareza(f.rareza);
+  mostrarOficial(f, enfocar);
+  $("pieza").querySelector(".fotos").scrollIntoView({ block: "nearest" });
+}
+function textoVariante(f) {
+  const texto = el("span");
+  texto.append(el("b", rotuloVariante(f)), el("small", f.coleccion));
+  return texto;
+}
+async function prepararVariantes(f, consulta, turno, enfocar) {
+  const opciones = await variantesDe(f, consulta).catch(() => []);
+  if (
+    turno !== revisionPrecio ||
+    !$("editor").open ||
+    tipo !== "carta" ||
+    opciones.length < 2
+  )
+    return;
+  opcionesFicha = opciones;
+  const coincide =
+    f && f.normal === (campo("pieza", "variante").value === "normal");
+  const actual = coincide && !consulta?.soloPrecio ? f : null;
+  $("varianteActual").replaceChildren(
+    actual ? textoVariante(actual) : el("b", "Elige la variante"),
+  );
+  const lista = $("opcionesVariantes");
+  for (const opcion of opciones) {
+    const boton = el("button");
+    boton.type = "button";
+    const seleccionada = actual?.ref === opcion.ref;
+    boton.setAttribute("aria-pressed", String(seleccionada));
+    if (opcion.foto) {
+      const miniatura = imagenOficial(opcion);
+      miniatura.alt = "";
+      miniatura.onerror = () => miniatura.remove();
+      boton.append(miniatura);
+    }
+    boton.append(textoVariante(opcion));
+    if (seleccionada)
+      boton.insertAdjacentHTML("beforeend", Senda.icon("check"));
+    boton.onclick = () => aplicarVariante(opcion);
+    lista.append(boton);
+  }
+  if (oficial) txt("versionesSWU", "Comparar imágenes de las variantes");
+  show("ayudaVariante", !!edicion);
+  show("variantesFicha");
+  show("varianteCarta", false);
+  if (enfocar)
+    $("listaVariantes").querySelector("summary").focus({ preventScroll: true });
+}
+$("listaVariantes").onkeydown = (e) => {
+  if (e.key !== "Escape" || !$("listaVariantes").open) return;
+  e.preventDefault();
+  $("listaVariantes").open = false;
+  $("listaVariantes").querySelector("summary").focus();
+};
+$("listaVariantes").ontoggle = () => {
+  if ($("listaVariantes").open)
+    $("listaVariantes").scrollIntoView({ block: "nearest" });
+};
+$("verOriginal").onclick = async () => {
+  const f = oficial;
+  if (!f || (!fotoNueva && !edicion?.conFoto)) return;
+  const propia = $("foto").src === f.foto || $("foto").hidden;
+  const src = propia
+    ? fotoNueva ||
+      (await pasaporte("foto", { id: edicion.id }).catch(() => null))
+    : f.foto;
+  if (oficial !== f || !$("editor").open) return;
+  if (!src) return aviso("No se pudo abrir la imagen.", true);
+  $("foto").src = src;
+  show("foto");
+  txt("verOriginal", propia ? "Ver catálogo" : "Ver mi foto");
+};
+function mostrarOficial(f, enfocar = false) {
   previsualizar(f.foto);
   oficial = f;
   referenciaSWU = f.juego ? null : f.ref;
@@ -1115,7 +1224,7 @@ function mostrarOficial(f) {
       ? "Ver versiones de " + f.juego
       : "Ver versiones de Star Wars Unlimited",
   );
-  precioEditor();
+  precioEditor({}, enfocar);
   $("origenSWU").href = f.enlace;
   show("fuenteSWU");
   show("ampliarSWU", !!f.foto);
@@ -1134,7 +1243,16 @@ function mostrarOficial(f) {
       txt("estadoFoto", info + ". No se pudo cargar la imagen oficial.");
     }
   };
-  txt("estadoFoto", info + ". Solo se guarda la referencia.");
+  const propia = !!fotoNueva || (fotoNueva === undefined && edicion?.conFoto);
+  show("verOriginal", !!propia);
+  txt("verOriginal", "Ver mi foto");
+  txt(
+    "estadoFoto",
+    info +
+      (propia && (edicion || hayAutografo())
+        ? ". Se conserva tu foto."
+        : ". Solo se guarda la referencia."),
+  );
 }
 // Reutilizar la descarga de la miniatura, sin enviar la foto al mercado.
 async function identificarPrecio(src, ids) {
@@ -1265,9 +1383,14 @@ function cancelarPrecio() {
   ocultarCatalogo();
   clearTimeout(demoraPrecio);
   show("precioFicha", false);
+  opcionesFicha = [];
+  $("listaVariantes").open = false;
+  $("opcionesVariantes").replaceChildren();
+  show("variantesFicha", false);
+  show("varianteCarta", tipo === "carta");
   show("versionesSWU", tipo === "carta");
 }
-async function precioEditor(datos = {}) {
+async function precioEditor(datos = {}, enfocar = false) {
   cancelarPrecio();
   const turno = revisionPrecio;
   const pieza = { tipo };
@@ -1289,6 +1412,7 @@ async function precioEditor(datos = {}) {
       ).catch(() => null);
   if (turno !== revisionPrecio) return;
   const f = oficial || consulta?.f;
+  prepararVariantes(f, consulta, turno, enfocar);
   if (f) {
     if (!oficial && !consulta.soloPrecio) presentarCatalogo(f, turno);
     const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
@@ -1923,6 +2047,7 @@ function previsualizar(src) {
   $("foto").onerror = null;
   txt("quitar", "Quitar foto");
   show("fuenteSWU", false);
+  show("verOriginal", false);
   cerrarBusqueda();
   const img = $("foto");
   if (src) img.src = src;
@@ -1949,6 +2074,7 @@ async function abrir(p = null, sugerencia = null) {
   tipoInicial = p?.tipo || "carta";
   categoria(tipoInicial);
   txt("titEditor", p ? "Editar pieza" : "Nueva pieza");
+  txt("guardar", p ? "Guardar cambios" : "Guardar pieza");
   show("eliminar", !!p);
   for (const key of ["titulo", "obra", "firma"])
     campo("pieza", key).value = p?.[key] || "";
@@ -2253,9 +2379,9 @@ $("pieza").onsubmit = (e) => {
       tipo === "carta" &&
       fotoNueva &&
       !tieneFirma(pieza) &&
-      sugerenciaCatalogo
+      (oficial || sugerenciaCatalogo)
     ) {
-      const f = sugerenciaCatalogo;
+      const f = oficial || sugerenciaCatalogo;
       pieza.foto = null;
       if (f.juego) pieza.mercado = f.ref;
       else pieza.swu = f.ref;

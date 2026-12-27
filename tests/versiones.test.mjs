@@ -1,3 +1,8 @@
+import {
+  variantesDe,
+  rotuloVariante,
+  datosVariante,
+} from "../pasaporte/variantes.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -85,5 +90,55 @@ test("Las altas manuales respetan saga y expansión y omiten los nombres provisi
   assert.notEqual(
     otra({ titulo: "Carta · Sin identificar" }),
     otra({ titulo: "Carta · Sin identificar" }),
+  );
+});
+
+test("El desplegable de La Tercera Hermana resuelve las tres impresiones oficiales de Icons 2027", async () => {
+  const grupo = "6b070f0ae43167f267a31026";
+  const standard = indice.porId.get("6b0830626685a37424504eca");
+  const opciones = await variantesDe(standard, null, indice);
+  assert.deepEqual(opciones.map(rotuloVariante), [
+    "Standard · N.º 102",
+    "Hyperspace · N.º 291",
+    "Hyperspace Foil · N.º 469",
+  ]);
+  assert.equal(new Set(opciones.map((f) => f.foto)).size, 3);
+  assert.ok(
+    opciones.every(
+      (f) => f.grupo === grupo && f.enlace.includes("printing=" + f.ref),
+    ),
+  );
+  assert.deepEqual(
+    await variantesDe(null, { grupoSWU: grupo }, indice),
+    opciones,
+  );
+  assert.deepEqual(
+    await variantesDe({ titulo: standard.titulo }, {}, indice),
+    [],
+  );
+});
+test("Una variante cambia el crédito de arte y solo sustituye la petición pendiente del ilustrador anterior", () => {
+  const anterior = {
+    autor: "Aitor Prieto",
+    firma: "Aitor Prieto",
+    rolFirma: "ilustrador",
+  };
+  const showcase = poggles.find(({ f }) => f.version === "Showcase").f;
+  const datos = datosVariante(showcase, anterior);
+  assert.equal(datos.variante, "especial");
+  assert.notEqual(datos.autor, anterior.autor);
+  assert.equal(datos.firma, showcase.firma);
+  for (const cambios of [
+    { firmada: true },
+    { rolFirma: "actor" },
+    { firma: "Otra persona" },
+  ])
+    assert.equal(
+      "firma" in datosVariante(showcase, { ...anterior, ...cambios }),
+      false,
+    );
+  assert.equal(
+    datosVariante(poggles.find(({ f }) => f.normal).f, datos).variante,
+    "normal",
   );
 });
