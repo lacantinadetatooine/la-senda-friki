@@ -30,3 +30,15 @@ La consulta del Pasaporte usa índices locales de nombres. Carga las imágenes d
 - Regenerar el índice de nombres en inglés y rutas de imagen con `python scripts/indice_pokemon.py` a partir de [TCGdex](https://api.tcgdex.net/v2/en/cards).
 - Actualizar los enlaces y miniaturas de la [tienda Funko](https://funko.com/fandoms/) con `python scripts/imagenes_funko.py`. Se mantienen referencias anteriores, incluso si han salido de la tienda. Para completar números de caja y fichas del archivo usar, por ejemplo, `python scripts/fichas_funko.py sandtrooper jabba-the-hutt`. Los nombres sin fotografía siguen disponibles desde funko.json.
 - La migración 202612270002 añade la referencia de cinco cifras a la pieza privada. Es independiente del número de caja. La foto propia, si existe, tiene prioridad en la colección de Funkos.
+
+## Catálogo español del Pasaporte
+
+La galería de cómics se abre en modo múltiple al añadir piezas. El modo individual permite editar la ficha antes de guardar. Al editar una pieza existente solo se puede sustituir su edición. El equipo creativo es independiente de las firmas. La primera firma se guarda en los campos comunes de la pieza y las adicionales en `comic.otrasFirmas`. Todos los lotes se crean sin firmar.
+
+El índice bibliográfico local `catalogo-es.mjs` contiene una instantánea, sin copias de las portadas. Cada fila guarda referencia estable, código verificado cuando está disponible, título, editorial, obra, fecha, formato, créditos, ruta de portada, ruta de la ficha y páginas. Los prefijos identifican el origen.
+
+- **p** · [Planeta Cómic](https://www.planetadelibros.com/libros?editoriales=54), 269 páginas de catálogo y las fichas de [Star Wars Novelas](https://www.planetadelibros.com/coleccion-star-wars-novelas/0NOVELAS.W). Se conserva el identificador de Planeta. Las portadas alternativas de Casa del Libro se buscan por ISBN.
+- **m** · [Panini](https://www.milcomics.com/f/comic-editorial-panini-778) y [Norma](https://www.milcomics.com/f/comics-norma-editorial-795) en MilCómics, con búsquedas específicas de Civil War y la línea Absolute. Se conserva el identificador de producto. Cobertura parcial. Los EAN de revistas se guardan con su suplemento cuando figura en la ficha.
+- **y** · [Yermo Ediciones](https://www.yermoediciones.com/), catálogo público de la tienda y créditos desglosados cuando la ficha los especifica.
+
+Las fichas verificadas de Aphra tienen prioridad. Un título sin ISBN se puede recuperar por referencia, sin almacenar una URL arbitraria en la pieza. La falta de créditos se puede completar manualmente o consultar por ISBN en Open Library y Google Books. Un nombre en la ficha de la editorial sin función específica se presenta como autoría.

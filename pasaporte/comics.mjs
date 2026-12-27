@@ -1,11 +1,13 @@
 import {
   buscarCodigo,
+  consultarCreditos,
   buscarLibros,
   buscarLocal,
   porCodigoComic,
+  porReferenciaComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=39";
+} from "./codigos.mjs?v=41";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -23,6 +25,12 @@ export function datosComic(f) {
   return f
     ? {
         codigo: f.codigo || "",
+        referencia: f.referencia || "",
+        otrasFirmas: Array.isArray(f.otrasFirmas)
+          ? f.otrasFirmas
+              .filter((n) => typeof n === "string" && n && n.length <= 100)
+              .slice(0, 31)
+          : [],
         cubierta: f.cubierta || "",
         google: f.google || "",
         libro: f.libro || "",
@@ -54,8 +62,16 @@ export function claveComic(f) {
   ]);
 }
 export function imagenComic(f) {
-  const local = porCodigoComic(f?.codigo);
+  const local = porCodigoComic(f?.codigo) || porReferenciaComic(f?.referencia);
   if (local?.portada) return local.portada;
+  if (local?.referencia && /^97[89]\d{10}$/.test(f.codigo))
+    return (
+      "https://imagessl0.casadellibro.com/a/l/t7/" +
+      f.codigo.slice(-2) +
+      "/" +
+      f.codigo +
+      ".jpg"
+    );
   if (local?.editorial === "Marvel")
     return (
       "https://images.penguinrandomhouse.com/cover/700jpg/" +
@@ -75,6 +91,36 @@ export function imagenComic(f) {
     );
   return "";
 }
+export function respaldoComic(img, f) {
+  const alternativas = [];
+
+  if (f.portada?.includes("-thickbox_default/"))
+    alternativas.push(
+      f.portada.replace("-thickbox_default/", "-home_default/"),
+    );
+  if (/^97[89]\d{10}$/.test(f.codigo)) {
+    alternativas.push(
+      "https://imagessl0.casadellibro.com/a/l/t7/" +
+        f.codigo.slice(-2) +
+        "/" +
+        f.codigo +
+        ".jpg",
+      "https://covers.openlibrary.org/b/isbn/" +
+        f.codigo +
+        "-M.jpg?default=false",
+    );
+  }
+  if (f.portada?.includes("/d_295_510/"))
+    alternativas.push(f.portada.replace("/d_295_510/", "/d_360_620/"));
+  const fin = img.onerror;
+  const vistos = new Set();
+  img.onerror = () => {
+    vistos.add(img.src);
+    const siguiente = alternativas.find((url) => !vistos.has(url));
+    if (siguiente) img.src = siguiente;
+    else fin?.();
+  };
+}
 export function portadaComic(f) {
   const src = imagenComic(f);
   if (!src) return null;
@@ -83,6 +129,10 @@ export function portadaComic(f) {
   img.loading = "lazy";
   img.referrerPolicy = "no-referrer";
   img.onerror = () => img.remove();
+  respaldoComic(
+    img,
+    porCodigoComic(f.codigo) || porReferenciaComic(f.referencia) || f,
+  );
   img.src = src;
   return img;
 }
@@ -113,14 +163,98 @@ export function crearComics(elegir) {
     lista.replaceChildren();
     mensaje.textContent = "";
   }
+  const firmada = $("pieza").elements.firmada;
   function marcar() {
-    for (const b of $("creditosComic").children)
-      b.setAttribute(
-        "aria-pressed",
-        String(firma.value.trim() === b.dataset.nombre),
-      );
+    const principal = firma.value.trim();
+    $("equipoComic").textContent = firmada.checked
+      ? "Marca todas las firmas que ya tienes"
+      : "Pulsa + para pedir una firma o marca las que ya tienes";
+    if (!$("fichaComic").hidden)
+      $("nombreFirma").textContent = firmada.checked
+        ? "Firma principal"
+        : "¿De quién quieres la firma?";
+    for (const fila of $("creditosComic").children) {
+      const b = fila.querySelector("button");
+      const elegida = principal === b.dataset.nombre;
+      b.disabled = firmada.checked;
+      b.setAttribute("aria-label", "Pedir la firma de " + b.dataset.nombre);
+      b.setAttribute("aria-pressed", String(elegida));
+      fila.querySelector("input").checked =
+        (elegida && firmada.checked) ||
+        !!actual?.otrasFirmas?.includes(b.dataset.nombre);
+    }
   }
-  firma.addEventListener("input", marcar);
+  // La primera firma sigue en los campos comunes del Pasaporte.
+  function elegirFirma(nombre, hecha) {
+    const nombres = new Set(actual.otrasFirmas || []);
+    if (firmada.checked && firma.value.trim()) nombres.add(firma.value.trim());
+    nombres.delete(nombre);
+    if (hecha || !nombres.size) {
+      firma.value = hecha ? nombre : "";
+      firmada.checked = hecha;
+    } else {
+      firma.value = nombres.values().next().value;
+      nombres.delete(firma.value);
+      firmada.checked = true;
+    }
+    actual.otrasFirmas = [...nombres];
+    firma.dispatchEvent(new Event("input"));
+  }
+  firma.addEventListener("input", () => {
+    if (actual?.otrasFirmas)
+      actual.otrasFirmas = actual.otrasFirmas.filter(
+        (n) => n !== firma.value.trim(),
+      );
+    marcar();
+  });
+  firmada.addEventListener("change", () => {
+    if (
+      !$("fichaComic").hidden &&
+      actual &&
+      !firmada.checked &&
+      actual.otrasFirmas?.length
+    ) {
+      firma.value = actual.otrasFirmas.shift();
+      firmada.checked = true;
+    }
+    marcar();
+  });
+  const botonCreditos = $("buscarCreditos"),
+    avisoCreditos = $("avisoCreditos");
+  botonCreditos.onclick = async () => {
+    const ficha = actual,
+      codigo = ficha?.codigo;
+    const aviso =
+      "No se han encontrado créditos para este ISBN. Puedes añadirlos en Editar edición y créditos.";
+    botonCreditos.disabled = true;
+    avisoCreditos.hidden = false;
+    avisoCreditos.textContent =
+      "Consultando el ISBN en Open Library y Google Books…";
+    try {
+      const libro = await consultarCreditos(codigo);
+      if (
+        actual !== ficha ||
+        codigo !== actual?.codigo ||
+        actual.creditos.length
+      )
+        return;
+      if (!libro?.creditos.length) {
+        avisoCreditos.textContent = aviso;
+        return;
+      }
+      actual.creditos = libro.creditos;
+      pintar();
+      avisoCreditos.hidden = false;
+      avisoCreditos.textContent =
+        "Créditos de " + libro.fuente + ". Revísalos antes de guardar.";
+    } catch {
+      if (actual === ficha && codigo === actual?.codigo)
+        avisoCreditos.textContent =
+          "No se ha podido consultar el ISBN. Vuelve a intentarlo.";
+    } finally {
+      botonCreditos.disabled = false;
+    }
+  };
   function pintar() {
     const datos = actual || {};
     const {
@@ -132,7 +266,7 @@ export function crearComics(elegir) {
       fuente,
       creditos = [],
     } = datos;
-    const ref = porCodigoComic(codigo);
+    const ref = porCodigoComic(codigo) || porReferenciaComic(datos.referencia);
     $("editorialComic").textContent = editorial || "Ficha del cómic";
     $("detalleComic").textContent = [
       formato,
@@ -158,6 +292,8 @@ export function crearComics(elegir) {
     }
     $("desvincularComic").hidden = !actual;
     $("equipoComic").hidden = !creditos.length;
+    avisoCreditos.hidden = true;
+    botonCreditos.hidden = !!creditos.length || !/^97[89]\d{10}$/.test(codigo);
     $("creditosComic").replaceChildren();
     $("quitarCreditos").replaceChildren();
     for (const [i, [nombre, rol]] of creditos.entries()) {
@@ -169,7 +305,15 @@ export function crearComics(elegir) {
       const t = crear("span", nombre);
       t.append(crear("small", rol));
       b.append(t);
-      $("creditosComic").append(b);
+      const fila = crear("div", "");
+      const etiqueta = crear("label", "Ya la tengo");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.setAttribute("aria-label", "Ya tengo la firma de " + nombre);
+      check.onchange = () => elegirFirma(nombre, check.checked);
+      etiqueta.prepend(check);
+      fila.append(b, etiqueta);
+      $("creditosComic").append(fila);
       $("quitarCreditos").append(
         boton("−  " + nombre + " · " + rol, () => {
           actual.creditos.splice(i, 1);
@@ -199,9 +343,9 @@ export function crearComics(elegir) {
         ? ""
         : "Revisa las cifras del código.",
     );
-    if (codigo !== actual.codigo) {
+    if (codigo !== (actual.codigo || "")) {
       actual.codigo = codigo;
-      actual.google = actual.libro = actual.cubierta = "";
+      actual.referencia = actual.google = actual.libro = actual.cubierta = "";
       actual.fecha = actual.paginas = actual.formato = actual.fuente = "";
     }
     pintar();
@@ -227,8 +371,12 @@ export function crearComics(elegir) {
   };
   function resultados(opciones, aviso) {
     lista.replaceChildren();
-    mensaje.textContent = aviso;
-    for (const f of opciones) {
+    mensaje.textContent =
+      aviso +
+      (opciones.length > 50
+        ? " Se muestran las primeras 50 fichas. Afina la búsqueda o usa Ver imágenes."
+        : "");
+    for (const f of opciones.slice(0, 50)) {
       const b = boton("", () => {
         if (!$("guardar").disabled) elegir(f);
       });
@@ -255,7 +403,8 @@ export function crearComics(elegir) {
     panel.scrollIntoView({ block: "nearest" });
   }
   function grapa(r) {
-    const conservar = actual?.codigo || actual?.creditos?.length;
+    const conservar =
+      actual?.codigo || actual?.referencia || actual?.creditos?.length;
     if (!conservar) cargar(r);
     ofrecer(
       r.opciones || [],

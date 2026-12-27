@@ -3,8 +3,8 @@ import { cargarSWU } from "./swu.mjs?v=23";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=39";
-import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=39";
-import { imagenComic, claveComic } from "./comics.mjs?v=40";
+import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=41";
+import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=41";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -233,7 +233,11 @@ export function crearGaleria({
     revisionLote = false;
   function actualizarLote() {
     modo.setAttribute("aria-pressed", String(varios));
-    modo.textContent = varios ? "Cancelar selección" : "Seleccionar varios";
+    modo.textContent = varios
+      ? seleccion.size
+        ? "Cancelar selección"
+        : "Elegir solo uno"
+      : "Seleccionar varios";
     $("pieComics").hidden = !varios;
     todos.hidden = true;
     if (!varios) return;
@@ -243,9 +247,14 @@ export function crearGaleria({
     revisar.textContent = revisionLote
       ? "Volver a resultados"
       : "Ver selección";
-    guardar.textContent =
-      n === 1 ? "Añadir 1 cómic" : "Añadir " + n + " cómics";
-    $("avisoLote").textContent = "Se guardarán sin firma y sin evento.";
+    guardar.textContent = !n
+      ? "Añadir cómics"
+      : n === 1
+        ? "Añadir 1 cómic"
+        : "Añadir " + n + " cómics";
+    $("avisoLote").textContent = n
+      ? "Se guardarán sin firma y sin evento."
+      : "Marca una o varias portadas para añadirlas.";
     const libres = visibles.filter((f) => !tengo(f));
     const faltan = libres.filter((f) => !seleccion.has(claveComic(f)));
     todos.hidden = revisionLote || !libres.length;
@@ -303,8 +312,9 @@ export function crearGaleria({
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
     img.onerror = () => img.replaceWith(hueco);
+    if (tipo === "comic") respaldoComic(img, f);
     img.src = f.foto;
-    respaldo(img);
+    if (tipo !== "comic") respaldo(img);
     contenedor.replaceChildren(img);
   }
   function agregar(f) {
@@ -491,7 +501,8 @@ export function crearGaleria({
   return (key, q) => {
     tipo = key;
     seleccion.clear();
-    varios = revisionLote = false;
+    varios = key === "comic" && permiteLote();
+    revisionLote = false;
     parar();
     actualizarLote();
     $("modoComics").hidden = key !== "comic" || !permiteLote();

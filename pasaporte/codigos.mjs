@@ -1,4 +1,5 @@
-import fichas from "./fichas-comic.mjs?v=37";
+import catalogo from "./catalogo-es.mjs?v=41";
+import verificadas from "./fichas-comic.mjs?v=37";
 import { normal } from "./coincidencias.mjs";
 import { fichaFunko } from "./fichas-funko.mjs";
 // Canoniza UPC-A como EAN-13, conservando ceros iniciales.
@@ -106,55 +107,167 @@ async function consultarLibro(url, signal) {
     signal?.removeEventListener("abort", cancelar);
   }
 }
+// Conserva las fichas revisadas a mano cuando el índice editorial repite una edición.
+const fichas = [...verificadas];
+const codigos = new Map(fichas.map((f) => [f.codigo, f]));
+const porRef = new Map();
+const urls = new Set(fichas.map((f) => f.url));
+for (const [
+  referencia,
+  codigo,
+  titulo,
+  editorial,
+  obra,
+  fecha,
+  formato,
+  creditos,
+  imagen,
+  ruta,
+  paginas,
+] of catalogo) {
+  if (codigo && codigos.has(codigo)) continue;
+  const planeta = referencia.startsWith("p"),
+    mil = referencia.startsWith("m");
+  const url = planeta
+    ? "https://www.planetadelibros.com/libro-" +
+      ruta +
+      "/" +
+      referencia.slice(1)
+    : mil
+      ? "https://www.milcomics.com/" + ruta
+      : ruta;
+  if (urls.has(url)) continue;
+  const portada = !imagen
+    ? ""
+    : planeta && imagen.startsWith("/")
+      ? "https://proassetspdlcom.cdnstatics2.com" + imagen
+      : mil
+        ? "https://www.milcomics.com/" + imagen
+        : imagen;
+  const f = {
+    referencia,
+    codigo,
+    titulo,
+    editorial,
+    obra,
+    fecha,
+    formato,
+    creditos,
+    portada,
+    url,
+    paginas,
+    fuente: mil ? "MilCómics" : editorial,
+  };
+  fichas.push(f);
+  porRef.set(referencia, f);
+  if (codigo) codigos.set(codigo, f);
+}
 export const porCodigoComic = (codigo) =>
-  fichas.find((f) => f.codigo === codigo);
+  codigo ? codigos.get(codigo) : undefined;
+export const porReferenciaComic = (ref) => porRef.get(ref);
 const terminos = (t) =>
   normal(t)
     .replace(/\b0+(?=\d)/g, "")
     .split(" ")
     .filter((t) => t && !["n", "nº", "vol"].includes(t));
+let indice;
+function indiceTitulos() {
+  return (indice ??= fichas.map((f) => {
+    const titulo = terminos(f.titulo);
+    const palabras = [
+      ...titulo,
+      ...terminos(
+        [f.obra, f.editorial, f.formato, ...f.creditos.map((c) => c[0])].join(
+          " ",
+        ),
+      ),
+    ];
+    return { f, titulo, palabras };
+  }));
+}
 export function buscarLocal(texto) {
-  const tokens = terminos(texto);
+  const id = normalizarCodigo(texto, "comic");
+  if (id) {
+    const exacta = porCodigoComic(id);
+    return exacta
+      ? [exacta]
+      : id.length === 13 && id.startsWith("977")
+        ? fichas.filter((f) => f.codigo.startsWith(id))
+        : [];
+  }
+  const tokens = terminos(texto).map((t) =>
+    t === "novelas" ? "novela" : t === "grapas" ? "grapa" : t,
+  );
   if (!tokens.length) return [];
-  return fichas.filter((f) => {
-    const titulo = terminos(f.titulo),
-      resto = terminos(
-        [f.editorial, f.formato, ...f.creditos.map((c) => c[0])].join(" "),
-      );
-    return tokens.every((t) =>
-      /^\d+$/.test(t)
-        ? titulo.includes(t)
-        : [...titulo, ...resto].some((p) => p.startsWith(t)),
-    );
-  });
+  const resultados = [];
+  for (const { f, titulo, palabras } of indiceTitulos()) {
+    if (
+      !tokens.every((t) =>
+        /^\d+$/.test(t)
+          ? titulo.includes(t)
+          : palabras.some((p) => p.startsWith(t)),
+      )
+    )
+      continue;
+    const enTitulo = tokens.every((t) => titulo.includes(t));
+    const empieza = tokens.every((t, i) => titulo[i] === t);
+    // Las ediciones con el nombre buscado preceden a cruces y secuelas.
+    const rango =
+      (enTitulo ? 4 : 0) +
+      (empieza ? 2 : 0) +
+      (titulo.length === tokens.length ? 1 : 0) -
+      (titulo.includes("ii") && !tokens.includes("ii") ? 3 : 0);
+    resultados.push({ f, rango });
+  }
+  return resultados.sort((a, b) => b.rango - a.rango).map((x) => x.f);
 }
 // Los apellidos orientan la búsqueda. Nunca deciden por sí solos la edición.
 export function porPortada(lineas) {
   const palabras = new Set(
     lineas.filter((l) => l.confidence >= 40).flatMap((l) => terminos(l.text)),
   );
-  const candidatos = fichas
-    .map((f) => {
+  const candidatos = indiceTitulos()
+    .map(({ f, titulo }) => {
       const nombres = new Set(
         f.creditos.map(([n]) => normal(n).split(" ").at(-1)),
       );
       const aciertos = [...nombres].filter(
         (n) => n.length >= 4 && palabras.has(n),
       ).length;
-      const pistas = terminos(f.titulo.split("#")[0]).filter(
+      const pistas = titulo.filter(
         (t) =>
           t.length >= 4 &&
-          !["star", "wars", "doctor", "doctora", "cover", "variant"].includes(
-            t,
-          ),
+          ![
+            "star",
+            "wars",
+            "doctor",
+            "doctora",
+            "cover",
+            "variant",
+            "marvel",
+            "comic",
+            "comics",
+            "planeta",
+            "grapa",
+            "especial",
+            "edicion",
+            "historia",
+            "super",
+            "panini",
+            "novela",
+            "volumen",
+          ].includes(t),
       );
       const coincide = pistas.some((t) => palabras.has(t) && t.length >= 5);
-      return { f, aciertos, coincide };
+      const afinidad = pistas.filter((t) => palabras.has(t)).length;
+      return { f, aciertos, coincide, afinidad };
     })
     .filter((c) => c.aciertos >= 2 || c.coincide)
     .sort(
       (a, b) =>
-        b.aciertos - a.aciertos || Number(b.coincide) - Number(a.coincide),
+        b.aciertos - a.aciertos ||
+        b.afinidad - a.afinidad ||
+        Number(b.coincide) - Number(a.coincide),
     );
   return candidatos.map((c) => c.f);
 }
@@ -229,7 +342,7 @@ function google(q, max = 1) {
     "))"
   );
 }
-async function buscarLibro(codigo, signal) {
+async function buscarLibro(codigo, signal, exigirISBN = false) {
   let caidos = 0,
     parcial = null;
   const clave = "ISBN:" + codigo;
@@ -253,7 +366,8 @@ async function buscarLibro(codigo, signal) {
     const v = datos.items?.[0]?.volumeInfo;
     if (
       v?.title &&
-      (!v.industryIdentifiers?.length || identificador(v) === codigo)
+      ((!exigirISBN && !v.industryIdentifiers?.length) ||
+        identificador(v) === codigo)
     ) {
       const libro = fichaLibro(
         { ...v, google: datos.items[0].id },
@@ -277,6 +391,10 @@ async function buscarLibro(codigo, signal) {
   }
   if (caidos === 2) throw Error();
   return parcial;
+}
+export async function consultarCreditos(codigo, signal) {
+  if (!/^97[89]\d{10}$/.test(codigo) || !ean(codigo)) return null;
+  return buscarLibro(codigo, signal, true);
 }
 // Solo una búsqueda explícita envía texto. El reconocimiento de portada es local.
 export async function buscarLibros(q, signal) {
@@ -323,7 +441,26 @@ export async function buscarLibros(q, signal) {
       "Open Library",
     );
   }
-  return [...resultados.values()];
+  const opciones = [...resultados.values()];
+  // Cuando ya hay cómics con ese título, evita mezclar homónimos de otros géneros.
+  const locales = buscarLocal(q);
+  if (locales.length) {
+    const editoriales = new Set(
+      locales.map((f) => normal(f.editorial)).filter(Boolean),
+    );
+    const autores = new Set(
+      locales.flatMap((f) => f.creditos.map(([n]) => normal(n))),
+    );
+    return opciones.filter(
+      (f) =>
+        editoriales.has(normal(f.editorial)) ||
+        f.creditos.some(([nombre]) => autores.has(normal(nombre))) ||
+        /\b(marvel|dc|dark horse|panini|comic[s]?|manga|image comics|idw|norma editorial|yermo|star wars|graphic novel)\b/.test(
+          normal([f.titulo, f.editorial].join(" ")),
+        ),
+    );
+  }
+  return opciones;
 }
 export function codigoComicEnTexto(lineas) {
   const hallados = new Set();

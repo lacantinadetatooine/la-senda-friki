@@ -2115,3 +2115,11 @@ progress::-webkit-progress-value {
 #pieComics .fila {margin:0}
 #pieComics button {flex:1;padding:10px 6px;font-size:13px}
 #pieComics button:disabled {cursor:default}
+#opcionBarras summary {font-size:14px;color:var(--accent);padding-block:8px;cursor:pointer}
+#creditosComic > div {display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-block:5px}
+#creditosComic button {min-width:0;flex:1;padding:8px;gap:4px}
+#creditosComic button:disabled {opacity:1;color:inherit;cursor:default}
+#creditosComic button:disabled::after {content:none}
+#creditosComic label {display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;font-weight:600;cursor:pointer;margin:0}
+#creditosComic input[type=checkbox] {margin:0;width:19px;height:19px;accent-color:var(--accent)}
+#creditosComic label:has(:checked) {color:var(--accent)}
