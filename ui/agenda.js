@@ -461,11 +461,19 @@ function iniciarAgenda() {
     });
     agenda();
   };
+  const movil = matchMedia("(max-width: 820px)");
+  function elegirVista(cuadricula) {
+    $("contenedorEventos").classList.toggle("grid", cuadricula);
+    $("btnVistaGrid").setAttribute("aria-pressed", cuadricula);
+    $("btnVistaLista").setAttribute("aria-pressed", !cuadricula);
+  }
+  const vistaInicial = () => elegirVista(movil.matches);
+  vistaInicial();
+  movil.addEventListener("change", vistaInicial);
   for (const id of ["btnVistaGrid", "btnVistaLista"])
     $(id).onclick = () => {
-      $("contenedorEventos").classList.toggle("grid", id === "btnVistaGrid");
-      for (const b of document.querySelectorAll(".switch button"))
-        b.setAttribute("aria-pressed", b.id === id);
+      movil.removeEventListener("change", vistaInicial);
+      elegirVista(id === "btnVistaGrid");
     };
   $("btnResetFiltros").onclick = () => {
     if (fallo) {
