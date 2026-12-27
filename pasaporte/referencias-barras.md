@@ -22,3 +22,11 @@ Para grapas se normaliza el UPC-A con un cero inicial y se conserva el suplement
 ## Cajas Funko
 
 Además del UPC, se aceptan cinco cifras de la referencia «Item No.» impresa en la base. El escáner intenta leer esa referencia en las imágenes importadas si faltan las barras. Se descartan números sueltos, lecturas contradictorias y códigos de barras con dígito de control inválido. El número de colección frontal solo se usa con indicios de personaje o serie. Las fichas verificadas en embalajes se guardan por separado en `fichas-funko.mjs`, para que la actualización del índice de la tienda conserve los artículos ausentes. No incluyen fotografías de usuarios.
+
+## Galería por nombre
+
+La consulta del Pasaporte usa índices locales de nombres. Carga las imágenes de los distribuidores sin guardar copias en el repositorio. Para Magic consulta Scryfall por edición y número. En Pokémon consulta el detalle en TCGdex al seleccionar. Si la carta tiene varios acabados con el mismo dibujo se preselecciona el normal cuando existe y se puede cambiar en las variantes de la ficha. Para los cómics el botón «Buscar en internet» comparte el texto de la consulta con Open Library y Google Books. Los tomos y grapas de Marvel con referencia verificada usan las portadas de Penguin Random House.
+
+- Regenerar el índice de nombres en inglés y rutas de imagen con `python scripts/indice_pokemon.py` a partir de [TCGdex](https://api.tcgdex.net/v2/en/cards).
+- Actualizar los enlaces y miniaturas de la [tienda Funko](https://funko.com/fandoms/) con `python scripts/imagenes_funko.py`. Se mantienen referencias anteriores, incluso si han salido de la tienda. Para completar números de caja y fichas del archivo usar, por ejemplo, `python scripts/fichas_funko.py sandtrooper jabba-the-hutt`. Los nombres sin fotografía siguen disponibles desde funko.json.
+- La migración 202612270002 añade la referencia de cinco cifras a la pieza privada. Es independiente del número de caja. La foto propia, si existe, tiene prioridad en la colección de Funkos.

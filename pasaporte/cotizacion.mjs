@@ -3,7 +3,7 @@ import { normal } from "./coincidencias.mjs";
 import { autor, juego, varianteCarta } from "./coleccion.mjs?v=30";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic } from "./magic.mjs?v=36";
-import { resolverFicha } from "./mercado.mjs?v=31";
+import { resolverFicha } from "./mercado.mjs?v=39";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
 const indices = new WeakMap();

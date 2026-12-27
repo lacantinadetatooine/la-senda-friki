@@ -1,6 +1,6 @@
 import { rareza } from "./coleccion.mjs?v=30";
 import { cargarSWU, versionesSWU } from "./swu.mjs?v=23";
-import { desdeReferencia } from "./mercado.mjs?v=31";
+import { desdeReferencia } from "./mercado.mjs?v=39";
 import { nombreVersion } from "./versiones.mjs?v=31";
 
 const acabados = new Map([

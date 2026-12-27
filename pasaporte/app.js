@@ -1,4 +1,5 @@
-import { crearComics, portadaComic } from "./comics.mjs?v=38";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=39";
+import { crearComics, portadaComic } from "./comics.mjs?v=39";
 import {
   indiceCarta,
   coincideCarta,
@@ -9,7 +10,7 @@ import {
   nuevasVariantes,
   rotuloVariante,
   datosVariante,
-} from "./variantes.mjs?v=35";
+} from "./variantes.mjs?v=39";
 import {
   familia,
   compararVersiones,
@@ -17,7 +18,7 @@ import {
   nombreVersion,
   edicionDe,
 } from "./versiones.mjs?v=31";
-import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=36";
+import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=39";
 import {
   juego,
   varianteCarta,
@@ -38,9 +39,9 @@ import {
   valorColeccion,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=31";
+} from "./mercado.mjs?v=39";
 import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=31";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=39";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=36";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=29";
 import {
@@ -57,7 +58,7 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=38";
+} from "./codigos.mjs?v=39";
 import { crearEscaner } from "./escaner.mjs?v=38";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
@@ -1000,6 +1001,14 @@ function pintar() {
       poster.classList.toggle("formato-carta", p.tipo === "carta");
       poster.classList.toggle("formato-funko", p.tipo === "funko");
       poster.append(icon(clases[p.tipo][1]));
+      if (p.tipo === "funko" && p.funko && !p.conFoto) {
+        leerFigura(p.funko).then((f) => {
+          if (!f || !poster.isConnected) return;
+          const img = imagenOficial(f);
+          img.onerror = () => poster.replaceChildren(icon("box"));
+          poster.replaceChildren(img);
+        });
+      }
       if (p.tipo === "comic") {
         poster.classList.add("formato-comic");
         if (!p.conFoto) {
@@ -1215,7 +1224,7 @@ const sugeridos = new Set();
 let oficial = null,
   referenciaSWU = null,
   referenciaMercado = null;
-const selector = selectorSWU({
+const accionesCarta = {
   actual: () => oficial,
   enColeccion: (f) => piezas.some((p) => (p.swu || p.mercado) === f.ref),
   titulo: () => campo("pieza", "titulo").value.trim(),
@@ -1226,8 +1235,10 @@ const selector = selectorSWU({
       return;
     }
     tipoManual = true;
-    fotoNueva = null;
-    originalFoto = null;
+    if (!edicion && !hayAutografo()) {
+      fotoNueva = null;
+      originalFoto = null;
+    }
     borrarSugerencias();
     for (const [k, v] of Object.entries({
       titulo: f.titulo,
@@ -1241,7 +1252,8 @@ const selector = selectorSWU({
     campo("pieza", "rareza").value = rareza(f.rareza);
     mostrarOficial(f);
   },
-});
+};
+const selector = selectorSWU(accionesCarta);
 let opcionesFicha = [];
 function aplicarVariante(f) {
   if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
@@ -2381,7 +2393,96 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
   }
 });
 $("escanear").onclick = () => abrirEscaner(tipo);
+let refFigura = null;
+function ponerFigura(f) {
+  refFigura = f?.ref || null;
+  show("fichaFunko", !!refFigura);
+  const img = $("imagenFunko");
+  img.removeAttribute("src");
+  show("origenFunko", !!f?.enlace);
+  show("imagenFunko", !!f?.foto);
+  if (!f) return;
+  txt("referenciaFunko", "Funko · Ref. " + f.ref);
+  if (f.enlace) $("origenFunko").href = f.enlace;
+  if (f.foto) {
+    img.onerror = () => show("imagenFunko", false);
+    img.src = f.foto;
+  }
+}
+$("quitarFunko").onclick = () => ponerFigura(null);
+const galeria = crearGaleria({
+  respaldo: respaldoOP,
+  tengo: (f) =>
+    piezas.some(
+      (p) =>
+        p.tipo === tipo &&
+        (tipo === "comic"
+          ? f.codigo && p.comic?.codigo === f.codigo
+          : f.ref && (p.funko || p.swu || p.mercado) === f.ref),
+    ),
+  usar(key, f) {
+    if (tipo !== key || !$("editor").open || ocupado || leyendo) return;
+    tipoManual = true;
+    if (tipo === "comic") {
+      ponerComic(f, true);
+    } else if (tipo === "funko") {
+      limpiarBarras();
+      borrarSugerencias();
+      ponerFigura(f);
+      campo("pieza", "titulo").value = f.titulo.slice(0, 100);
+      obraPieza.value =
+        f.obra ||
+        extraer(
+          [{ text: f.titulo, confidence: 100, alto: 1, y: 0 }],
+          [],
+          "funko",
+        ).obra ||
+        "";
+      txt(
+        "estadoFoto",
+        f.foto
+          ? "Figura vinculada. Si añades una foto propia, se mostrará en tu colección."
+          : "Referencia sin imagen. Puedes añadir tu propia foto.",
+      );
+      $("fichaFunko").scrollIntoView({ block: "center" });
+    } else {
+      selector.cerrar();
+      if (f.ref) accionesCarta.seleccionar(f);
+      else {
+        previsualizar(null);
+        for (const n of ["titulo", "obra", "autor", "rareza"])
+          campo("pieza", n).value = "";
+        completar({ ...f, tipo: "carta", catalogo: true });
+      }
+      $("pieza").querySelector(".fotos").scrollIntoView({ block: "center" });
+    }
+  },
+});
+$("abrirGaleria").onclick = () => {
+  if (leyendo || ocupado) return;
+  const nombre = campo("pieza", "titulo").value.trim();
+  galeria(
+    tipo,
+    $("nombreGaleria").value.trim() ||
+      (!provisionalAnterior(nombre) ? nombre : ""),
+  );
+};
+$("nombreGaleria").onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    $("abrirGaleria").click();
+  }
+};
 function categoria(key) {
+  $("nombreGaleria").placeholder = {
+    comic: "Doctora Aphra",
+    funko: "Darth Vader",
+    carta: "Poggle el Menor",
+  }[key];
+  if (key !== tipo) {
+    $("nombreGaleria").value = "";
+    ponerFigura(null);
+  }
   if (key !== tipo) {
     comics.cargar(null);
     reiniciarVariantes();
@@ -2500,6 +2601,11 @@ async function abrir(p = null, sugerencia = null) {
   sel.value = sugerencia?.evento.id || p?.evento || "";
   if (sugerencia) campo("pieza", "firma").value = sugerencia.persona.nombre;
   comics.cargar(p?.comic);
+  ponerFigura(p?.funko ? { ref: p.funko } : null);
+  if (p?.funko)
+    leerFigura(p.funko).then((f) => {
+      if (f && id === editorId && refFigura === p.funko) ponerFigura(f);
+    });
   previsualizar(null);
   txt("estadoFoto", ayudaFoto);
   $("guardar").disabled = false;
@@ -2646,6 +2752,7 @@ $("urlSWU").addEventListener("input", () => {
 });
 function bloquearFoto(valor) {
   leyendo = valor;
+  $("abrirGaleria").disabled = valor;
   $("urlSWU").disabled = valor;
   show("buscarCarta", !valor && tipo === "carta");
   for (const key of controlesFoto) $(key).disabled = valor;
@@ -2718,6 +2825,7 @@ $("pieza").onsubmit = (e) => {
     const pieza = {
       tipo,
       id: edicion?.id,
+      funko: tipo === "funko" ? refFigura : null,
       comic: tipo === "comic" ? comics.datos() : null,
       variante:
         tipo === "carta" ? campo("pieza", "variante").value || "normal" : null,
@@ -2913,6 +3021,7 @@ for (const d of document.querySelectorAll(
     if (d.id === "editor") {
       $("visor").close();
       $("lectorBarras").close();
+      $("galeria").close();
       comics.cerrar();
       editorId++;
       pararLectura();

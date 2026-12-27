@@ -5,7 +5,7 @@ import {
   porCodigoComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=38";
+} from "./codigos.mjs?v=39";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -19,13 +19,30 @@ function boton(txt, fn) {
   b.onclick = fn;
   return b;
 }
-export function portadaComic(f) {
-  const src =
-    porCodigoComic(f?.codigo)?.portada ||
-    (/^\d{1,12}$/.test(f?.cubierta) &&
+export function imagenComic(f) {
+  const local = porCodigoComic(f?.codigo);
+  if (local?.portada) return local.portada;
+  if (local?.editorial === "Marvel")
+    return (
+      "https://images.penguinrandomhouse.com/cover/700jpg/" +
+      local.codigo.replace(/^0/, "")
+    );
+  if (/^\d{1,12}$/.test(f?.cubierta))
+    return (
       "https://covers.openlibrary.org/b/id/" +
-        f.cubierta +
-        "-M.jpg?default=false");
+      f.cubierta +
+      "-M.jpg?default=false"
+    );
+  if (/^[A-Za-z0-9_-]{5,32}$/.test(f?.google || ""))
+    return (
+      "https://books.google.com/books/content?id=" +
+      f.google +
+      "&printsec=frontcover&img=1&zoom=1"
+    );
+  return "";
+}
+export function portadaComic(f) {
+  const src = imagenComic(f);
   if (!src) return null;
   const img = new Image();
   img.alt = "";
@@ -134,6 +151,7 @@ export function crearComics(elegir) {
       ? {
           codigo: f.codigo || "",
           cubierta: f.cubierta || "",
+          google: f.google || "",
           libro: f.libro || "",
           editorial: f.editorial || "",
           fecha: f.fecha || "",
@@ -169,7 +187,7 @@ export function crearComics(elegir) {
     );
     if (codigo !== actual.codigo) {
       actual.codigo = codigo;
-      actual.libro = actual.cubierta = "";
+      actual.google = actual.libro = actual.cubierta = "";
       actual.fecha = actual.paginas = actual.formato = actual.fuente = "";
     }
     pintar();

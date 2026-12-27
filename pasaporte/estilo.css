@@ -2054,3 +2054,42 @@ progress::-webkit-progress-value {
 .tarjeta .poster.formato-comic img {object-fit:contain}
 
 #foto:not([hidden]) + #vistaComic {display:none}
+
+/* Búsqueda visual de una pieza, independiente de las fotos del usuario. */
+#busquedaVisual, #repetirGaleria { min-width:0 }
+#busquedaVisual .primario { padding-inline:13px }
+#galeria { max-width:860px; padding:clamp(15px,3vw,26px); scroll-padding:12px }
+#galeria [hidden], #fichaFunko [hidden] {display:none}
+#galeria .fila { justify-content:space-between; margin-bottom:12px }
+#galeria h2 { font-size:clamp(20px,4vw,25px) }
+#galeria [data-close] { width:44px }
+#estadoGaleria { margin:12px 0; overflow-wrap:anywhere }
+#mosaico { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+#mosaico button {
+  border-radius:16px; padding:8px; flex-direction:column; align-items:stretch;
+  justify-content:flex-start; text-align:left; overflow-wrap:anywhere; gap:5px;
+  line-height:1.35; background:var(--bg)
+}
+#mosaico button:is(:hover,:focus-visible) { border-color:var(--accent); background:var(--muted) }
+#mosaico b { font-size:12px; color:var(--accent) }
+#mosaico small { color:var(--dim); font-size:12px; font-weight:500 }
+.miniGaleria {
+  aspect-ratio:5/7; width:100%; display:grid; place-items:center;
+  position:relative; border-radius:10px; background:var(--muted);
+  font-size:13px; color:var(--dim); text-align:center
+}
+.miniGaleria img { position:absolute; width:100%; height:100%; object-fit:contain; border-radius:9px }
+#galeria[data-tipo="funko"] .miniGaleria {aspect-ratio:1}
+#galeria[data-tipo="funko"] .miniGaleria:has(img), #imagenFunko {background:#fafafa}
+.avisoGuardada {position:absolute; bottom:4px; background:#0b0f1be8; color:white; padding:4px 8px; border-radius:12px; font-size:11px}
+#masGaleria, #redGaleria { width:100%; margin-top:12px; text-align:center }
+#fichaFunko { display:flex; gap:12px; align-items:center; font-size:14px }
+#imagenFunko { width:38%; border-radius:12px }
+#fichaFunko a { color:var(--accent); margin-top:8px; justify-content:start }
+#fichaFunko button { padding:6px 0 }
+@media (max-width:740px) { #mosaico { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media (max-width:540px) {
+  #mosaico { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  #mosaico button { font-size:13px }
+  #galeria { max-height:96dvh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) }
+}
