@@ -1,4 +1,9 @@
 import {
+  indiceCarta,
+  coincideCarta,
+  ordenarPortadas,
+} from "./buscador.mjs?v=34";
+import {
   variantesDe,
   nuevasVariantes,
   rotuloVariante,
@@ -25,7 +30,7 @@ import {
   mismaCarta,
   duplicada,
   anteriores,
-} from "./coleccion.mjs?v=30";
+} from "./coleccion.mjs?v=34";
 import {
   cargarPrecios,
   precioSWU,
@@ -171,7 +176,9 @@ function limpiar() {
   piezas = [];
   observador?.disconnect();
   for (const id of ["juego", "autor"]) $(id).replaceChildren();
-  $("orden").value = $("versionCarta").value = "";
+  $("orden").value = "precio-desc";
+  $("buscarMisCartas").value = $("versionCarta").value = "";
+  buscarEnLista = () => {};
   cerrarFirmas();
   edicion = null;
   fotoNueva = undefined;
@@ -562,8 +569,9 @@ function filtrosColeccion() {
   const cartas = piezas.filter((p) => p.tipo === "carta");
   const visible = (!filtro || filtro === "carta") && cartas.length;
   show("filtrosCartas", visible);
+  if (!visible) $("buscarMisCartas").value = "";
   const juegos = new Map(cartas.map((p) => [juego(p), juego(p)]));
-  opcionesFiltro("juego", "Todas las colecciones", juegos);
+  opcionesFiltro("juego", "Todas", juegos);
   const coleccion = visible ? $("juego").value : "";
   const autores = cartas
     .filter((p) => juego(p) === coleccion && autor(p))
@@ -571,7 +579,7 @@ function filtrosColeccion() {
     .sort((a, b) => a.localeCompare(b, "es"));
   opcionesFiltro(
     "autor",
-    coleccion ? "Todos los autores" : "Elige colección",
+    coleccion ? "Todos" : "Elige colección",
     new Map(autores.map((a) => [normal(a), a])),
   );
   $("autor").disabled = !autores.length;
@@ -769,6 +777,7 @@ function agruparEjemplar(pilas, item) {
   const grupo = pilas.get(clave);
   const anterior = grupo[0];
   grupo.push(item);
+  item.grupo = grupo;
   grupo.sort(compararVersiones);
   const principal = grupo[0];
   if (anterior) {
@@ -822,6 +831,67 @@ function agruparEjemplar(pilas, item) {
       : "Ver " + versiones + " versiones";
   if (grupoAbierto === grupo && $("misVersiones").open) desplegar(grupo);
 }
+// Buscar en la vista ya cargada, sin volver a pedir precios ni fotos al escribir.
+let buscarEnLista = () => {};
+$("buscarMisCartas").oninput = () => buscarEnLista();
+$("limpiarBusqueda").onclick = () => {
+  $("buscarMisCartas").value = "";
+  buscarEnLista();
+  $("buscarMisCartas").focus();
+};
+function prepararBusqueda(bloques, v) {
+  let pendiente = false;
+  function filtrar() {
+    if (v !== version) return;
+    const texto = $("buscarMisCartas").value;
+    const consulta = normal(texto);
+    const terminos = consulta.split(" ");
+    let visibles = 0,
+      cargando = false;
+    for (const bloque of bloques) {
+      let cantidad = 0;
+      if (bloque.faltan) cargando = true;
+      for (const item of bloque.items) {
+        if (!item.nodo.isConnected) continue;
+        const grupo = item.grupo || [item];
+        const mostrar =
+          !consulta ||
+          grupo.some((carta) => {
+            carta.indice ??= indiceCarta(carta);
+            return coincideCarta(carta.indice, terminos);
+          });
+        item.nodo.hidden = !mostrar;
+        if (mostrar) {
+          cantidad += grupo.length;
+          visibles++;
+        }
+      }
+      bloque.cabecera.hidden = !cantidad;
+      bloque.cabecera.querySelector("span").textContent = String(cantidad);
+    }
+    show("limpiarBusqueda", !!texto);
+    show("resultadoBusqueda", !!consulta && !!bloques.length);
+    if (consulta)
+      txt(
+        "resultadoBusqueda",
+        visibles
+          ? (visibles === 1 ? "1 resultado" : visibles + " resultados") +
+              " · El valor corresponde a la colección completa."
+          : cargando
+            ? "Buscando cartas…"
+            : "No hay cartas que coincidan. Prueba otro nombre o revisa los filtros.",
+      );
+  }
+  buscarEnLista = filtrar;
+  return () => {
+    if (pendiente || !$("buscarMisCartas").value) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      pendiente = false;
+      filtrar();
+    });
+  };
+}
 function pintar() {
   ultimaVista = Date.now();
   const v = ++version;
@@ -859,8 +929,16 @@ function pintar() {
   );
   const tareas = [],
     consultas = new Map();
+  const bloques = [];
+  const actualizarBusqueda = prepararBusqueda(bloques, v);
   for (const [nombre, filas] of grupos) {
     const cabecera = cabeceraGrupo(nombre, filas.length);
+    const bloque = {
+      cabecera,
+      items: [],
+      faltan: filas[0].tipo === "carta" ? filas.length : 0,
+    };
+    bloques.push(bloque);
     $("lista").append(cabecera);
     if (filas[0].tipo === "carta") {
       const todas = colecciones.get(nombre);
@@ -930,20 +1008,9 @@ function pintar() {
         titulo.append(parte);
       }
       datos.append(distintivo, firma, titulo);
-      if (
-        p.tipo === "carta" &&
-        (filtros.orden === "rareza" || filtros.orden === "manual")
-      )
+      if (p.tipo === "carta" && filtros.orden === "rareza")
         datos.append(
-          el(
-            "small",
-            filtros.orden === "rareza"
-              ? rareza(p.rareza) || "Sin rareza"
-              : p.posicion
-                ? "Posición " + p.posicion
-                : "Sin posición",
-            "dato-orden",
-          ),
+          el("small", rareza(p.rareza) || "Sin rareza", "dato-orden"),
         );
       if (
         cruces.some((r) => r.coincidencias.some((c) => c.pieza.id === p.id))
@@ -1020,15 +1087,37 @@ function pintar() {
             cargarFotos();
           });
       }
+      const item = { p, b, nodo: $("lista").lastElementChild, orden };
+      bloque.items.push(item);
       if (p.tipo === "carta") {
-        const nodo = $("lista").lastElementChild;
         consultas.get(p).then((resultado) => {
           if (v !== version) return;
-          agruparEjemplar(pilas, { p, b, nodo, orden, ...resultado });
+          Object.assign(item, resultado);
+          item.indice = null;
+          agruparEjemplar(pilas, item);
+          bloque.faltan--;
+          if (
+            !bloque.faltan &&
+            ["precio-asc", "precio-desc", "autor", "autor-za"].includes(
+              filtros.orden,
+            )
+          ) {
+            let previo = cabecera;
+            for (const portada of ordenarPortadas(
+              pilas.values(),
+              filtros.orden,
+            )) {
+              if (previo.nextElementSibling !== portada.nodo)
+                previo.after(portada.nodo);
+              previo = portada.nodo;
+            }
+          }
+          actualizarBusqueda();
         });
       }
     }
   }
+  buscarEnLista();
   if (piezas.length && !$("lista").children.length)
     $("lista").append(el("p", "No hay piezas con estos filtros."));
   let siguiente = 0;
@@ -2130,7 +2219,6 @@ function categoria(key) {
   show("datosCarta", key === "carta");
   for (const id of ["creditoCarta", "tipoFirma", "otraFirma"])
     show(id, key === "carta");
-  campo("pieza", "posicion").disabled = key !== "carta";
   show("porTitulo", key === "carta");
   show("leerTitulo", !oficial && key !== "funko" && !$("foto").hidden);
   if (key !== tipo) {
@@ -2190,14 +2278,13 @@ async function abrir(p = null, sugerencia = null) {
     campo("pieza", key).value = p?.[key] || "";
   campo("pieza", "variante").value = p?.variante || "normal";
   campo("pieza", "firmada").checked = !!p?.firmada;
-  $("datosCarta").open = $("orden").value === "manual";
+  $("datosCarta").open = false;
   campo("pieza", "autor").value = p?.autor || "";
   for (const k of ["rolFirma", "rolExtra", "firmaExtra"])
     campo("pieza", k).value = p?.[k] || "";
   campo("pieza", "conExtra").checked = !!p?.firmaExtra;
   actualizarFirmas();
   campo("pieza", "rareza").value = p?.rareza || "";
-  campo("pieza", "posicion").value = p?.posicion || "";
   const sel = campo("pieza", "evento");
   sel.replaceChildren(new Option("Sin evento asignado", ""));
   for (const ev of agenda) sel.add(new Option(ev.nombre, ev.id));
@@ -2456,10 +2543,6 @@ $("pieza").onsubmit = (e) => {
         tipo === "carta"
           ? rareza(campo("pieza", "rareza").value.trim()) || null
           : null,
-      posicion:
-        tipo === "carta"
-          ? Number(campo("pieza", "posicion").value) || null
-          : null,
     };
     for (const n of ["titulo", "obra", "firma", "evento"])
       pieza[n] = campo("pieza", n).value.trim();
@@ -2591,6 +2674,7 @@ $("pieza").onsubmit = (e) => {
       seccion = "mochila";
     $("editor").close();
     if (nueva) {
+      $("buscarMisCartas").value = "";
       filtro = "";
       $("estado").value = $("juego").value = $("versionCarta").value = "";
     }

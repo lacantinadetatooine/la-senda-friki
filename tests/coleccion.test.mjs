@@ -35,7 +35,6 @@ const y = {
   titulo: "A",
   variante: "normal",
   rareza: "L",
-  posicion: 1,
 };
 const piezas = [
   carta,
@@ -48,7 +47,7 @@ test("Mantiene grupos por fecha de alta y ordena dentro de cada juego", () => {
     secciones(piezas, {}).map(([k]) => k),
     ["Star Wars Unlimited", "One Piece", "Pokémon"],
   );
-  for (const orden of ["az", "manual", "rareza", "antiguas"])
+  for (const orden of ["az", "autor", "rareza", "antiguas"])
     assert.equal(secciones(piezas, { orden })[0][1][0], y);
   assert.equal(rareza("UC"), "Poco común");
   assert.equal(
