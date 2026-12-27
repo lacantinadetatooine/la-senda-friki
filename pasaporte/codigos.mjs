@@ -195,6 +195,11 @@ function fichaLibro(v, codigo, fuente) {
     titulo,
     fuente,
     libro: limitar(v.key || v.url).match(/\/books\/(OL\d+M)\b/)?.[1] || "",
+    ...(v.google &&
+    v.imageLinks?.thumbnail &&
+    /^[A-Za-z0-9_-]{5,32}$/.test(v.google)
+      ? { google: v.google }
+      : {}),
     cubierta: limitar(
       v.cover_i || v.cover?.medium?.match(/\/id\/(\d+)-/)?.[1],
       15,
@@ -250,7 +255,11 @@ async function buscarLibro(codigo, signal) {
       v?.title &&
       (!v.industryIdentifiers?.length || identificador(v) === codigo)
     ) {
-      const libro = fichaLibro(v, codigo, "Google Books");
+      const libro = fichaLibro(
+        { ...v, google: datos.items[0].id },
+        codigo,
+        "Google Books",
+      );
       if (!parcial) return libro;
       if (identificador(v) === codigo && libro?.creditos.length)
         return {
@@ -292,7 +301,8 @@ export async function buscarLibros(q, signal) {
     if (!resultados.has(key)) resultados.set(key, f);
   }
   for (const i of servicios[0].value?.items || [])
-    if (i.volumeInfo) agregar(i.volumeInfo, "Google Books");
+    if (i.volumeInfo)
+      agregar({ ...i.volumeInfo, google: i.id }, "Google Books");
   for (const obra of servicios[1].value?.docs || []) {
     const ed = obra.editions?.docs?.[0];
     agregar(

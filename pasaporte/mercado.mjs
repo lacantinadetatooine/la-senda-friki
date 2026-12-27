@@ -157,13 +157,21 @@ export function precioSWU(f, d) {
   const fila = d?.swu[f.ref];
   return fila ? mercadoTCG(...fila.slice(0, 3), d.fecha, d.cambio) : null;
 }
-function opcionesOP(d, id, artistas) {
+const porArtista = new WeakMap();
+export function opcionesOP(d, id, artistas) {
   const base = artistas?.op?.[id]?.[0];
-  const creditos = new Set(
-    Object.entries(artistas?.op || {})
-      .filter(([k]) => k.split("_")[0] === id)
-      .map(([, v]) => v[1]),
-  );
+  const op = artistas?.op || {};
+  if (!porArtista.has(op)) {
+    const indice = new Map();
+    for (const [k, fila] of Object.entries(op)) {
+      const clave = k.split("_")[0];
+      if (!indice.has(clave)) indice.set(clave, []);
+      indice.get(clave).push(fila[1]);
+    }
+    porArtista.set(op, indice);
+  }
+  const dibujos = porArtista.get(op).get(id) || [];
+  const creditos = new Set(dibujos);
   return (d.op[id] || []).map(
     ([pid, nombre, grupo, acabado, valor, rareza]) => {
       const precio = mercadoTCG(pid, acabado, valor, d.fecha, d.cambio);
@@ -176,6 +184,23 @@ function opcionesOP(d, id, artistas) {
         /\([^)]*\b(?:parallel|alt(?:ernate)?[ -]art|full art|pandaman art|wanted poster|box topper|gold stamped|TR|manga|anniversary|promo|special|champion|treasure|winner|premium|SP)\b/i.test(
           nombre,
         );
+      const deSerie =
+        codigoOP.test(id) &&
+        !id.includes("_") &&
+        serie.split(":")[0].replace(/([A-Z]+)-(\d+)/g, "$1$2") ===
+          id.split("-")[0];
+      let firma = creditos.size === 1 ? dibujos[0] || "" : "";
+      // El código de Bandai identifica la ilustración base. Solo existe
+      // correspondencia inequívoca de la paralela si hay una de cada.
+      if (deSerie && !especial) firma = op[id]?.[1] || firma;
+      else if (
+        deSerie &&
+        dibujos.length === 2 &&
+        d.op[id].length === 2 &&
+        d.op[id].every((x) => x[2] === grupo) &&
+        /\((?:TR|alternate art|parallel)\)/i.test(nombre)
+      )
+        firma = op[id + "_p1"]?.[1] || firma;
       return {
         ref: "op:" + pid + ":" + (acabado.toLowerCase() || "base"),
         juego: "One Piece",
@@ -186,13 +211,9 @@ function opcionesOP(d, id, artistas) {
         coleccion: serie,
         version: acabado || "Sin acabado",
         normal: !especial,
-        firma: creditos.size === 1 ? [...creditos][0] || "" : "",
+        firma,
         foto:
-          !especial &&
-          codigoOP.test(id) &&
-          !id.includes("_") &&
-          serie.split(":")[0].replace(/([A-Z]+)-(\d+)/g, "$1$2") ===
-            id.split("-")[0]
+          deSerie && !especial
             ? "https://en.onepiece-cardgame.com/images/cardlist/card/" +
               id +
               ".png"

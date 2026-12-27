@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=38" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=39" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=38"></script>
+    <script type="module" src="pasaporte/app.js?v=39"></script>
   </head>
   <body>
     <header class="topbar">
@@ -561,7 +561,7 @@
         <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
           conserva la foto de portada. Las referencias de Funko se consultan
-          localmente. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Para libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
+          localmente y las imágenes se solicitan a Funko. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Para libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
         </p>
         <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
@@ -676,6 +676,20 @@
       </div>
       <form id="pieza">
         <div class="tabs" id="categorias"></div>
+        <div id="busquedaVisual">
+          <label for="nombreGaleria">Buscar por nombre</label>
+          <div class="entradaSWU">
+            <input id="nombreGaleria" type="search" enterkeyhint="search" maxlength="100" autocomplete="off">
+            <button type="button" class="primario" id="abrirGaleria">Ver imágenes</button>
+          </div>
+        </div>
+        <div id="fichaFunko" hidden>
+          <img alt="" referrerpolicy="no-referrer" id="imagenFunko">
+          <div><strong id="referenciaFunko"></strong>
+            <a id="origenFunko" target="_blank" rel="noopener noreferrer">Ver en Funko ↗</a>
+            <button id="quitarFunko" type="button" class="enlace">Desvincular</button>
+          </div>
+        </div>
         <div id="bloqueBarras" hidden>
           <button type="button" id="escanear">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -930,6 +944,24 @@
           Eliminar pieza
         </button>
       </form>
+    </dialog>
+    <dialog id="galeria" aria-labelledby="titGaleria">
+      <div class="fila">
+        <h2 id="titGaleria">Elige tu pieza</h2>
+        <button data-close aria-label="Cerrar galería" autofocus>✕</button>
+      </div>
+      <form class="entradaSWU" id="repetirGaleria">
+        <input id="consultaGaleria" type="search" aria-label="Nombre o código" placeholder="Nombre o código" maxlength="100" autocomplete="off">
+        <button class="primario">Buscar</button>
+      </form>
+      <select id="filtroGaleria" aria-label="Filtrar por juego" hidden></select>
+      <p class="peque" role="status" id="estadoGaleria"></p>
+      <div id="mosaico"></div>
+      <button id="masGaleria" hidden>Ver más</button>
+      <div id="redGaleria" hidden>
+        <button class="enlace">Buscar en internet</button>
+        <p class="peque">Se enviará el texto a Open Library y Google Books.</p>
+      </div>
     </dialog>
     <dialog id="misVersiones" aria-labelledby="nombreVersiones">
       <div class="fila">
