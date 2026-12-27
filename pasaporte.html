@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://www.milcomics.com/ https://www.yermoediciones.com/wp-content/ https://covers.openlibrary.org/b/isbn/ https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=40" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=41" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=40"></script>
+    <script type="module" src="pasaporte/app.js?v=41"></script>
   </head>
   <body>
     <header class="topbar">
@@ -561,7 +561,7 @@
         <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
           conserva la foto de portada. Las referencias de Funko se consultan
-          localmente y las imágenes se solicitan a Funko. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Para libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
+          localmente y las imágenes se solicitan a Funko. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Al buscar créditos o consultar libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, MilCómics, Yermo, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
         </p>
         <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
@@ -691,6 +691,9 @@
           </div>
         </div>
         <div id="bloqueBarras" hidden>
+          <details id="opcionBarras" hidden>
+            <summary>Escanear ISBN o código de barras</summary>
+          </details>
           <button type="button" id="escanear">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8"/>
@@ -879,7 +882,9 @@
         <section id="fichaComic" hidden aria-label="Edición y equipo creativo">
           <div class="fila"><strong id="editorialComic">Edición</strong><a id="origenComic" target="_blank" rel="noopener noreferrer" hidden>Ver ficha</a></div>
           <p id="detalleComic" class="peque"></p>
-          <p id="equipoComic">Elige de quién quieres la firma</p>
+          <button type="button" class="enlace" id="buscarCreditos" hidden>Buscar créditos por ISBN</button>
+          <p class="peque" id="avisoCreditos" role="status" hidden></p>
+          <p id="equipoComic">Pulsa + para pedir una firma o marca las que ya tienes</p>
           <div id="creditosComic"></div>
           <details id="editarComic">
             <summary>Editar edición y créditos</summary>

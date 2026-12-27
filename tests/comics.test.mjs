@@ -193,3 +193,106 @@ test("Open Library necesita la clave de la obra y la de su edición para devolve
   assert.equal(edicion.cubierta, "2958479");
   assert.equal(edicion.libro, "OL12380676M");
 });
+test("El catálogo español distingue tomos y grapas por número y suplemento", async (t) => {
+  t.mock.method(globalThis, "fetch", () =>
+    assert.fail("La consulta debe ser local"),
+  );
+  const civil = buscarLocal("Civil War");
+  assert(
+    civil.length > 10 && civil.every((f) => f.editorial === "Panini Comics"),
+  );
+  const tomo = await buscarCodigo("9788411014274", "comic");
+  assert.match(tomo.titulo, /Civil War/);
+  assert(tomo.creditos.some(([n, r]) => n === "Mark Millar" && r === "Guion"));
+  const grapas = buscarLocal("Absolute Superman");
+  assert(grapas.length >= 22);
+  const uno = buscarLocal("Absolute Superman 1")[0];
+  assert.equal(uno.codigo, "977308128700400001");
+  assert.equal(uno.formato, "Grapa");
+  assert.equal(
+    (await buscarCodigo("9773081287004 00001", "comic")).titulo,
+    uno.titulo,
+  );
+  const serie = await buscarCodigo("9773081287004", "comic");
+  assert.deepEqual(serie.opciones, buscarLocal("9773081287004"));
+  assert(serie.opciones.length >= 22);
+});
+test("Novelas, grapas y editoriales españolas conservan la portada sin guardar URLs privadas", async () => {
+  const { imagenComic, datosComic } = await import("../pasaporte/comics.mjs");
+  const novelas = buscarLocal("Star Wars novelas");
+  assert(novelas.length >= 83);
+  assert(novelas.every((f) => f.codigo && f.editorial === "Planeta Cómic"));
+  assert.equal(
+    buscarLocal("978-84-1112-143-9")[0].titulo,
+    "Star Wars Doctora Aphra (novela)",
+  );
+  assert(buscarLocal("Star Wars grapas").length >= 150);
+  for (const editorial of [
+    "Yermo Ediciones",
+    "Norma Editorial",
+    "Planeta Cómic",
+  ]) {
+    const ediciones = buscarLocal(editorial).filter(
+      (f) => f.editorial === editorial,
+    );
+    assert(ediciones.length > 400);
+    const f =
+      ediciones.find((f) => f.referencia && !f.codigo && f.portada) ||
+      ediciones[0];
+    const datos = datosComic(f);
+    assert(!datos.portada && !datos.url);
+    assert.equal(imagenComic(datos), f.portada);
+  }
+  assert.equal(
+    imagenComic({ referencia: "javascript:alert(1)", codigo: "" }),
+    "",
+  );
+});
+test("Los créditos adicionales exigen el ISBN y no se toma el autor de un resultado genérico", async (t) => {
+  const { consultarCreditos } = await import("../pasaporte/codigos.mjs");
+  const peticiones = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    peticiones.push(url);
+    return Response.json(
+      url.includes("openlibrary")
+        ? {}
+        : {
+            items: [
+              { volumeInfo: { title: "Otra edición", authors: ["Nombre"] } },
+            ],
+          },
+    );
+  });
+  assert.equal(await consultarCreditos("977308128700400001"), null);
+  assert.equal(peticiones.length, 0);
+  assert.equal(await consultarCreditos("9788411014274"), null);
+  assert(
+    peticiones.length === 2 &&
+      peticiones.every((u) => u.includes("9788411014274")),
+  );
+});
+test("Una búsqueda bibliográfica de Civil War evita los libros de historia", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) =>
+    Response.json(
+      url.includes("openlibrary")
+        ? {}
+        : {
+            items: [
+              {
+                volumeInfo: {
+                  title: "The Civil War",
+                  publisher: "Vintage Books",
+                },
+              },
+              {
+                volumeInfo: { title: "Civil War", publisher: "Marvel Comics" },
+              },
+            ],
+          },
+    ),
+  );
+  assert.deepEqual(
+    (await buscarLibros("civil war")).map((f) => f.editorial),
+    ["Marvel Comics"],
+  );
+});

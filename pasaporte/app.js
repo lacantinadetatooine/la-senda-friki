@@ -1,10 +1,10 @@
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=40";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=41";
 import {
   crearComics,
   portadaComic,
   datosComic,
   claveComic,
-} from "./comics.mjs?v=40";
+} from "./comics.mjs?v=41";
 import {
   indiceCarta,
   coincideCarta,
@@ -63,8 +63,8 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=39";
-import { crearEscaner } from "./escaner.mjs?v=38";
+} from "./codigos.mjs?v=41";
+import { crearEscaner } from "./escaner.mjs?v=41";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -1065,7 +1065,14 @@ function pintar() {
       for (const texto of [
         p.obra,
         p.tipo === "comic" && p.comic?.editorial,
-        ...(p.tipo === "carta" ? detallesFirma(p) : [p.firma]),
+        ...(p.tipo === "carta"
+          ? detallesFirma(p)
+          : [
+              p.firma,
+              ...(p.tipo === "comic" && Array.isArray(p.comic?.otrasFirmas)
+                ? p.comic.otrasFirmas
+                : []),
+            ]),
         eventoNombre(p.evento),
         p.eventoExtra && p.eventoExtra !== p.evento
           ? "2.ª firma · " + eventoNombre(p.eventoExtra)
@@ -2572,6 +2579,11 @@ function categoria(key) {
     show("usarTitulo", false);
     show("usarMarca", false);
   }
+  const opcion = $("opcionBarras");
+  opcion.open = false;
+  show("opcionBarras", key === "comic");
+  if (key === "comic") opcion.append($("escanear"), $("avisoISBN"));
+  else opcion.after($("escanear"));
   show("avisoISBN", key === "comic");
   show("buscarComic", key === "comic");
   show("fichaComic", key === "comic");
