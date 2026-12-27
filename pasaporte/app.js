@@ -1,4 +1,4 @@
-import { crearComics, portadaComic } from "./comics.mjs?v=37";
+import { crearComics, portadaComic } from "./comics.mjs?v=38";
 import {
   indiceCarta,
   coincideCarta,
@@ -57,8 +57,8 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=37";
-import { crearEscaner } from "./escaner.mjs?v=37";
+} from "./codigos.mjs?v=38";
+import { crearEscaner } from "./escaner.mjs?v=38";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -1003,7 +1003,7 @@ function pintar() {
       if (p.tipo === "comic") {
         poster.classList.add("formato-comic");
         if (!p.conFoto) {
-          const portada = portadaComic(p.comic?.codigo);
+          const portada = portadaComic(p.comic);
           if (portada) poster.replaceChildren(portada);
         }
       }

@@ -159,3 +159,37 @@ test("Un resultado que solo trae el título recupera los créditos del mismo ISB
   assert.equal(libro.editorial, "Editorial A");
   assert.deepEqual(libro.creditos, [["Autora", "Autoría"]]);
 });
+test("Open Library necesita la clave de la obra y la de su edición para devolver los ISBN", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (!url.includes("openlibrary"))
+      return new Response(null, { status: 429 });
+    const campos = new URL(url).searchParams.get("fields").split(",");
+    assert(campos.includes("key") && campos.includes("editions.key"));
+    return Response.json({
+      docs: [
+        {
+          title: "Hellboy",
+          author_name: ["Mike Mignola"],
+          editions: {
+            docs: [
+              {
+                key: "/books/OL12380676M",
+                title: "Hellboy Volume 8",
+                cover_i: 2958479,
+                language: ["eng"],
+                publisher: ["Dark Horse"],
+                publish_date: ["June 25, 2007"],
+                isbn: ["9781593078966", "159307896X"],
+              },
+            ],
+          },
+        },
+      ],
+    });
+  });
+  const [edicion] = await buscarLibros("Hellboy");
+  assert.equal(edicion.codigo, "9781593078966");
+  assert.equal(edicion.editorial, "Dark Horse");
+  assert.equal(edicion.cubierta, "2958479");
+  assert.equal(edicion.libro, "OL12380676M");
+});

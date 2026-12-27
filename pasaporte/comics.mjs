@@ -5,7 +5,7 @@ import {
   porCodigoComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=37";
+} from "./codigos.mjs?v=38";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -19,8 +19,13 @@ function boton(txt, fn) {
   b.onclick = fn;
   return b;
 }
-export function portadaComic(codigo) {
-  const src = porCodigoComic(codigo)?.portada;
+export function portadaComic(f) {
+  const src =
+    porCodigoComic(f?.codigo)?.portada ||
+    (/^\d{1,12}$/.test(f?.cubierta) &&
+      "https://covers.openlibrary.org/b/id/" +
+        f.cubierta +
+        "-M.jpg?default=false");
   if (!src) return null;
   const img = new Image();
   img.alt = "";
@@ -87,8 +92,19 @@ export function crearComics(elegir) {
     ]
       .filter(Boolean)
       .join(" · ");
-    $("origenComic").hidden = !ref?.url;
-    if (ref?.url) $("origenComic").href = ref.url;
+    const url =
+      ref?.url ||
+      (/^OL\d+M$/.test(datos.libro) &&
+        "https://openlibrary.org/books/" + datos.libro);
+    $("origenComic").hidden = !url;
+    if (url) $("origenComic").href = url;
+    $("vistaComic")?.remove();
+    const portada = portadaComic(datos);
+    if (portada) {
+      portada.id = "vistaComic";
+      portada.alt = "Portada del catálogo";
+      $("foto").after(portada);
+    }
     $("desvincularComic").hidden = !actual;
     $("equipoComic").hidden = !creditos.length;
     $("creditosComic").replaceChildren();
@@ -117,6 +133,8 @@ export function crearComics(elegir) {
     actual = f
       ? {
           codigo: f.codigo || "",
+          cubierta: f.cubierta || "",
+          libro: f.libro || "",
           editorial: f.editorial || "",
           fecha: f.fecha || "",
           paginas: f.paginas || "",
@@ -151,6 +169,7 @@ export function crearComics(elegir) {
     );
     if (codigo !== actual.codigo) {
       actual.codigo = codigo;
+      actual.libro = actual.cubierta = "";
       actual.fecha = actual.paginas = actual.formato = actual.fuente = "";
     }
     pintar();
@@ -181,7 +200,7 @@ export function crearComics(elegir) {
       const b = boton("", () => {
         if (!$("guardar").disabled) elegir(f);
       });
-      const img = portadaComic(f.codigo);
+      const img = portadaComic(f);
       if (img) b.append(img);
       const ficha = crear("span", f.titulo);
       ficha.append(
