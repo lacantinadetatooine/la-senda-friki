@@ -19,6 +19,40 @@ function boton(txt, fn) {
   b.onclick = fn;
   return b;
 }
+export function datosComic(f) {
+  return f
+    ? {
+        codigo: f.codigo || "",
+        cubierta: f.cubierta || "",
+        google: f.google || "",
+        libro: f.libro || "",
+        editorial: f.editorial || "",
+        fecha: f.fecha || "",
+        paginas: f.paginas || "",
+        formato: f.formato || "",
+        fuente: f.fuente || "",
+        creditos: Array.isArray(f.creditos)
+          ? f.creditos.filter(
+              (c) =>
+                Array.isArray(c) &&
+                c.length === 2 &&
+                c.every((t) => typeof t === "string"),
+            )
+          : [],
+      }
+    : null;
+}
+export function claveComic(f) {
+  if (f.codigo) return "codigo:" + f.codigo;
+  if (f.libro) return "libro:" + f.libro;
+  if (f.google) return "google:" + f.google;
+  return JSON.stringify([
+    f.titulo.trim(),
+    f.editorial || "",
+    f.fecha || "",
+    f.formato || "",
+  ]);
+}
 export function imagenComic(f) {
   const local = porCodigoComic(f?.codigo);
   if (local?.portada) return local.portada;
@@ -147,27 +181,7 @@ export function crearComics(elegir) {
   }
   function cargar(f) {
     cerrar();
-    actual = f
-      ? {
-          codigo: f.codigo || "",
-          cubierta: f.cubierta || "",
-          google: f.google || "",
-          libro: f.libro || "",
-          editorial: f.editorial || "",
-          fecha: f.fecha || "",
-          paginas: f.paginas || "",
-          formato: f.formato || "",
-          fuente: f.fuente || "",
-          creditos: Array.isArray(f.creditos)
-            ? f.creditos.filter(
-                (c) =>
-                  Array.isArray(c) &&
-                  c.length === 2 &&
-                  c.every((t) => typeof t === "string"),
-              )
-            : [],
-        }
-      : null;
+    actual = datosComic(f);
     $("editorComic").value = actual?.editorial || "";
     $("codigoComic").value = actual?.codigo || "";
     $("codigoComic").setCustomValidity("");

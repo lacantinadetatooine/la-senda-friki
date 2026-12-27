@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=39" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=40" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=39"></script>
+    <script type="module" src="pasaporte/app.js?v=40"></script>
   </head>
   <body>
     <header class="topbar">
@@ -955,12 +955,23 @@
         <button class="primario">Buscar</button>
       </form>
       <select id="filtroGaleria" aria-label="Filtrar por juego" hidden></select>
+      <div id="modoComics" hidden>
+        <button id="variosComics" aria-pressed="false" type="button">Seleccionar varios</button>
+        <button id="marcarComics" class="enlace" type="button" hidden>Marcar todos</button>
+      </div>
       <p class="peque" role="status" id="estadoGaleria"></p>
       <div id="mosaico"></div>
       <button id="masGaleria" hidden>Ver más</button>
       <div id="redGaleria" hidden>
         <button class="enlace">Buscar en internet</button>
         <p class="peque">Se enviará el texto a Open Library y Google Books.</p>
+      </div>
+      <div id="pieComics" hidden>
+        <p id="avisoLote" class="peque" role="status"></p>
+        <div class="fila">
+          <button type="button" id="revisarComics">Ver selección</button>
+          <button type="button" class="primario" id="guardarComics" disabled>Añadir cómics</button>
+        </div>
       </div>
     </dialog>
     <dialog id="misVersiones" aria-labelledby="nombreVersiones">

@@ -1,5 +1,10 @@
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=39";
-import { crearComics, portadaComic } from "./comics.mjs?v=39";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=40";
+import {
+  crearComics,
+  portadaComic,
+  datosComic,
+  claveComic,
+} from "./comics.mjs?v=40";
 import {
   indiceCarta,
   coincideCarta,
@@ -117,7 +122,7 @@ function mensaje(e) {
     return "El código no es válido para tu cuenta, ya se usó o ha caducado.";
   if (s.includes("acceso_existente")) return "El pasaporte ya está activo.";
   if (s.includes("limite_piezas"))
-    return "Puedes guardar hasta 30 cómics y Funkos en total. Las cartas no tienen límite de cantidad.";
+    return "Puedes guardar hasta 30 Funkos. Las cartas y los cómics no tienen límite de cantidad.";
   if (e.code === "42501")
     return "Tu acceso al pasaporte no está activo. Consulta Mi cuenta.";
   if (e.code === "invalid_credentials")
@@ -2287,6 +2292,13 @@ campo("pieza", "titulo").addEventListener("input", () => {
   ocultarEdiciones();
 });
 const comics = crearComics((f) => ponerComic(f, true));
+function sagaComic(f) {
+  return (
+    f.obra ||
+    extraer([{ text: f.titulo, confidence: 100, alto: 1, y: 0 }], [], "comic")
+      .obra
+  );
+}
 function ponerComic(f, explicito = false, visual = false) {
   if (tipo !== "comic" || !$("editor").open) return;
   if (f.opciones) {
@@ -2322,10 +2334,7 @@ function ponerComic(f, explicito = false, visual = false) {
   }
   titulo.value = tituloBarras = f.titulo;
   sugeridos.delete("titulo");
-  const saga =
-    f.obra ||
-    extraer([{ text: f.titulo, confidence: 100, alto: 1, y: 0 }], [], "comic")
-      .obra;
+  const saga = sagaComic(f);
   if (explicito || !obraPieza.value || obraBarras || sugeridos.has("obra")) {
     obraPieza.value = obraBarras = saga || f.editorial || "";
     sugeridos.delete("obra");
@@ -2410,14 +2419,71 @@ function ponerFigura(f) {
   }
 }
 $("quitarFunko").onclick = () => ponerFigura(null);
+function guardarComics(seleccion) {
+  if (edicion || tipo !== "comic" || leyendo || !seleccion.length) return;
+  const comicsNuevos = seleccion.map((f) => ({
+    titulo: f.titulo.trim().slice(0, 100),
+    obra: (sagaComic(f) || f.editorial || "").slice(0, 100),
+    comic: datosComic(f),
+  }));
+  const borrador =
+    fotoNueva ||
+    comics.datos() ||
+    ["titulo", "obra", "firma", "evento"].some((n) =>
+      campo("pieza", n).value.trim(),
+    ) ||
+    campo("pieza", "firmada").checked;
+  tarea(async () => {
+    const id = editorId;
+    let agregados;
+    $("repetirGaleria").inert = true;
+    $("filtroGaleria").disabled = true;
+    txt("avisoLote", "Guardando los cómics…");
+    try {
+      ({ agregados } = await pasaporte("guardar_comics", {
+        comics: comicsNuevos,
+      }));
+    } catch (e) {
+      if (e.code === "42501") throw e;
+      txt(
+        "avisoLote",
+        "No se pudo confirmar el guardado. Reintenta sin perder la selección. Se omitirán los repetidos.",
+      );
+      return;
+    } finally {
+      $("repetirGaleria").inert = false;
+      $("filtroGaleria").disabled = false;
+    }
+    if (id !== editorId) return;
+    $("galeria").close();
+    if (!borrador) $("editor").close();
+    filtro = "comic";
+    $("estado").value = "";
+    $("buscarMisCartas").value = "";
+    const omitidos = comicsNuevos.length - agregados;
+    let resultado =
+      agregados === 1 ? "1 cómic añadido." : agregados + " cómics añadidos.";
+    if (omitidos) resultado += " Ya tenías " + omitidos + ".";
+    try {
+      await refrescar();
+    } catch {
+      aviso(resultado + " Recarga para actualizar la colección.", true);
+      return;
+    }
+    aviso(resultado + (borrador ? " Tu ficha individual sigue abierta." : ""));
+  });
+}
 const galeria = crearGaleria({
+  guardarComics,
+  permiteLote: () => !edicion,
   respaldo: respaldoOP,
   tengo: (f) =>
     piezas.some(
       (p) =>
         p.tipo === tipo &&
         (tipo === "comic"
-          ? f.codigo && p.comic?.codigo === f.codigo
+          ? p.comic &&
+            claveComic({ ...p.comic, titulo: p.titulo }) === claveComic(f)
           : f.ref && (p.funko || p.swu || p.mercado) === f.ref),
     ),
   usar(key, f) {
