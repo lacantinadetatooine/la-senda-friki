@@ -79,3 +79,30 @@ test("Funko separa la referencia del catálogo y el número de la caja", () => {
   );
   assert.equal(figura("86450", datos["86450"]).obra, "Star Wars");
 });
+
+test("El lote distingue dos tomos de Aphra nº 6 y conserva los créditos sin copiar fotos ni firmas", async () => {
+  const { datosComic, claveComic } = await import("../pasaporte/comics.mjs");
+  const { buscarLocal } = await import("../pasaporte/codigos.mjs");
+  const tomos = buscarLocal("Aphra 6");
+  assert.equal(new Set(tomos.map(claveComic)).size, 3);
+  const tomo = tomos.find((f) => f.codigo === "9788411610810");
+  const ficha = datosComic({
+    ...tomo,
+    foto: "privada",
+    firma: "Alyssa Wong",
+    firmada: true,
+  });
+  assert.equal(claveComic(tomo), claveComic(ficha));
+  assert.deepEqual(ficha.creditos, tomo.creditos);
+  for (const campo of ["foto", "firma", "firmada", "evento"])
+    assert(!(campo in ficha));
+  assert.notEqual(claveComic({ libro: "OL1M" }), claveComic({ libro: "OL2M" }));
+  assert.notEqual(
+    claveComic({ google: "abc123" }),
+    claveComic({ google: "xyz456" }),
+  );
+  assert.notEqual(
+    claveComic({ titulo: "Aphra", formato: "ES" }),
+    claveComic({ titulo: "Aphra", formato: "EN" }),
+  );
+});

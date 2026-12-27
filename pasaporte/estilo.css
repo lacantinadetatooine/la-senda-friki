@@ -2093,3 +2093,25 @@ progress::-webkit-progress-value {
   #mosaico button { font-size:13px }
   #galeria { max-height:96dvh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) }
 }
+
+#modoComics {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#modoComics button {font-size:13px;padding:8px 12px}
+#modoComics [aria-pressed=true] {background:var(--muted)}
+#marcarComics {margin-left:auto}
+#mosaico button[aria-pressed] .miniGaleria::after {
+  content:"";position:absolute;top:5px;right:5px;border:2px solid white;
+  width:24px;height:24px;border-radius:50%;background:#0009;color:white;
+  box-shadow:0 1px 5px #0006;display:grid;place-items:center;font-size:16px
+}
+#mosaico button[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#mosaico button[aria-pressed=true] .miniGaleria::after {content:"✓";background:var(--blue)}
+#mosaico button:disabled:has(.avisoGuardada) {cursor:default}
+#galeria:has(#pieComics:not([hidden])) {scroll-padding-bottom:114px;padding-bottom:0}
+#pieComics {
+  position:sticky;bottom:0;background:var(--panel);margin-top:12px;
+  padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)
+}
+#pieComics p {text-align:center;margin:0 0 7px;font-size:13px}
+#pieComics .fila {margin:0}
+#pieComics button {flex:1;padding:10px 6px;font-size:13px}
+#pieComics button:disabled {cursor:default}

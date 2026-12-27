@@ -4,7 +4,7 @@ import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=39";
 import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=39";
-import { imagenComic } from "./comics.mjs?v=39";
+import { imagenComic, claveComic } from "./comics.mjs?v=40";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -173,9 +173,13 @@ function ediciones(q, externas = []) {
   const local = porCodigoComic(q);
   const mapa = new Map();
   for (const f of [...(local ? [local] : buscarLocal(q)), ...externas]) {
-    const id =
-      f.codigo || f.libro || [f.titulo, f.editorial, f.fecha].join("/");
-    if (!mapa.has(id)) mapa.set(id, { ...f, foto: imagenComic(f) });
+    const id = claveComic(f);
+    if (!mapa.has(id))
+      mapa.set(id, {
+        ...f,
+        foto: imagenComic(f),
+        filtro: f.editorial || "Sin editorial",
+      });
   }
   return [...mapa.values()].sort((a, b) => Number(!!b.foto) - Number(!!a.foto));
 }
@@ -199,7 +203,13 @@ function el(tag, texto, clase) {
   if (clase) e.className = clase;
   return e;
 }
-export function crearGaleria({ usar, tengo, respaldo }) {
+export function crearGaleria({
+  usar,
+  tengo,
+  respaldo,
+  guardarComics,
+  permiteLote,
+}) {
   const ventana = $("galeria"),
     lista = $("mosaico"),
     estado = $("estadoGaleria"),
@@ -213,15 +223,76 @@ export function crearGaleria({ usar, tengo, respaldo }) {
     visibles,
     posicion,
     revision = 0;
+  const seleccion = new Map(),
+    botones = new Map();
+  const modo = $("variosComics"),
+    todos = $("marcarComics"),
+    revisar = $("revisarComics"),
+    guardar = $("guardarComics");
+  let varios = false,
+    revisionLote = false;
+  function actualizarLote() {
+    modo.setAttribute("aria-pressed", String(varios));
+    modo.textContent = varios ? "Cancelar selección" : "Seleccionar varios";
+    $("pieComics").hidden = !varios;
+    todos.hidden = true;
+    if (!varios) return;
+    const n = seleccion.size;
+    guardar.disabled = !n;
+    revisar.disabled = !n && !revisionLote;
+    revisar.textContent = revisionLote
+      ? "Volver a resultados"
+      : "Ver selección";
+    guardar.textContent =
+      n === 1 ? "Añadir 1 cómic" : "Añadir " + n + " cómics";
+    $("avisoLote").textContent = "Se guardarán sin firma y sin evento.";
+    const libres = visibles.filter((f) => !tengo(f));
+    const faltan = libres.filter((f) => !seleccion.has(claveComic(f)));
+    todos.hidden = revisionLote || !libres.length;
+    todos.textContent = faltan.length
+      ? "Marcar todos (" + libres.length + ")"
+      : "Desmarcar (" + libres.length + ")";
+    for (const [boton, id] of botones)
+      boton.setAttribute("aria-pressed", String(seleccion.has(id)));
+  }
+  modo.onclick = () => {
+    varios = !varios;
+    revisionLote = false;
+    if (!varios) seleccion.clear();
+    if (filas.length) pintar();
+    else actualizarLote();
+  };
+  todos.onclick = () => {
+    const libres = visibles.filter((f) => !tengo(f));
+    const quitar = libres.every((f) => seleccion.has(claveComic(f)));
+    for (const f of libres) {
+      if (quitar) seleccion.delete(claveComic(f));
+      else seleccion.set(claveComic(f), f);
+    }
+    actualizarLote();
+  };
+  revisar.onclick = () => {
+    revisionLote = !revisionLote;
+    pintar();
+  };
+  guardar.onclick = () => guardarComics([...seleccion.values()]);
   function parar() {
     revision++;
     control?.abort();
     lista.replaceChildren();
     filas = visibles = [];
+    botones.clear();
+    revisionLote = false;
+    todos.hidden = true;
+    if (varios) actualizarLote();
+    filtro.replaceChildren();
     mas.hidden = red.hidden = filtro.hidden = true;
   }
   ventana.addEventListener("close", () => {
-    if (!ventana.open) parar();
+    if (!ventana.open) {
+      parar();
+      seleccion.clear();
+    }
   });
   function imagen(f, contenedor) {
     const hueco = el("span", "Sin imagen", "sinMiniatura");
@@ -249,8 +320,9 @@ export function crearGaleria({ usar, tengo, respaldo }) {
         : f.version;
     const etiqueta = el(
       "b",
-      [f.filtro, rotulo || f.editorial || f.obra].filter(Boolean).join(" · ") ||
-        "Funko",
+      [tipo === "comic" ? null : f.filtro, rotulo || f.editorial || f.obra]
+        .filter(Boolean)
+        .join(" · ") || "Funko",
     );
     const detalle = el(
       "small",
@@ -273,6 +345,24 @@ export function crearGaleria({ usar, tengo, respaldo }) {
     let datos = f;
     imagen(f, mini);
     marcar(f);
+    if (varios) {
+      const id = claveComic(f);
+      if (tengo(f)) boton.disabled = true;
+      else {
+        botones.set(boton, id);
+        boton.setAttribute("aria-pressed", String(seleccion.has(id)));
+        boton.onclick = () => {
+          if (seleccion.has(id)) seleccion.delete(id);
+          else seleccion.set(id, f);
+          if (revisionLote) {
+            if (!seleccion.size) revisionLote = false;
+            pintar();
+          } else actualizarLote();
+        };
+      }
+      lista.append(boton);
+      return;
+    }
     if (f.consulta?.juego === "mtg") {
       boton.disabled = true;
       mini.textContent = "Cargando…";
@@ -323,19 +413,30 @@ export function crearGaleria({ usar, tengo, respaldo }) {
     revision++;
     lista.inert = false;
     lista.replaceChildren();
+    botones.clear();
     posicion = 0;
-    visibles = filtro.value
-      ? filas.filter((f) => f.filtro === filtro.value)
-      : filas;
+    visibles = revisionLote
+      ? [...seleccion.values()]
+      : filtro.value
+        ? filas.filter((f) => f.filtro === filtro.value)
+        : filas;
     estado.textContent = visibles.length
       ? visibles.length +
         (visibles.length === 1 ? " resultado" : " resultados") +
-        " · Toca una imagen para elegir."
+        (revisionLote
+          ? " · Toca una portada para quitarla."
+          : varios
+            ? " · Marca los tomos que tienes."
+            : " · Toca una imagen para elegir.")
       : "Sin resultados. Prueba con menos palabras.";
     pagina();
+    actualizarLote();
     ventana.scrollTop = 0;
   }
-  filtro.onchange = pintar;
+  filtro.onchange = () => {
+    revisionLote = false;
+    pintar();
+  };
   mas.onclick = pagina;
   async function buscar(internet = false) {
     const q = texto.value.trim();
@@ -358,8 +459,15 @@ export function crearGaleria({ usar, tengo, respaldo }) {
       filas = resultados;
       const juegos = [...new Set(filas.map((f) => f.filtro).filter(Boolean))];
       filtro.replaceChildren(
-        new Option("Todos los juegos", ""),
+        new Option(
+          tipo === "comic" ? "Todas las editoriales" : "Todos los juegos",
+          "",
+        ),
         ...juegos.map((j) => new Option(j, j)),
+      );
+      filtro.setAttribute(
+        "aria-label",
+        tipo === "comic" ? "Filtrar por editorial" : "Filtrar por juego",
       );
       filtro.hidden = juegos.length < 2;
       red.hidden = tipo !== "comic" || internet;
@@ -382,6 +490,11 @@ export function crearGaleria({ usar, tengo, respaldo }) {
   };
   return (key, q) => {
     tipo = key;
+    seleccion.clear();
+    varios = revisionLote = false;
+    parar();
+    actualizarLote();
+    $("modoComics").hidden = key !== "comic" || !permiteLote();
     $("titGaleria").textContent = {
       comic: "Elige tu edición",
       carta: "Elige tu carta",
