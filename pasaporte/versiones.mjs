@@ -1,6 +1,6 @@
 import { normal } from "./coincidencias.mjs";
-import { juego, varianteCarta } from "./coleccion.mjs?v=30";
-import { resumen } from "./mercado.mjs?v=31";
+import { juego, varianteCarta } from "./coleccion.mjs?v=42";
+import { resumen } from "./mercado.mjs?v=42";
 
 // No agrupar dos personajes homónimos si el catálogo distingue sus cartas.
 export function familia({ p, f, consulta }) {
@@ -42,8 +42,8 @@ function nivel(item) {
   if (/serialized|numerada/.test(v)) return 8;
   if (/showcase|manga/.test(v)) return 7;
   if (/prestige|prestigio/.test(v)) return 6;
-  if (/hiperespacio foil/.test(v)) return 5;
-  if (/hiperespacio|alternate|parallel|alt art|etched/.test(v)) return 4;
+  if (/(?:hyperspace|hiperespacio) foil/.test(v)) return 5;
+  if (/hyperspace|hiperespacio|alternate|parallel|alt art|etched/.test(v)) return 4;
   if (/^(normal foil|foil|holofoil)$/.test(v)) return 1;
   return 3;
 }

@@ -1,6 +1,6 @@
 import { normal } from "./coincidencias.mjs";
-import { autor, juego, varianteCarta } from "./coleccion.mjs?v=34";
-import { resumen } from "./mercado.mjs?v=31";
+import { autor, juego, varianteCarta } from "./coleccion.mjs?v=42";
+import { resumen } from "./mercado.mjs?v=42";
 
 const comparar = new Intl.Collator("es", { numeric: true, sensitivity: "base" })
   .compare;

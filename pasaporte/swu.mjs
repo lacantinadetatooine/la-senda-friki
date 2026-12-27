@@ -4,10 +4,10 @@ const cdn = "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/";
 const web = "https://www.starwarsunlimited.com";
 const variantes = {
   standard: "Normal",
-  hyperspace: "Hiperespacio",
+  hyperspace: "Hyperspace",
   showcase: "Showcase",
   "standard-foil": "Normal foil",
-  "hyperspace-foil": "Hiperespacio foil",
+  "hyperspace-foil": "Hyperspace Foil",
   "weekly-play": "Juego semanal",
 };
 const clave = (t) => normal(t).replaceAll(" ", "");
@@ -55,6 +55,8 @@ export function indiceSWU({ sets, cartas }) {
       sub,
       firma,
       foto,
+      // El cuarto carácter del bloque de tipo identifica las bases del catálogo.
+      base: !!foto && /^[^_]+_[^_]+_[A-Z]{3}B[A-Z]_/.test(archivo),
       coleccion: sets[set],
       version: variantes[v] || v.replaceAll("-", " ") || "Otra edición",
       normal: v === "standard",

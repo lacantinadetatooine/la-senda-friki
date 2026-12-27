@@ -5,13 +5,13 @@ import {
   cargarPrecios,
   precioSWU,
   resumen,
-} from "./mercado.mjs?v=39";
+} from "./mercado.mjs?v=42";
 import {
   cargarSWU,
   leerEnlace,
   resolverEnlace,
   versionesSWU,
-} from "./swu.mjs?v=23";
+} from "./swu.mjs?v=42";
 
 const $ = (id) => document.getElementById(id);
 function elemento(tag, text, clase) {
@@ -22,6 +22,7 @@ function elemento(tag, text, clase) {
 }
 export function imagenOficial(f) {
   const img = elemento("img");
+  img.classList.toggle("base-swu", !!f.base);
   img.alt = f.titulo + " · " + f.codigo;
   img.referrerPolicy = "no-referrer";
   img.loading = "lazy";

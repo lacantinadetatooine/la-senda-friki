@@ -1,4 +1,4 @@
-import { cargarSWU } from "./swu.mjs?v=23";
+import { cargarSWU } from "./swu.mjs?v=42";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 
 // La guía se actualiza sin tener que volver a desplegar GitHub Pages.

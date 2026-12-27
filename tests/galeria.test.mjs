@@ -16,7 +16,7 @@ test("La galería conserva las impresiones y sus diferentes artistas", () => {
     (f) => f.set === "HMW",
   );
   assert.equal(new Set(lista.map((f) => f.ref)).size, 3);
-  assert.equal(lista[1].version, "Hiperespacio");
+  assert.equal(lista[1].version, "Hyperspace");
   assert.equal(lista[1].firma, "Aitor Prieto");
   assert.notEqual(lista[1].foto, lista[2].foto);
 });
@@ -105,4 +105,13 @@ test("El lote distingue dos tomos de Aphra nº 6 y conserva los créditos sin co
     claveComic({ titulo: "Aphra", formato: "ES" }),
     claveComic({ titulo: "Aphra", formato: "EN" }),
   );
+});
+
+test("Las bases de SWU se giran en sus dos variantes y las unidades quedan de pie", () => {
+  const sw = indiceSWU(leer("swu"));
+  const viviendas = cartas("Viviendas de la Amnistía", { sw });
+  assert.equal(viviendas.length, 2);
+  assert(viviendas.every(f => f.base));
+  assert(viviendas.some(f => f.version === "Hyperspace"));
+  assert(!cartas("Poggle el Menor", { sw }).some(f => f.base));
 });

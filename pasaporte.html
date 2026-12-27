@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=41" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=42" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=41"></script>
+    <script type="module" src="pasaporte/app.js?v=42"></script>
   </head>
   <body>
     <header class="topbar">
@@ -107,7 +107,7 @@
           </p>
           <h1>¿Qué te gustaría<br />que te firmaran?</h1>
           <p>
-            Guarda tus cómics, Funkos y cartas. Apunta a quién quieres conocer y
+            Guarda tus cómics, Funkos, cartas y libros. Apunta a quién quieres conocer y
             lleva tu lista a la próxima convención.
           </p>
           <div class="billete" aria-hidden="true">
@@ -487,7 +487,7 @@
             </svg>
             <h3>Tu primera pieza</h3>
             <p>
-              Haz una foto de tu carta, cómic o Funko y leeremos los datos que se vean.
+              Haz una foto de tu carta, cómic, Funko o libro y leeremos los datos que se vean.
             </p>
             <button id="primera" class="enlace">Añadir mi primera pieza</button>
           </div>
@@ -561,7 +561,7 @@
         <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
           conserva la foto de portada. Las referencias de Funko se consultan
-          localmente y las imágenes se solicitan a Funko. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Al buscar créditos o consultar libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, MilCómics, Yermo, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
+          localmente y las imágenes se solicitan a Funko. Para cómics y libros, la comparación de portadas y la búsqueda de grapas por UPC son locales. Al buscar créditos o consultar libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, MilCómics, Yermo, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
         </p>
         <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
@@ -703,7 +703,7 @@
           <details id="buscarComic" hidden>
             <summary>Buscar por título, autor o código</summary>
             <div class="entradaSWU">
-              <input id="textoComic" type="search" aria-label="Título, autor o código del cómic" placeholder="Doctora Aphra 6" maxlength="100" autocomplete="off">
+              <input id="textoComic" type="search" aria-label="Título, autor o código del ejemplar" placeholder="Doctora Aphra 6" maxlength="100" autocomplete="off">
               <button id="enviarComic" class="primario" type="button">Buscar</button>
             </div>
             <p class="peque" id="mensajeComic" role="status"></p>
@@ -879,7 +879,7 @@
             maxlength="100"
             placeholder="Por ejemplo, Star Wars"
         /></label>
-        <section id="fichaComic" hidden aria-label="Edición y equipo creativo">
+        <section id="fichaComic" hidden aria-label="Edición y créditos">
           <div class="fila"><strong id="editorialComic">Edición</strong><a id="origenComic" target="_blank" rel="noopener noreferrer" hidden>Ver ficha</a></div>
           <p id="detalleComic" class="peque"></p>
           <button type="button" class="enlace" id="buscarCreditos" hidden>Buscar créditos por ISBN</button>
@@ -892,7 +892,7 @@
             <label>ISBN, UPC o EAN<input id="codigoComic" maxlength="28" placeholder="Opcional" autocomplete="off"></label>
             <div class="entradaSWU">
               <label>Nombre<input id="nuevoCredito" maxlength="100"></label>
-              <label>Función<select id="funcionCredito"><option>Guion</option><option>Dibujo</option><option>Color</option><option>Tinta</option><option>Portada</option><option>Rotulación</option><option>Traducción</option><option>Autoría</option></select></label>
+              <label>Función<select id="funcionCredito"><option>Guion</option><option>Dibujo</option><option>Color</option><option>Tinta</option><option>Portada</option><option>Rotulación</option><option>Traducción</option><option>Autoría</option><option>Ilustración</option></select></label>
             </div>
             <button class="enlace" type="button" id="anadirCredito">Añadir crédito</button>
             <div id="quitarCreditos"></div>
@@ -1056,6 +1056,11 @@
         <button id="galeriaVisor" class="enlace">Galería</button>
       </div>
     </dialog>
+    <template id="ico-book">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 19V5a3 3 0 0 1 3-3h11v20H8a3 3 0 0 1 0-6h11M10 2v9l2.5-2 2.5 2V2"/>
+      </svg>
+    </template>
     <template id="ico-book-open"
       ><svg
         aria-hidden="true"

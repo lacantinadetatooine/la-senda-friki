@@ -31,7 +31,7 @@ const poggles = indice.porCarta
     f,
     orden,
   }));
-test("Muestra una sola carta con Showcase antes que Hiperespacio y Normal, incluso sin precio", () => {
+test("Muestra una sola carta con Showcase antes que Hyperspace y Normal, incluso sin precio", () => {
   const filas = poggles.map((item, i) => ({
     ...item,
     dato: i === 2 ? null : { fecha: new Date().toISOString(), eur: 50 - i },
@@ -39,7 +39,7 @@ test("Muestra una sola carta con Showcase antes que Hiperespacio y Normal, inclu
   assert.equal(new Set(filas.map(familia)).size, 1);
   assert.deepEqual(filas.sort(compararVersiones).map(nombreVersion), [
     "Showcase",
-    "Hiperespacio",
+    "Hyperspace",
     "Normal",
   ]);
   assert.equal(filas[0].dato, null);

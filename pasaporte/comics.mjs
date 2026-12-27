@@ -1,3 +1,4 @@
+import { esNovela } from "./biblioteca.mjs?v=42";
 import {
   buscarCodigo,
   consultarCreditos,
@@ -7,7 +8,7 @@ import {
   porReferenciaComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=41";
+} from "./codigos.mjs?v=42";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -144,7 +145,11 @@ function referencia(codigo) {
     : "EAN " + codigo.slice(0, 13);
   return [prefijo, codigo.slice(13)].filter(Boolean).join(" + ");
 }
-export function crearComics(elegir) {
+export function crearComics(elegir, esLibro = () => false) {
+  function localesDeSeccion(q) {
+    const lista = buscarLocal(q);
+    return esLibro() && !normalizarCodigo(q,"comic") ? lista.filter(f => esNovela(f)) : lista;
+  }
   const firma = $("pieza").elements.firma,
     titulo = $("pieza").elements.titulo;
   const panel = $("buscarComic"),
@@ -267,7 +272,7 @@ export function crearComics(elegir) {
       creditos = [],
     } = datos;
     const ref = porCodigoComic(codigo) || porReferenciaComic(datos.referencia);
-    $("editorialComic").textContent = editorial || "Ficha del cómic";
+    $("editorialComic").textContent = editorial || (esLibro() ? "Ficha del libro" : "Ficha del cómic");
     $("detalleComic").textContent = [
       formato,
       fecha,
@@ -421,7 +426,7 @@ export function crearComics(elegir) {
   function locales() {
     cancelar();
     const q = texto.value.trim();
-    const encontrados = q.length >= 2 ? buscarLocal(q) : [];
+    const encontrados = q.length >= 2 ? localesDeSeccion(q) : [];
     resultados(encontrados, encontrados.length ? "Elige tu edición." : "");
   }
   async function buscar(red) {
@@ -463,9 +468,9 @@ export function crearComics(elegir) {
             : "Código sin ficha. Prueba con el título.",
         );
       } else {
-        const libros = await buscarLibros(q, control.signal);
+        const libros = await buscarLibros(q, control.signal, esLibro());
         if (peticion !== control) return;
-        const local = buscarLocal(q);
+        const local = localesDeSeccion(q);
         const opciones = [
           ...local,
           ...libros.filter((f) => !local.some((x) => x.codigo === f.codigo)),

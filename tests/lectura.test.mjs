@@ -595,7 +595,7 @@ test("El enlace oficial conserva la impresión, descarta los filtros y usa la ca
   assert.equal(f.titulo, "Poggle el Menor");
   assert.equal(f.firma, "Aitor Prieto");
   assert.equal(f.coleccion, "Mundos de origen");
-  assert.equal(f.version, "Hiperespacio");
+  assert.equal(f.version, "Hyperspace");
   assert.ok(
     f.foto.startsWith(
       "https://cdn.svc.asmodee.net/production-payload-swu/card_medias/0284b_",
