@@ -1896,7 +1896,27 @@ progress::-webkit-progress-value {
   overflow: auto;
   overscroll-behavior: contain;
 }
-#opcionesVariantes button {
+#modoVariantes {
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  background: var(--muted);
+}
+#modoVariantes button {
+  flex: 1;
+  padding: 8px 4px;
+  font-size: 13px;
+  border-radius: 9px;
+  min-height: 40px;
+  color: var(--dim);
+  background: transparent;
+  border: none;
+}
+#modoVariantes [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--bg);
+}
+#opcionesVariantes :is(button, label) {
   display: flex;
   justify-content: flex-start;
   overflow-wrap: anywhere;
@@ -1910,7 +1930,27 @@ progress::-webkit-progress-value {
   text-align: left;
   background: transparent;
 }
-#opcionesVariantes button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+#opcionesVariantes label {
+  cursor: pointer;
+  margin: 0;
+  box-sizing: border-box;
+}
+#opcionesVariantes label:has(:disabled) {
+  cursor: default;
+}
+#opcionesVariantes input {
+  flex: none;
+  margin: 0 0 0 auto;
+  accent-color: var(--accent);
+}
+#opcionesVariantes em {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-style: normal;
+}
+#opcionesVariantes :is(button, label):is(:hover, :focus-within, [aria-pressed="true"], :has(:checked)) {
   background: color-mix(in srgb, var(--accent) 10%, var(--bg));
 }
 #opcionesVariantes button svg {

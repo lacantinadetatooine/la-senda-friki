@@ -1,5 +1,6 @@
 import {
   variantesDe,
+  nuevasVariantes,
   rotuloVariante,
   datosVariante,
 } from "../pasaporte/variantes.mjs";
@@ -141,4 +142,58 @@ test("Una variante cambia el crédito de arte y solo sustituye la petición pend
     datosVariante(poggles.find(({ f }) => f.normal).f, datos).variante,
     "normal",
   );
+});
+
+test("Marcar dos variantes conserva la principal y crea dos ejemplares independientes sin autógrafos", () => {
+  const [base, hyper, foil] = indice.porCarta.get("6b070f0ae43167f267a31026");
+  const precios = { swu: { [foil.ref]: [1, "Foil", 4, "Rare"] } };
+  const altas = nuevasVariantes(
+    [base, hyper, foil, hyper],
+    new Set(),
+    base.ref,
+    precios,
+  );
+  assert.deepEqual(
+    altas.map((p) => p.swu),
+    [hyper.ref, foil.ref],
+  );
+  for (const p of altas) {
+    assert.equal(p.firmada, false);
+    assert.equal(p.foto, undefined);
+    assert.equal(p.firmaExtra, undefined);
+    assert.equal(p.id, undefined);
+    assert.equal(p.evento, "");
+    assert.equal(p.autor, "Toni Infante");
+    assert.equal(p.variante, "especial");
+  }
+  assert.equal(altas[1].rareza, "Rara");
+  assert.deepEqual(
+    nuevasVariantes([hyper, foil], new Set([hyper.ref]), base.ref, precios),
+    [altas[1]],
+  );
+  assert.deepEqual(
+    nuevasVariantes(
+      [hyper, foil],
+      new Set([hyper.ref, foil.ref]),
+      base.ref,
+      precios,
+    ),
+    [],
+  );
+});
+
+test("Las variantes de otros juegos se guardan por la referencia del mercado y el ilustrador de cada edición", () => {
+  const base = {
+    juego: "One Piece",
+    titulo: "Carta",
+    coleccion: "OP18",
+    normal: true,
+    ref: "op:1:normal",
+  };
+  const otra = { ...base, normal: false, ref: "op:2:foil", firma: "Artista" };
+  const [p] = nuevasVariantes([base, otra], new Set(), base.ref);
+  assert.equal(p.swu, null);
+  assert.equal(p.mercado, otra.ref);
+  assert.equal(p.autor, otra.firma);
+  assert.equal(p.rolFirma, "ilustrador");
 });

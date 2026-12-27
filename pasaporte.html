@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=32" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=33" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=32"></script>
+    <script type="module" src="pasaporte/app.js?v=33"></script>
   </head>
   <body>
     <header class="topbar">
@@ -789,9 +789,13 @@
               <span>Variante</span>
               <span id="varianteActual"></span>
             </summary>
+            <div id="modoVariantes" role="group" aria-label="Qué quieres hacer">
+              <button type="button" id="misVariantes" aria-pressed="true">Mis versiones</button>
+              <button type="button" id="corregirVariante" aria-pressed="false">Cambiar versión</button>
+            </div>
             <div id="opcionesVariantes"></div>
           </details>
-          <small id="ayudaVariante">Cambia la versión de este ejemplar sin añadir otra copia.</small>
+          <small id="ayudaVariante" aria-live="polite"></small>
         </div>
         <div id="fuenteSWU" hidden>
           <button type="button" class="enlace" id="verOriginal" hidden>Ver mi foto</button>
