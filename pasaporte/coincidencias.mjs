@@ -22,6 +22,13 @@ export function motivo(p, invitado, evento) {
       ? "Artista elegido"
       : "";
   }
+  if (p.tipo === "comic" && Array.isArray(p.comic?.creditos)) {
+    const alias = [invitado.nombre, ...(invitado.alias || [])].map(normal);
+    const credito = p.comic.creditos.find(
+      (c) => Array.isArray(c) && c[0] && alias.includes(normal(c[0])),
+    );
+    if (credito) return "Crédito del cómic · " + credito[1];
+  }
   const obra = normal(p.obra);
   const titulo = normal(p.titulo);
   const creditos = [...invitado.obras, ...invitado.sagas]

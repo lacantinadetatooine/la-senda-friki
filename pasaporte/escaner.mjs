@@ -1,11 +1,12 @@
 import {
   codigoEnTexto,
+  codigoComicEnTexto,
   normalizarCodigo,
   tipoCodigo,
   decodificar,
   buscarCodigo,
   votar,
-} from "./codigos.mjs?v=28";
+} from "./codigos.mjs?v=37";
 const $ = (id) => document.getElementById(id);
 export function crearEscaner(aplicar) {
   const modal = $("lectorBarras"),
@@ -42,16 +43,15 @@ export function crearEscaner(aplicar) {
       mensaje(
         tipo === "funko"
           ? "Revisa las cifras. Usa el código de barras o las 5 cifras de Item No. de la base."
-          : "Revisa las cifras. Escribe el ISBN de 13 dígitos.",
+          : "Revisa las cifras. Usa un ISBN de 10 o 13 cifras o el código de la grapa con su suplemento.",
       );
       return;
     }
-    input.value =
-      codigo.length === 13 && codigo.startsWith("0") ? codigo.slice(1) : codigo;
+    input.value = codigo.startsWith("0") ? codigo.slice(1) : codigo;
     if (tipoCodigo(codigo) !== tipo) {
       mensaje(
         tipo === "comic"
-          ? "Este código no es un ISBN de libro compatible. En grapas con UPC, prueba la foto de portada."
+          ? "Comprueba el ISBN o el código de la grapa."
           : "No tenemos este prefijo en el catálogo de Funko. Prueba la foto de la caja.",
       );
       return;
@@ -62,13 +62,18 @@ export function crearEscaner(aplicar) {
     $("buscarBarras").disabled = true;
     mensaje(
       tipo === "comic"
-        ? "Consultando el ISBN…"
+        ? "Buscando la edición…"
         : "Buscando en el catálogo de Funko…",
     );
     try {
       const resultado = await buscarCodigo(codigo, tipo, control.signal);
       if (!vigente(id)) return;
       if (!resultado) {
+        if (tipo === "comic") {
+          cerrar();
+          aplicar({ codigo, opciones: [] }, tipo, codigo);
+          return;
+        }
         mensaje(
           "Código leído, sin ficha en el catálogo. Puedes volver y usar la foto de la pieza.",
         );
@@ -197,13 +202,21 @@ export function crearEscaner(aplicar) {
         signal: lectura.signal,
       });
       if (!vigente(id)) return;
-      if (tipo === "funko" && tipoCodigo(codigo) !== "funko") {
-        mensaje("Buscando el número Item No. en la etiqueta…");
+      if (!codigo) {
+        mensaje(
+          tipo === "comic"
+            ? "Buscando las cifras impresas…"
+            : "Buscando el número Item No. en la etiqueta…",
+        );
         const control = (peticion = new AbortController());
         const plazo = setTimeout(() => {
           if (vigente(id)) {
             detener();
-            mensaje("Prueba con las 5 cifras de Item No.");
+            mensaje(
+              tipo === "comic"
+                ? "Escribe el código o prueba la portada."
+                : "Prueba con las 5 cifras de Item No.",
+            );
           }
         }, 20000);
         try {
@@ -218,7 +231,9 @@ export function crearEscaner(aplicar) {
             .getContext("2d")
             .drawImage(img, 0, 0, lienzo.width, lienzo.height);
           const { leer } = await import("./lectura.mjs?v=26");
-          codigo = codigoEnTexto(await leer(lienzo, control.signal, () => {}));
+          codigo = (tipo === "comic" ? codigoComicEnTexto : codigoEnTexto)(
+            await leer(lienzo, control.signal, () => {}),
+          );
         } finally {
           clearTimeout(plazo);
         }
@@ -261,16 +276,16 @@ export function crearEscaner(aplicar) {
     $("etiquetaCodigo").textContent =
       tipo === "funko"
         ? "Código de barras o Item No. (5 cifras)"
-        : "ISBN de 13 cifras";
+        : "ISBN, EAN o UPC con suplemento";
     $("titBarras").textContent =
-      tipo === "comic" ? "Escanear ISBN" : "Escanear Funko";
+      tipo === "comic" ? "Escanear cómic" : "Escanear Funko";
     $("guiaBarras").textContent =
       tipo === "comic"
-        ? "Busca el código de la contraportada que empieza por 978 o 979. Acércalo hasta que ocupe la mitad de la pantalla."
+        ? "Centra las barras y deja visibles las cifras pequeñas de la derecha. Si no hay código, vuelve y busca el título."
         : "Acerca el código de la base hasta llenar el marco. Usa la etiqueta de Funko con «Item No.».";
     $("privacidadBarras").textContent =
       tipo === "comic"
-        ? "Se consulta el ISBN en Open Library y, si no lo tiene, en Google Books. La imagen del código se queda en tu dispositivo."
+        ? "Las grapas se consultan en el catálogo local. Solo se envía el ISBN a Open Library y Google Books. La imagen del código se queda en tu dispositivo."
         : "Consulta local. La imagen del código no se guarda ni sustituye la foto de la caja.";
     modal.showModal();
     modal.scrollTop = 0;
