@@ -144,6 +144,22 @@ test("Una variante cambia el crédito de arte y solo sustituye la petición pend
   );
 });
 
+test("El crédito de la carta no elige a quién pedir la firma", () => {
+  for (const { f } of poggles) {
+    for (const previa of [
+      {},
+      { firma: "", rolFirma: "" },
+      { autor: f.firma, firma: f.firma },
+      { firma: "", rolFirma: "ilustrador" },
+    ]) {
+      const datos = datosVariante(f, previa);
+      assert.equal(datos.autor, f.firma);
+      assert.equal("firma" in datos, false);
+      assert.equal("rolFirma" in datos, false);
+    }
+  }
+});
+
 test("Marcar dos variantes conserva la principal y crea dos ejemplares independientes sin autógrafos", () => {
   const [base, hyper, foil] = indice.porCarta.get("6b070f0ae43167f267a31026");
   const precios = { swu: { [foil.ref]: [1, "Foil", 4, "Rare"] } };
@@ -159,6 +175,8 @@ test("Marcar dos variantes conserva la principal y crea dos ejemplares independi
   );
   for (const p of altas) {
     assert.equal(p.firmada, false);
+    assert.equal(p.firma, "");
+    assert.equal(p.rolFirma, null);
     assert.equal(p.foto, undefined);
     assert.equal(p.firmaExtra, undefined);
     assert.equal(p.id, undefined);
@@ -195,5 +213,6 @@ test("Las variantes de otros juegos se guardan por la referencia del mercado y e
   assert.equal(p.swu, null);
   assert.equal(p.mercado, otra.ref);
   assert.equal(p.autor, otra.firma);
-  assert.equal(p.rolFirma, "ilustrador");
+  assert.equal(p.firma, "");
+  assert.equal(p.rolFirma, null);
 });

@@ -32,8 +32,9 @@ export function datosVariante(f, previa) {
   const autor = (f.firma || "").slice(0, 100);
   const actualizarFirma =
     !previa.firmada &&
-    (!previa.rolFirma || previa.rolFirma === "ilustrador") &&
-    (!previa.firma || previa.firma === previa.autor);
+    previa.rolFirma === "ilustrador" &&
+    !!previa.firma &&
+    previa.firma === previa.autor;
   return {
     obra: ((f.juego || "Star Wars") + " · " + f.coleccion).slice(0, 100),
     variante: f.normal ? "normal" : "especial",
@@ -59,7 +60,8 @@ export function nuevasVariantes(seleccion, existentes, principal, precios) {
       swu: f.juego ? null : f.ref,
       mercado: f.juego ? f.ref : null,
       rareza: rareza(f.rareza || precios?.swu?.[f.ref]?.[3]) || null,
-      rolFirma: datos.firma ? "ilustrador" : null,
+      firma: "",
+      rolFirma: null,
       firmada: false,
       evento: "",
     });
