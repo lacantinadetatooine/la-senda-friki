@@ -1,10 +1,11 @@
 import { normal } from "./coincidencias.mjs";
-import { cargarSWU } from "./swu.mjs?v=23";
+import { cargarSWU } from "./swu.mjs?v=42";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
-import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=39";
-import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=41";
-import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=41";
+import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=42";
+import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=42";
+import { esNovela, portadaAlternativa } from "./biblioteca.mjs?v=42";
+import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=42";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -169,10 +170,12 @@ async function buscarCartas(q) {
   if (!sw && !op && !magic && !pk) throw Error();
   return cartas(q, { sw, op, precios, magic, pk });
 }
-function ediciones(q, externas = []) {
+function ediciones(q, externas = [], libro = false) {
   const local = porCodigoComic(q);
   const mapa = new Map();
-  for (const f of [...(local ? [local] : buscarLocal(q)), ...externas]) {
+  const catalogo = local ? [local] : buscarLocal(q);
+  const coincidencias = libro && !local ? catalogo.filter(f => esNovela(f)) : catalogo;
+  for (const f of [...coincidencias, ...externas]) {
     const id = claveComic(f);
     if (!mapa.has(id))
       mapa.set(id, {
@@ -217,7 +220,7 @@ export function crearGaleria({
     texto = $("consultaGaleria"),
     red = $("redGaleria"),
     mas = $("masGaleria");
-  let tipo,
+  let libro = false, tipo,
     control,
     filas,
     visibles,
@@ -247,11 +250,8 @@ export function crearGaleria({
     revisar.textContent = revisionLote
       ? "Volver a resultados"
       : "Ver selección";
-    guardar.textContent = !n
-      ? "Añadir cómics"
-      : n === 1
-        ? "Añadir 1 cómic"
-        : "Añadir " + n + " cómics";
+    const unidad = libro ? "libro" : "cómic";
+    guardar.textContent = "Añadir " + (n ? n + " " : "") + unidad + (n === 1 ? "" : "s");
     $("avisoLote").textContent = n
       ? "Se guardarán sin firma y sin evento."
       : "Marca una o varias portadas para añadirlas.";
@@ -313,6 +313,7 @@ export function crearGaleria({
     img.referrerPolicy = "no-referrer";
     img.onerror = () => img.replaceWith(hueco);
     if (tipo === "comic") respaldoComic(img, f);
+    img.classList.toggle("base-swu", !!f.base);
     img.src = f.foto;
     if (tipo !== "comic") respaldo(img);
     contenedor.replaceChildren(img);
@@ -338,6 +339,8 @@ export function crearGaleria({
       "small",
       [f.codigo, f.coleccion, f.fecha, f.formato].filter(Boolean).join(" · "),
     );
+    if (tipo === "comic" && portadaAlternativa(f.titulo))
+      etiqueta.append(" · Portada alternativa");
     boton.append(mini, etiqueta, el("strong", f.titulo), detalle);
     if (f.sub && f.sub !== f.titulo)
       boton.append(
@@ -436,9 +439,9 @@ export function crearGaleria({
         (revisionLote
           ? " · Toca una portada para quitarla."
           : varios
-            ? " · Marca los tomos que tienes."
+            ? (libro ? " · Marca los libros que tienes." : " · Marca los tomos que tienes.")
             : " · Toca una imagen para elegir.")
-      : "Sin resultados. Prueba con menos palabras.";
+      : libro ? "Sin resultados. Prueba con menos palabras o pulsa Buscar en internet." : "Sin resultados. Prueba con menos palabras.";
     pagina();
     actualizarLote();
     ventana.scrollTop = 0;
@@ -461,7 +464,7 @@ export function crearGaleria({
     try {
       const resultados =
         tipo === "comic"
-          ? ediciones(q, internet ? await buscarLibros(q, control.signal) : [])
+          ? ediciones(q, internet ? await buscarLibros(q, control.signal, libro) : [], libro)
           : tipo === "funko"
             ? await funkos(q)
             : await buscarCartas(q);
@@ -499,15 +502,16 @@ export function crearGaleria({
     estado.textContent = "Pulsa Buscar para ver los resultados.";
   };
   return (key, q) => {
-    tipo = key;
+    libro = key === "libro";
+    tipo = libro ? "comic" : key;
     seleccion.clear();
-    varios = key === "comic" && permiteLote();
+    varios = tipo === "comic" && permiteLote();
     revisionLote = false;
     parar();
     actualizarLote();
-    $("modoComics").hidden = key !== "comic" || !permiteLote();
+    $("modoComics").hidden = tipo !== "comic" || !permiteLote();
     $("titGaleria").textContent = {
-      comic: "Elige tu edición",
+      comic: libro ? "Elige tus libros" : "Elige tu edición",
       carta: "Elige tu carta",
       funko: "Elige tu Funko",
     }[tipo];

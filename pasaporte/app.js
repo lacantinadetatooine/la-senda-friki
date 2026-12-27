@@ -1,29 +1,30 @@
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=41";
+import { tipoVisible, fichaGuardada, portadaAlternativa } from "./biblioteca.mjs?v=42";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=42";
 import {
   crearComics,
   portadaComic,
   datosComic,
   claveComic,
-} from "./comics.mjs?v=41";
+} from "./comics.mjs?v=42";
 import {
   indiceCarta,
   coincideCarta,
   ordenarPortadas,
-} from "./buscador.mjs?v=34";
+} from "./buscador.mjs?v=42";
 import {
   variantesDe,
   nuevasVariantes,
   rotuloVariante,
   datosVariante,
-} from "./variantes.mjs?v=39";
+} from "./variantes.mjs?v=42";
 import {
   familia,
   compararVersiones,
   recuento,
   nombreVersion,
   edicionDe,
-} from "./versiones.mjs?v=31";
-import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=39";
+} from "./versiones.mjs?v=42";
+import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=42";
 import {
   juego,
   varianteCarta,
@@ -37,16 +38,16 @@ import {
   mismaCarta,
   duplicada,
   anteriores,
-} from "./coleccion.mjs?v=34";
+} from "./coleccion.mjs?v=42";
 import {
   cargarPrecios,
   precioSWU,
   valorColeccion,
   resumen,
   desdeReferencia,
-} from "./mercado.mjs?v=39";
-import { cargarSWU } from "./swu.mjs?v=23";
-import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=39";
+} from "./mercado.mjs?v=42";
+import { cargarSWU } from "./swu.mjs?v=42";
+import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=42";
 import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=36";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=29";
 import {
@@ -63,8 +64,8 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=41";
-import { crearEscaner } from "./escaner.mjs?v=41";
+} from "./codigos.mjs?v=42";
+import { crearEscaner } from "./escaner.mjs?v=42";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -90,6 +91,7 @@ const clases = {
   comic: ["Cómic", "book-open"],
   funko: ["Funko", "box"],
   carta: ["Carta", "layers"],
+  libro: ["Libro", "book"],
 };
 const pagina = new URL("pasaporte.html", location.href).href;
 let api,
@@ -101,6 +103,7 @@ let api,
   google = false,
   edicion,
   tipo,
+  libro = false,
   filtro = "",
   fotoNueva,
   version = 0,
@@ -1005,7 +1008,7 @@ function pintar() {
         datos = el("span", null, "info");
       poster.classList.toggle("formato-carta", p.tipo === "carta");
       poster.classList.toggle("formato-funko", p.tipo === "funko");
-      poster.append(icon(clases[p.tipo][1]));
+      poster.append(icon(clases[tipoVisible(p)][1]));
       if (p.tipo === "funko" && p.funko && !p.conFoto) {
         leerFigura(p.funko).then((f) => {
           if (!f || !poster.isConnected) return;
@@ -1026,8 +1029,8 @@ function pintar() {
       b.classList.toggle("especial", especial);
       const distintivo = el("span", null, "distintivo");
       distintivo.append(
-        icon(especial ? "destellos" : clases[p.tipo][1]),
-        clases[p.tipo][0] + (variante ? " " + variante : ""),
+        icon(especial ? "destellos" : clases[tipoVisible(p)][1]),
+        clases[tipoVisible(p)][0] + (variante ? " " + variante : ""),
       );
       const firma = el(
         "span",
@@ -1065,6 +1068,7 @@ function pintar() {
       for (const texto of [
         p.obra,
         p.tipo === "comic" && p.comic?.editorial,
+        p.tipo === "comic" && portadaAlternativa(p.titulo) && "Portada alternativa",
         ...(p.tipo === "carta"
           ? detallesFirma(p)
           : [
@@ -1450,12 +1454,14 @@ $("verOriginal").onclick = async () => {
     : f.foto;
   if (oficial !== f || !$("editor").open) return;
   if (!src) return aviso("No se pudo abrir la imagen.", true);
+  $("foto").classList.toggle("base-swu", !propia && !!f.base);
   $("foto").src = src;
   show("foto");
   txt("verOriginal", propia ? "Ver catálogo" : "Ver mi foto");
 };
 function mostrarOficial(f, enfocar = false) {
   previsualizar(f.foto);
+  $("foto").classList.toggle("base-swu", !!f.base);
   oficial = f;
   referenciaSWU = f.juego ? null : f.ref;
   referenciaMercado = f.juego ? f.ref : null;
@@ -1581,6 +1587,7 @@ function presentarCatalogo(f, turno) {
     if (turno === revisionPrecio) ocultarCatalogo();
   };
   img.alt = f.titulo + " · " + f.codigo;
+  img.classList.toggle("base-swu", !!f.base);
   img.src = f.foto;
   respaldoOP(img);
 }
@@ -2298,7 +2305,7 @@ campo("pieza", "titulo").addEventListener("input", () => {
   tituloBarras = "";
   ocultarEdiciones();
 });
-const comics = crearComics((f) => ponerComic(f, true));
+const comics = crearComics((f) => ponerComic(f, true), () => libro);
 function sagaComic(f) {
   return (
     f.obra ||
@@ -2408,7 +2415,7 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
     $("datoBarras").append(b);
   }
 });
-$("escanear").onclick = () => abrirEscaner(tipo);
+$("escanear").onclick = () => abrirEscaner(tipo, libro);
 let refFigura = null;
 function ponerFigura(f) {
   refFigura = f?.ref || null;
@@ -2431,7 +2438,7 @@ function guardarComics(seleccion) {
   const comicsNuevos = seleccion.map((f) => ({
     titulo: f.titulo.trim().slice(0, 100),
     obra: (sagaComic(f) || f.editorial || "").slice(0, 100),
-    comic: datosComic(f),
+    comic: fichaGuardada(datosComic(f), libro),
   }));
   const borrador =
     fotoNueva ||
@@ -2445,7 +2452,7 @@ function guardarComics(seleccion) {
     let agregados;
     $("repetirGaleria").inert = true;
     $("filtroGaleria").disabled = true;
-    txt("avisoLote", "Guardando los cómics…");
+    txt("avisoLote", libro ? "Guardando los libros…" : "Guardando los cómics…");
     try {
       ({ agregados } = await pasaporte("guardar_comics", {
         comics: comicsNuevos,
@@ -2464,12 +2471,12 @@ function guardarComics(seleccion) {
     if (id !== editorId) return;
     $("galeria").close();
     if (!borrador) $("editor").close();
-    filtro = "comic";
+    filtro = libro ? "libro" : "comic";
     $("estado").value = "";
     $("buscarMisCartas").value = "";
     const omitidos = comicsNuevos.length - agregados;
-    let resultado =
-      agregados === 1 ? "1 cómic añadido." : agregados + " cómics añadidos.";
+    const unidad = libro ? "libro" : "cómic";
+    let resultado = agregados === 1 ? "1 " + unidad + " añadido." : agregados + " " + unidad + "s añadidos.";
     if (omitidos) resultado += " Ya tenías " + omitidos + ".";
     try {
       await refrescar();
@@ -2535,7 +2542,7 @@ $("abrirGaleria").onclick = () => {
   if (leyendo || ocupado) return;
   const nombre = campo("pieza", "titulo").value.trim();
   galeria(
-    tipo,
+    libro ? "libro" : tipo,
     $("nombreGaleria").value.trim() ||
       (!provisionalAnterior(nombre) ? nombre : ""),
   );
@@ -2546,12 +2553,27 @@ $("nombreGaleria").onkeydown = (e) => {
     $("abrirGaleria").click();
   }
 };
-function categoria(key) {
+function categoria(seccionElegida) {
+  const antesLibro = libro;
+  libro = seccionElegida === "libro";
+  // ISBN, encuadre y almacenamiento usan el mismo formato bibliográfico.
+  const key = libro ? "comic" : seccionElegida;
+  if (antesLibro !== libro) {
+    $("nombreGaleria").value = "";
+    comics.cerrar();
+  }
+  if (!comics.datos()?.editorial)
+    txt("editorialComic", libro ? "Ficha del libro" : "Ficha del cómic");
+  if (antesLibro !== libro || !$("editor").open)
+    $("funcionCredito").value = libro ? "Autoría" : "Guion";
+  $("textoComic").placeholder = libro ? "Darth Plagueis" : "Doctora Aphra 6";
+  $("modosFoto").querySelector('[data-formato="comic"]').textContent = libro ? "Libro" : "Cómic";
   $("nombreGaleria").placeholder = {
+    libro: "Heredero del Imperio",
     comic: "Doctora Aphra",
     funko: "Darth Vader",
     carta: "Poggle el Menor",
-  }[key];
+  }[seccionElegida];
   if (key !== tipo) {
     $("nombreGaleria").value = "";
     ponerFigura(null);
@@ -2590,7 +2612,7 @@ function categoria(key) {
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   actualizarFirmas();
-  grupo("categorias", tipo, (elegido) => {
+  grupo("categorias", seccionElegida, (elegido) => {
     tipoManual = true;
     categoria(elegido);
     programarPrecio();
@@ -2611,6 +2633,7 @@ function previsualizar(src) {
   show("verOriginal", false);
   cerrarBusqueda();
   const img = $("foto");
+  img.classList.remove("base-swu");
   if (src) img.src = src;
   else img.removeAttribute("src");
   show("foto", !!src);
@@ -2631,8 +2654,8 @@ async function abrir(p = null, sugerencia = null) {
   $("pieza").reset();
   limpiarBarras();
   sugeridos.clear();
-  tipoManual = !!p;
-  tipoInicial = p?.tipo || "carta";
+  tipoManual = !!p || filtro === "libro";
+  tipoInicial = p ? tipoVisible(p) : filtro === "libro" ? "libro" : "carta";
   categoria(tipoInicial);
   txt("titEditor", p ? "Editar pieza" : "Nueva pieza");
   show("eliminar", !!p);
@@ -2725,7 +2748,7 @@ async function abrir(p = null, sugerencia = null) {
 $("nueva").onclick = $("primera").onclick = () => abrir();
 function confirmarFormato(formato) {
   tipoManual = true;
-  categoria(formato);
+  categoria(formato === "comic" && libro ? "libro" : formato);
 }
 const abrirVisor = crearVisor(async (lienzo, formato, ajuste, soloTitulo) => {
   if (!$("editor").open || leyendo || ocupado) return;
@@ -2904,7 +2927,7 @@ $("pieza").onsubmit = (e) => {
       tipo,
       id: edicion?.id,
       funko: tipo === "funko" ? refFigura : null,
-      comic: tipo === "comic" ? comics.datos() : null,
+      comic: tipo === "comic" ? fichaGuardada(comics.datos(), libro) : null,
       variante:
         tipo === "carta" ? campo("pieza", "variante").value || "normal" : null,
       firmada: campo("pieza", "firmada").checked,
@@ -3411,7 +3434,7 @@ function pintarMochila() {
       const detalles = el("span");
       detalles.append(
         el("strong", p.titulo),
-        el("small", p.firma || clases[p.tipo][0]),
+        el("small", p.firma || clases[tipoVisible(p)][0]),
       );
       detalles.append(
         el(

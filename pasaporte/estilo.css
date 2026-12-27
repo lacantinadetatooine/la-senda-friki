@@ -2123,3 +2123,45 @@ progress::-webkit-progress-value {
 #creditosComic label {display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px;font-weight:600;cursor:pointer;margin:0}
 #creditosComic input[type=checkbox] {margin:0;width:19px;height:19px;accent-color:var(--accent)}
 #creditosComic label:has(:checked) {color:var(--accent)}
+
+/* Las bases oficiales vienen en un lienzo vertical con el título a la izquierda. */
+img.base-swu {
+  transform: rotate(90deg) scale(.71);
+  transform-origin: center;
+}
+@supports (width: 1cqh) {
+  :is(.poster, .miniGaleria, .marco, #imagenSWU):has(> img.base-swu) {
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+  }
+  #imagenSWU:has(> img.base-swu) {
+    width: 100%;
+    aspect-ratio: 1000 / 716;
+    max-height: 68dvh;
+    margin: 12px auto;
+  }
+  :is(.poster, .miniGaleria, .marco, #imagenSWU) > img.base-swu {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 100cqh;
+    height: 100cqw;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+    margin: 0;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  #pieza .marco img.base-swu:is(#foto, #fotoCatalogo) {
+    inset: 50% auto auto 50%;
+    height: 100cqw;
+  }
+}
+#categorias button, #tipos button { min-width: 0; gap: 5px }
+@media (max-width: 520px) {
+  #tipos {gap: 1px}
+  #tipos button {padding-inline: 3px; flex: 1 1 auto}
+}
+@media (max-width: 355px) {
+  #tipos button {font-size: 12px}
+}

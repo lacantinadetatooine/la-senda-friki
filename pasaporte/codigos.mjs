@@ -397,7 +397,7 @@ export async function consultarCreditos(codigo, signal) {
   return buscarLibro(codigo, signal, true);
 }
 // Solo una búsqueda explícita envía texto. El reconocimiento de portada es local.
-export async function buscarLibros(q, signal) {
+export async function buscarLibros(q, signal, libro = false) {
   const texto = encodeURIComponent(q.trim().slice(0, 100));
   const servicios = await Promise.allSettled([
     consultarLibro(google(texto, 12), signal),
@@ -443,7 +443,7 @@ export async function buscarLibros(q, signal) {
   }
   const opciones = [...resultados.values()];
   // Cuando ya hay cómics con ese título, evita mezclar homónimos de otros géneros.
-  const locales = buscarLocal(q);
+  const locales = libro ? [] : buscarLocal(q);
   if (locales.length) {
     const editoriales = new Set(
       locales.map((f) => normal(f.editorial)).filter(Boolean),

@@ -6,7 +6,7 @@ import {
   decodificar,
   buscarCodigo,
   votar,
-} from "./codigos.mjs?v=41";
+} from "./codigos.mjs?v=42";
 const $ = (id) => document.getElementById(id);
 export function crearEscaner(aplicar) {
   const modal = $("lectorBarras"),
@@ -271,14 +271,14 @@ export function crearEscaner(aplicar) {
       mensaje("Cámara en pausa.");
     }
   });
-  return (formato) => {
+  return (formato, libro = false) => {
     tipo = formato;
     $("etiquetaCodigo").textContent =
       tipo === "funko"
         ? "Código de barras o Item No. (5 cifras)"
         : "ISBN, EAN o UPC con suplemento";
     $("titBarras").textContent =
-      tipo === "comic" ? "Escanear cómic" : "Escanear Funko";
+      libro ? "Escanear libro" : tipo === "comic" ? "Escanear cómic" : "Escanear Funko";
     $("guiaBarras").textContent =
       tipo === "comic"
         ? "Centra las barras y deja visibles las cifras pequeñas de la derecha. Si no hay código, vuelve y busca el título."

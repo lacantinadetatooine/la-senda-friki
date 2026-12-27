@@ -1,8 +1,11 @@
 import { normal } from "./coincidencias.mjs";
 
+import { tipoVisible } from "./biblioteca.mjs?v=42";
+
 const comparar = new Intl.Collator("es", { numeric: true, sensitivity: "base" })
   .compare;
 export function juego(p) {
+  if (tipoVisible(p) === "libro") return "Libros";
   if (p.tipo !== "carta") return p.tipo === "comic" ? "Cómics" : "Funkos";
   const obra = p.obra?.split("·")[0].trim() || "";
   const clave = normal(obra);
@@ -118,7 +121,7 @@ export function secciones(
   for (const [nombre, grupo] of grupos) {
     const visibles = grupo.filter(
       (p) =>
-        (!tipo || p.tipo === tipo) &&
+        (!tipo || tipoVisible(p) === tipo) &&
         (!estado || (estado === "firmada" ? tieneFirma(p) : !p.firmada)) &&
         (!coleccion || (p.tipo === "carta" && nombre === coleccion)) &&
         (!variante || varianteCarta(p) === variante) &&

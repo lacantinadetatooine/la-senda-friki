@@ -99,7 +99,7 @@ test("Solo extrae identificadores de enlaces compatibles", () => {
     { juego: "pkm", id: "xy8-63" },
   );
 });
-test("La guía diferencia Poggle Hiperespacio y Showcase y no presenta precios antiguos como actuales", () => {
+test("La guía diferencia Poggle Hyperspace y Showcase y no presenta precios antiguos como actuales", () => {
   const guia = JSON.parse(
     readFileSync(new URL("../pasaporte/precios.json", import.meta.url)),
   );
