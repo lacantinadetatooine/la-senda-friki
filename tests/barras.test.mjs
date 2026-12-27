@@ -51,7 +51,7 @@ function modulos(codigo) {
   );
 }
 function pixeles(codigo, w, h) {
-  const m = modulos(codigo),
+  const m = codigo.length > 18 ? codigo : modulos(codigo),
     total = m.length + 20;
   const datos = new Uint8ClampedArray(w * h * 4).fill(255);
   for (let x = 0; x < w; x++) {
@@ -142,7 +142,7 @@ const isbn = "9781401245252",
   google =
     "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
     isbn +
-    "&maxResults=1&fields=items(volumeInfo(title,subtitle,industryIdentifiers))";
+    "&maxResults=1&fields=items(volumeInfo(title,subtitle,industryIdentifiers,authors,publisher,publishedDate,pageCount,language))";
 function servicios(t, { ol, gb }) {
   const llamadas = [];
   t.mock.method(globalThis, "fetch", async (url, opciones) => {
@@ -213,4 +213,22 @@ test("Al cancelar la consulta en curso no se contacta con otra fuente", async (t
   control.abort();
   await assert.rejects(consulta, { name: "AbortError" });
   assert.equal(peticiones.mock.callCount(), 1);
+});
+
+test("El lector distingue dos grapas con idéntico UPC y suplemento EAN-5 diferente", async () => {
+  // Paridad EAN-5 para 04011 y 04021. Se incluye el espacio entre las dos etiquetas.
+  for (const [numero, paridad] of [
+    ["04011", "LGLLG"],
+    ["04021", "LGLGL"],
+  ]) {
+    const extension = [...numero]
+      .map((n, i) => (paridad[i] === "L" ? L : G)[n])
+      .join("01");
+    const barras = modulos("0759606209170") + "0000000001011" + extension;
+    simular([barras]);
+    assert.equal(
+      await decodificar({ width: 840, height: 200 }, false, { tipo: "comic" }),
+      "0759606209170" + numero,
+    );
+  }
 });

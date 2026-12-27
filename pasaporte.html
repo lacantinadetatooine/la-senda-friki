@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob: https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=34" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=37" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=36"></script>
+    <script type="module" src="pasaporte/app.js?v=37"></script>
   </head>
   <body>
     <header class="topbar">
@@ -561,9 +561,7 @@
         <p>
           El escáner de códigos de barras procesa la imagen en tu dispositivo y
           conserva la foto de portada. Las referencias de Funko se consultan
-          localmente. Para cómics se envía el ISBN a Open Library y, si no lo
-          tiene, a Google Books, que reciben también la dirección IP de la
-          conexión.
+          localmente. Para los cómics, la comparación de portadas y la búsqueda de grapas por UPC son locales. Para libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro y Planeta. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
         </p>
         <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
@@ -684,7 +682,18 @@
               <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8"/>
             </svg>Escanear código de barras
           </button>
-          <p id="avisoISBN" class="peque" hidden>Si la foto incluye un ISBN, se consulta en Open Library y, si hace falta, en Google Books. Solo se envía el número.</p>
+          <p id="avisoISBN" class="peque" hidden>Escanea el ISBN o el UPC. Si no tiene código, haz una foto de la portada o busca el título.</p>
+          <details id="buscarComic" hidden>
+            <summary>Buscar por título, autor o código</summary>
+            <div class="entradaSWU">
+              <input id="textoComic" type="search" aria-label="Título, autor o código del cómic" placeholder="Doctora Aphra 6" maxlength="100" autocomplete="off">
+              <button id="enviarComic" class="primario" type="button">Buscar</button>
+            </div>
+            <p class="peque" id="mensajeComic" role="status"></p>
+            <div id="resultadosComic"></div>
+            <button type="button" class="enlace" id="redComic">Buscar en internet</button>
+            <p class="peque">Al buscar en internet se envía el texto a Open Library y Google Books. La foto se analiza en tu dispositivo.</p>
+          </details>
           <p id="datoBarras" class="peque" role="status" hidden></p>
         </div>
         <div id="enlaceSWU" hidden>
@@ -853,6 +862,24 @@
             maxlength="100"
             placeholder="Por ejemplo, Star Wars"
         /></label>
+        <section id="fichaComic" hidden aria-label="Edición y equipo creativo">
+          <div class="fila"><strong id="editorialComic">Edición</strong><a id="origenComic" target="_blank" rel="noopener noreferrer" hidden>Ver ficha</a></div>
+          <p id="detalleComic" class="peque"></p>
+          <p id="equipoComic">Elige de quién quieres la firma</p>
+          <div id="creditosComic"></div>
+          <details id="editarComic">
+            <summary>Editar edición y créditos</summary>
+            <label>Editorial<input id="editorComic" maxlength="100" placeholder="Editorial de este ejemplar"></label>
+            <label>ISBN, UPC o EAN<input id="codigoComic" maxlength="28" placeholder="Opcional" autocomplete="off"></label>
+            <div class="entradaSWU">
+              <label>Nombre<input id="nuevoCredito" maxlength="100"></label>
+              <label>Función<select id="funcionCredito"><option>Guion</option><option>Dibujo</option><option>Color</option><option>Tinta</option><option>Portada</option><option>Rotulación</option><option>Traducción</option><option>Autoría</option></select></label>
+            </div>
+            <button class="enlace" type="button" id="anadirCredito">Añadir crédito</button>
+            <div id="quitarCreditos"></div>
+            <button class="enlace" type="button" id="desvincularComic">Quitar ficha de la edición</button>
+          </details>
+        </section>
         <label id="creditoCarta" hidden>Ilustrador de la carta
           <input name="autor" maxlength="100" placeholder="Nombre del ilustrador">
         </label>
@@ -944,7 +971,7 @@
       <input type="file" id="archivoBarras" accept="image/*" hidden>
       <form id="teclearBarras">
         <label><span id="etiquetaCodigo">Código de barras</span>
-          <input required inputmode="numeric" autocomplete="off" id="numeroBarras" maxlength="24" placeholder="Escribe o pega el código">
+          <input required inputmode="numeric" autocomplete="off" id="numeroBarras" maxlength="30" placeholder="Escribe o pega el código">
         </label>
         <button class="primario" id="buscarBarras">Buscar código</button>
       </form>

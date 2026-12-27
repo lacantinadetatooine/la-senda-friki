@@ -1,3 +1,4 @@
+import { crearComics, portadaComic } from "./comics.mjs?v=37";
 import {
   indiceCarta,
   coincideCarta,
@@ -51,10 +52,13 @@ import { cargarCartas, reconocerCarta } from "./catalogo.mjs?v=23";
 import {
   buscarCodigo,
   codigoEnTexto,
+  codigoComicEnTexto,
+  porCodigoComic,
+  porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=28";
-import { crearEscaner } from "./escaner.mjs?v=28";
+} from "./codigos.mjs?v=37";
+import { crearEscaner } from "./escaner.mjs?v=37";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -63,7 +67,7 @@ import {
   personaje,
   porSubtitulo,
 } from "./lectura.mjs?v=26";
-import { cruzar, gruposMochila, normal } from "./coincidencias.mjs";
+import { cruzar, gruposMochila, normal } from "./coincidencias.mjs?v=37";
 import { url, clavePublica } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, visible = true) => ($(id).hidden = !visible);
@@ -996,6 +1000,13 @@ function pintar() {
       poster.classList.toggle("formato-carta", p.tipo === "carta");
       poster.classList.toggle("formato-funko", p.tipo === "funko");
       poster.append(icon(clases[p.tipo][1]));
+      if (p.tipo === "comic") {
+        poster.classList.add("formato-comic");
+        if (!p.conFoto) {
+          const portada = portadaComic(p.comic?.codigo);
+          if (portada) poster.replaceChildren(portada);
+        }
+      }
       const variante = varianteCarta(p);
       const especial = variante === "especial";
       b.classList.toggle("especial", especial);
@@ -1012,7 +1023,7 @@ function pintar() {
             : "1 firma"
           : p.firmada
             ? "Firmada"
-            : p.tipo === "carta" && !p.firma && !p.rolFirma
+            : p.tipo !== "funko" && !p.firma && !p.rolFirma
               ? "Sin firmar"
               : "Por firmar",
         "estado-firma",
@@ -1039,6 +1050,7 @@ function pintar() {
       }
       for (const texto of [
         p.obra,
+        p.tipo === "comic" && p.comic?.editorial,
         ...(p.tipo === "carta" ? detallesFirma(p) : [p.firma]),
         eventoNombre(p.evento),
         p.eventoExtra && p.eventoExtra !== p.evento
@@ -1474,7 +1486,7 @@ async function identificarPrecio(src, ids) {
     const img = new Image();
     img.src = src;
     const [vision] = await Promise.all([
-      import("./ilustraciones.mjs?v=36"),
+      import("./ilustraciones.mjs?v=37"),
       img.decode(),
     ]);
     return await vision.codigoPorArte(sinMargenes(img), ids);
@@ -1846,7 +1858,7 @@ function completar(datos = {}) {
   // En las fichas del catálogo «firma» es el crédito de arte. En el
   // pasaporte la persona que firma solo se elige de forma explícita.
   const campos =
-    tipo === "carta" ? ["titulo", "obra"] : ["titulo", "obra", "firma"];
+    tipo !== "funko" ? ["titulo", "obra"] : ["titulo", "obra", "firma"];
   for (const n of campos) {
     const c = campo("pieza", n);
     if (c.value.trim()) continue;
@@ -1962,7 +1974,13 @@ function pararLectura() {
   show("omitirLectura", false);
 }
 $("omitirLectura").onclick = () => pararLectura();
-async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
+async function reconocer(
+  lienzo,
+  id,
+  guiada = false,
+  soloTitulo = false,
+  imagenBarras = lienzo,
+) {
   const control = new AbortController();
   lectorActivo = control;
   const { signal } = control;
@@ -1979,14 +1997,15 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
         once: true,
       }),
     );
+    if (tipo === "comic") comics.cerrar();
     // Si en la foto se ve el código de barras de la contraportada, el ISBN
     // identifica el tomo con exactitud y no hace falta adivinar por la portada.
     if (tipo === "funko" || (tipo === "comic" && !soloTitulo)) {
       const codigo = await Promise.race([
-        decodificar(lienzo, false, {
+        decodificar(tipo === "comic" ? imagenBarras : lienzo, false, {
           tipo,
           signal,
-          presupuesto: tipo === "comic" ? 1500 : 4000,
+          presupuesto: tipo === "comic" ? 2800 : 4000,
         }).catch(() => ""),
         cancelada,
       ]);
@@ -1995,14 +2014,22 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
         txt(
           "estadoFoto",
           tipo === "comic"
-            ? "Código de barras detectado. Consultando el ISBN…"
+            ? "Código detectado. Buscando la edición…"
             : "Buscando en el catálogo de Funko…",
         );
         const ficha = await buscarCodigo(codigo, tipo, signal).catch(
           () => null,
         );
         if (signal.aborted || id !== editorId) return;
+        if (!ficha && tipo === "comic") {
+          ponerComic({ codigo, opciones: [] });
+          return;
+        }
         if (ficha) {
+          if (tipo === "comic") {
+            ponerComic(ficha);
+            return;
+          }
           completar(ficha);
           txt("estadoFoto", codigo + " · " + ficha.fuente);
           return;
@@ -2012,7 +2039,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=36")
+        import("./ilustraciones.mjs?v=37")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )
@@ -2021,6 +2048,14 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       ]);
       if (signal.aborted || id !== editorId) return;
       if (visual) {
+        if (visual.isbn) {
+          if (tipo !== "comic") categoria("comic");
+          const ficha = porCodigoComic(visual.isbn);
+          if (ficha) {
+            ponerComic(ficha, false, true);
+            return;
+          }
+        }
         const datos = visual.tipo === "carta" ? await cargarArtistas() : null;
         if (id !== editorId || signal.aborted) return;
         let ficha = conEdicion(visual, datos);
@@ -2064,6 +2099,31 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       cancelada,
     ]);
     if (id !== editorId || signal.aborted) return;
+    if (tipo === "comic") {
+      const codigo = !soloTitulo && codigoComicEnTexto(lineas);
+      if (codigo) {
+        const f = await buscarCodigo(codigo, tipo, signal).catch(() => null);
+        if (id !== editorId || signal.aborted) return;
+        if (f) {
+          ponerComic(f);
+          return;
+        }
+      }
+      const opciones = porPortada(lineas);
+      if (opciones.length) {
+        const q = opciones[0].titulo.split(/\s*(?:nº|Vol\.|#)/i)[0].trim();
+        comics.ofrecer(
+          opciones,
+          q,
+          "He encontrado posibles ediciones. Elige la portada de tu ejemplar.",
+        );
+        txt(
+          "estadoFoto",
+          "Comprueba el tomo y la editorial en los resultados.",
+        );
+        return;
+      }
+    }
     if (soloTitulo) {
       const leido = extraer(lineas, [], "comic");
       if (!leido.titulo) {
@@ -2151,14 +2211,28 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
         }
       }
     }
-    if (id === editorId && !signal.aborted)
-      completar(
-        extraer(
-          lineas,
-          cruces.map((r) => r.persona),
-          tipoManual ? tipo : "",
-        ),
+    if (id === editorId && !signal.aborted) {
+      const leido = extraer(
+        lineas,
+        cruces.map((r) => r.persona),
+        tipoManual ? tipo : "",
       );
+      completar(leido);
+      if (tipo === "comic" && !comics.datos()?.creditos?.length) {
+        txt(
+          "estadoFoto",
+          leido.titulo
+            ? "Título provisional. Busca la edición por título o escanea el código."
+            : "No he identificado la portada. Prueba el buscador o escanea el código.",
+        );
+        if (leido.titulo)
+          comics.ofrecer(
+            [],
+            leido.titulo,
+            "Revisa el texto y pulsa «Buscar en internet» para ver ediciones.",
+          );
+      }
+    }
   } catch {
     if (id === editorId && (lectorActivo === control || !lectorActivo)) {
       if (!soloTitulo) completar();
@@ -2200,10 +2274,69 @@ campo("pieza", "titulo").addEventListener("input", () => {
   tituloBarras = "";
   ocultarEdiciones();
 });
+const comics = crearComics((f) => ponerComic(f, true));
+function ponerComic(f, explicito = false, visual = false) {
+  if (tipo !== "comic" || !$("editor").open) return;
+  if (f.opciones) {
+    comics.grapa(f);
+    txt(
+      "estadoFoto",
+      "Comprueba el código y elige una edición o escribe el título.",
+    );
+    return;
+  }
+  const titulo = campo("pieza", "titulo"),
+    anterior = comics.datos();
+  const otroCodigo = anterior?.codigo && anterior.codigo !== f.codigo;
+  const manual =
+    titulo.value.trim() &&
+    !sugeridos.has("titulo") &&
+    !provisionalAnterior(titulo.value) &&
+    !tituloBarras;
+  if (
+    !explicito &&
+    (otroCodigo || (manual && normal(titulo.value) !== normal(f.titulo)))
+  ) {
+    comics.ofrecer(
+      [f],
+      f.titulo,
+      "La edición encontrada es distinta. Tócala para sustituir la ficha actual.",
+    );
+    return;
+  }
+  if (!explicito && anterior?.codigo === f.codigo && anterior.creditos.length) {
+    txt("estadoFoto", "Edición confirmada. Se conservan tus créditos.");
+    return;
+  }
+  titulo.value = tituloBarras = f.titulo;
+  sugeridos.delete("titulo");
+  const saga =
+    f.obra ||
+    extraer([{ text: f.titulo, confidence: 100, alto: 1, y: 0 }], [], "comic")
+      .obra;
+  if (explicito || !obraPieza.value || obraBarras || sugeridos.has("obra")) {
+    obraPieza.value = obraBarras = saga || f.editorial || "";
+    sugeridos.delete("obra");
+  }
+  comics.cargar(f);
+  txt("datoBarras", "");
+  show("datoBarras", false);
+  txt(
+    "estadoFoto",
+    (visual ? "Portada reconocida · " : "") +
+      [f.titulo, f.editorial || f.fuente].filter(Boolean).join(" · ") +
+      ". Revisa los créditos y elige una firma si quieres.",
+  );
+  if (explicito) $("fichaComic").scrollIntoView({ block: "center" });
+}
 const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
   if (!$("editor").open || formato !== tipo) return;
   aviso();
   tipoManual = true;
+  if (formato === "comic") {
+    ponerComic(resultado);
+    return;
+  }
   const campoTitulo = campo("pieza", "titulo");
   const reemplazar =
     !campoTitulo.value.trim() ||
@@ -2250,6 +2383,7 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
 $("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
   if (key !== tipo) {
+    comics.cargar(null);
     reiniciarVariantes();
     limpiarBarras();
   }
@@ -2272,6 +2406,8 @@ function categoria(key) {
     show("usarMarca", false);
   }
   show("avisoISBN", key === "comic");
+  show("buscarComic", key === "comic");
+  show("fichaComic", key === "comic");
   show("bloqueBarras", key === "comic" || key === "funko");
   tipo = key;
   actualizarFirmas();
@@ -2363,6 +2499,7 @@ async function abrir(p = null, sugerencia = null) {
   otroEvento.value = p?.eventoExtra || "";
   sel.value = sugerencia?.evento.id || p?.evento || "";
   if (sugerencia) campo("pieza", "firma").value = sugerencia.persona.nombre;
+  comics.cargar(p?.comic);
   previsualizar(null);
   txt("estadoFoto", ayudaFoto);
   $("guardar").disabled = false;
@@ -2478,7 +2615,7 @@ async function reducir(file) {
       ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
       const uri = lienzo.toDataURL("image/jpeg", calidad);
       if (uri.length < 180000 && uri.startsWith("data:image/jpeg;base64,"))
-        return { foto: uri, lienzo: lectura };
+        return { foto: uri, lienzo: lectura, imagenBarras: img };
     }
     throw Error();
   } finally {
@@ -2487,6 +2624,9 @@ async function reducir(file) {
 }
 const controlesFoto = [
   "escanear",
+  "enviarComic",
+  "redComic",
+  "textoComic",
   "guardar",
   "hacer",
   "ajustar",
@@ -2547,13 +2687,13 @@ async function procesarFoto(file, guiada = false, ajuste = false) {
   bloquearFoto(true);
   txt("estadoFoto", "Preparando la foto…");
   try {
-    const { foto, lienzo } = await reducir(file);
+    const { foto, lienzo, imagenBarras } = await reducir(file);
     if (actual !== editorId) return;
     borrarSugerencias();
     if (!ajuste || !originalFoto) originalFoto = lienzo;
     fotoNueva = foto;
     previsualizar(foto);
-    await reconocer(lienzo, actual, guiada);
+    await reconocer(lienzo, actual, guiada, false, imagenBarras);
   } catch {
     if (actual === editorId)
       txt(
@@ -2578,6 +2718,7 @@ $("pieza").onsubmit = (e) => {
     const pieza = {
       tipo,
       id: edicion?.id,
+      comic: tipo === "comic" ? comics.datos() : null,
       variante:
         tipo === "carta" ? campo("pieza", "variante").value || "normal" : null,
       firmada: campo("pieza", "firmada").checked,
@@ -2772,6 +2913,7 @@ for (const d of document.querySelectorAll(
     if (d.id === "editor") {
       $("visor").close();
       $("lectorBarras").close();
+      comics.cerrar();
       editorId++;
       pararLectura();
       edicion = null;

@@ -2025,3 +2025,30 @@ progress::-webkit-progress-value {
   #filtrosCartas {grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);}
   #filtrosCartas select {font-size: 12px; padding-inline: 3px;}
 }
+
+/* Ediciones y créditos de cómic */
+#buscarComic {margin-top:10px}
+#buscarComic summary, #editarComic summary {font-size:14px}
+#mensajeComic:empty, #detalleComic:empty {display:none}
+#resultadosComic {max-height:300px;overflow:auto;overscroll-behavior:contain}
+#resultadosComic button, #creditosComic button {
+ width:100%;border-radius:12px;gap:12px;text-align:left;justify-content:flex-start;
+ padding:10px 12px;white-space:normal;overflow-wrap:anywhere;line-height:1.32
+}
+#resultadosComic button+button, #creditosComic button+button {margin-top:6px}
+#resultadosComic img {width:48px;height:74px;object-fit:contain;flex:none}
+#resultadosComic small, #creditosComic small {display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:3px}
+#fichaComic {min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;overflow-wrap:anywhere}
+#fichaComic .fila {gap:8px;align-items:baseline}
+#origenComic {white-space:nowrap;font-size:14px;color:var(--accent)}
+#equipoComic {font-size:14px;font-weight:650;margin:12px 0 8px}
+#creditosComic button {border:1px solid transparent;justify-content:space-between}
+#creditosComic button::after {content:"+";font-size:20px;color:var(--accent)}
+#creditosComic button[aria-pressed=true] {border-color:var(--accent);background:var(--tint)}
+#creditosComic button[aria-pressed=true]::after {content:"✓"}
+#editarComic {margin-top:12px}
+#editarComic label {margin-top:9px;min-width:0;flex:1}
+#editarComic button,#redComic {width:100%;font-size:14px}
+#quitarCreditos button {text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
+#fichaComic #desvincularComic {color:var(--red)}
+.tarjeta .poster.formato-comic img {object-fit:contain}

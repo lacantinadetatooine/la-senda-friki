@@ -257,6 +257,8 @@ export async function codigoPorArte(imagen, ids) {
 const catalogos = new Map();
 async function cargar(tipo) {
   const fuentes = ["./referencias-extra.json", "./referencias-20.json"];
+  if (tipo === "comic" || tipo === "auto")
+    fuentes.push("./portadas-comic.json?v=37");
   if (tipo !== "comic") fuentes.push("./lideres-sec.json");
   const filas = await Promise.all(
     fuentes.map(async (url) => {
@@ -273,7 +275,8 @@ async function cargar(tipo) {
         firma = c.firma ?? c.artista;
       return {
         tipo: c.tipo || "carta",
-        id: JSON.stringify([titulo, firma]),
+        isbn: c.isbn,
+        id: JSON.stringify([titulo, firma, c.isbn]),
         titulo,
         firma,
         obra: c.obra || "Star Wars",
@@ -308,6 +311,7 @@ export async function identificar(imagen, signal, tipo = "carta") {
   if (!c) return null;
   return {
     tipo: c.tipo,
+    ...(c.isbn ? { isbn: c.isbn } : {}),
     titulo: c.titulo,
     obra: c.obra,
     firma: c.firma,
