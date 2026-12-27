@@ -1,8 +1,9 @@
 import {
   variantesDe,
+  nuevasVariantes,
   rotuloVariante,
   datosVariante,
-} from "./variantes.mjs?v=32";
+} from "./variantes.mjs?v=33";
 import {
   familia,
   compararVersiones,
@@ -1124,6 +1125,13 @@ const selector = selectorSWU({
 let opcionesFicha = [];
 function aplicarVariante(f) {
   if (tipo !== "carta" || !$("editor").open || ocupado || leyendo) return;
+  if (
+    extrasFicha.size &&
+    !confirm(
+      "Si cambias esta carta, se descartarán las versiones marcadas sin guardar. ¿Continuar?",
+    )
+  )
+    return;
   const previa = { firmada: campo("pieza", "firmada").checked };
   for (const k of ["rolFirma", "firma", "autor"])
     previa[k] = campo("pieza", k).value.trim();
@@ -1141,6 +1149,116 @@ function textoVariante(f) {
   texto.append(el("b", rotuloVariante(f)), el("small", f.coleccion));
   return texto;
 }
+// Recuperar también impresiones antiguas identificadas por título y expansión,
+// siempre que el catálogo resuelva una única referencia.
+async function referenciasGuardadas(lista, actual, id) {
+  const ocupadas = new Set();
+  const antiguas = [];
+  for (const p of lista) {
+    if (p.tipo !== "carta" || p.id === id) continue;
+    if (p.swu || p.mercado) ocupadas.add(p.swu || p.mercado);
+    else if (
+      actual?.grupo &&
+      juego(p) === "Star Wars Unlimited" &&
+      tituloCoincide(p.titulo, actual.titulo)
+    )
+      antiguas.push(p);
+  }
+  if (antiguas.length) {
+    const [indice, artistas] = await Promise.all([
+      cargarSWU(),
+      cargarArtistas(),
+    ]);
+    if (indice)
+      for (const p of antiguas) {
+        const f = catalogoSWU(p, indice, artistas?.sets).f;
+        if (f?.grupo === actual.grupo) ocupadas.add(f.ref);
+      }
+  }
+  return ocupadas;
+}
+let guardadasFicha = new Set();
+let principalFicha = null;
+const extrasFicha = new Map();
+function reiniciarVariantes() {
+  principalFicha = null;
+  extrasFicha.clear();
+  txt("guardar", edicion ? "Guardar cambios" : "Guardar pieza");
+}
+function rotularSeleccion() {
+  const n = extrasFicha.size;
+  const cambiar = $("corregirVariante").getAttribute("aria-pressed") === "true";
+  txt(
+    "guardar",
+    n
+      ? edicion
+        ? "Guardar cambios (+" + n + ")"
+        : "Guardar " + (n + 1) + " versiones"
+      : edicion
+        ? "Guardar cambios"
+        : "Guardar pieza",
+  );
+  txt(
+    "ayudaVariante",
+    !principalFicha
+      ? "Elige primero tu versión y luego podrás marcar las demás."
+      : cambiar
+        ? "Elige la versión correcta de este ejemplar."
+        : n
+          ? (n === 1 ? "Añadirás 1 versión" : "Añadirás " + n + " versiones") +
+            " sin firmar. La foto y las firmas se quedan en la carta actual."
+          : "Marca todas las versiones que tengas y guarda una sola vez.",
+  );
+}
+function mostrarVariantes(cambiar) {
+  $("misVariantes").setAttribute("aria-pressed", String(!cambiar));
+  $("corregirVariante").setAttribute("aria-pressed", String(cambiar));
+  show("modoVariantes", !!principalFicha);
+  const lista = $("opcionesVariantes");
+  lista.replaceChildren();
+
+  for (const opcion of opcionesFicha) {
+    const fila = el(cambiar ? "button" : "label");
+    const actual = principalFicha?.ref === opcion.ref;
+    const guardada = guardadasFicha.has(opcion.ref);
+    if (opcion.foto) {
+      const miniatura = imagenOficial(opcion);
+      miniatura.alt = "";
+      miniatura.onerror = () => miniatura.remove();
+      fila.append(miniatura);
+    }
+    const texto = textoVariante(opcion);
+    fila.append(texto);
+    if (cambiar) {
+      fila.type = "button";
+      fila.setAttribute("aria-pressed", String(actual));
+      if (actual) fila.insertAdjacentHTML("beforeend", Senda.icon("check"));
+      fila.onclick = () => aplicarVariante(opcion);
+    } else {
+      const casilla = el("input");
+      casilla.type = "checkbox";
+      casilla.value = opcion.ref;
+      casilla.disabled = actual || guardada;
+      casilla.checked = casilla.disabled || extrasFicha.has(opcion.ref);
+      if (casilla.disabled)
+        texto.append(el("em", actual ? "Esta carta" : "Ya en tu colección"));
+      casilla.onchange = () => {
+        if (ocupado || leyendo) {
+          casilla.checked = extrasFicha.has(opcion.ref);
+          return;
+        }
+        if (casilla.checked) extrasFicha.set(opcion.ref, opcion);
+        else extrasFicha.delete(opcion.ref);
+        rotularSeleccion();
+      };
+      fila.append(casilla);
+    }
+    lista.append(fila);
+  }
+  rotularSeleccion();
+}
+$("misVariantes").onclick = () => mostrarVariantes(false);
+$("corregirVariante").onclick = () => mostrarVariantes(true);
 async function prepararVariantes(f, consulta, turno, enfocar) {
   const opciones = await variantesDe(f, consulta).catch(() => []);
   if (
@@ -1150,6 +1268,9 @@ async function prepararVariantes(f, consulta, turno, enfocar) {
     opciones.length < 2
   )
     return;
+  const guardadas = await referenciasGuardadas(piezas, f, edicion?.id);
+  if (turno !== revisionPrecio || !$("editor").open || tipo !== "carta") return;
+  guardadasFicha = guardadas;
   opcionesFicha = opciones;
   const coincide =
     f && f.normal === (campo("pieza", "variante").value === "normal");
@@ -1157,26 +1278,10 @@ async function prepararVariantes(f, consulta, turno, enfocar) {
   $("varianteActual").replaceChildren(
     actual ? textoVariante(actual) : el("b", "Elige la variante"),
   );
-  const lista = $("opcionesVariantes");
-  for (const opcion of opciones) {
-    const boton = el("button");
-    boton.type = "button";
-    const seleccionada = actual?.ref === opcion.ref;
-    boton.setAttribute("aria-pressed", String(seleccionada));
-    if (opcion.foto) {
-      const miniatura = imagenOficial(opcion);
-      miniatura.alt = "";
-      miniatura.onerror = () => miniatura.remove();
-      boton.append(miniatura);
-    }
-    boton.append(textoVariante(opcion));
-    if (seleccionada)
-      boton.insertAdjacentHTML("beforeend", Senda.icon("check"));
-    boton.onclick = () => aplicarVariante(opcion);
-    lista.append(boton);
-  }
+  if (principalFicha?.ref !== actual?.ref) reiniciarVariantes();
+  principalFicha = actual;
+  mostrarVariantes(!actual);
   if (oficial) txt("versionesSWU", "Comparar imágenes de las variantes");
-  show("ayudaVariante", !!edicion);
   show("variantesFicha");
   show("varianteCarta", false);
   if (enfocar)
@@ -1450,6 +1555,8 @@ async function precioEditor(datos = {}, enfocar = false) {
 }
 function programarPrecio(datos) {
   if (oficial) return;
+  if (["titulo", "obra", "autor"].includes(datos?.target?.name))
+    reiniciarVariantes();
   cancelarPrecio();
   demoraPrecio = setTimeout(() => precioEditor(datos), datos?.titulo ? 0 : 400);
 }
@@ -2007,7 +2114,10 @@ const abrirEscaner = crearEscaner((resultado, formato, codigo) => {
 });
 $("escanear").onclick = () => abrirEscaner(tipo);
 function categoria(key) {
-  if (key !== tipo) limpiarBarras();
+  if (key !== tipo) {
+    reiniciarVariantes();
+    limpiarBarras();
+  }
   if (key !== tipo) {
     cerrarBusqueda();
     selector.cerrar();
@@ -2038,6 +2148,7 @@ function categoria(key) {
   });
 }
 function previsualizar(src) {
+  reiniciarVariantes();
   selector.cerrar();
   oficial = null;
   referenciaSWU = null;
@@ -2074,7 +2185,6 @@ async function abrir(p = null, sugerencia = null) {
   tipoInicial = p?.tipo || "carta";
   categoria(tipoInicial);
   txt("titEditor", p ? "Editar pieza" : "Nueva pieza");
-  txt("guardar", p ? "Guardar cambios" : "Guardar pieza");
   show("eliminar", !!p);
   for (const key of ["titulo", "obra", "firma"])
     campo("pieza", key).value = p?.[key] || "";
@@ -2396,10 +2506,27 @@ $("pieza").onsubmit = (e) => {
         return;
       }
     }
+    const extras = tipo === "carta" ? [...extrasFicha.values()] : [];
+    let altas = [],
+      listaActual;
+    if (extras.length) {
+      // Al marcar más impresiones se confirma también la que se reconoció en una foto antigua.
+      const base = principalFicha;
+      if (!base) return;
+      if (base.juego) pieza.mercado = base.ref;
+      else pieza.swu = base.ref;
+      const [existentes, precios] = await Promise.all([
+        pasaporte("lista"),
+        base.juego ? null : cargarPrecios(),
+      ]);
+      listaActual = existentes;
+      const ocupadas = await referenciasGuardadas(existentes, base, pieza.id);
+      altas = nuevasVariantes(extras, ocupadas, base.ref, precios);
+    }
     if (tipo === "carta" && (!edicion || !mismaCarta(pieza, edicion))) {
       // Incluye altas en otra pestaña o dispositivo. La lista no contiene fotos.
       const id = editorId;
-      const lista = await pasaporte("lista");
+      const lista = listaActual || (await pasaporte("lista"));
       let repetida = duplicada(pieza, lista);
       if (!repetida && juego(pieza) === "Star Wars Unlimited") {
         // El enlace usa el nombre español del set y algunas fotos, el inglés.
@@ -2440,6 +2567,26 @@ $("pieza").onsubmit = (e) => {
     }
     const nueva = !edicion;
     const guardada = await pasaporte("guardar", pieza);
+    let agregadas = 0;
+    for (const alta of altas) {
+      try {
+        await pasaporte("guardar", alta);
+        agregadas++;
+      } catch {
+        // Las escrituras son independientes. No volver a insertar el ejemplar principal.
+        $("editor").close();
+        await refrescar();
+        aviso(
+          "Se guardó la carta principal. Se añadieron " +
+            agregadas +
+            " de " +
+            altas.length +
+            " versiones adicionales. Revisa la colección antes de volver a marcar las que faltan.",
+          true,
+        );
+        return;
+      }
+    }
     if (seccion === "firmas" && pieza.evento && !pieza.firmada)
       seccion = "mochila";
     $("editor").close();
@@ -2452,6 +2599,13 @@ $("pieza").onsubmit = (e) => {
       r.coincidencias.some((c) => c.pieza.id === guardada),
     ).length;
     let mensaje = "Pieza guardada.";
+    if (agregadas)
+      mensaje +=
+        agregadas === 1
+          ? " Se añadió 1 versión."
+          : " Se añadieron " + agregadas + " versiones.";
+    if (extras.length > altas.length)
+      mensaje += " Las versiones que ya tenías se han conservado.";
     if (!pieza.firmada) {
       if (falloFirmas)
         mensaje += " No hemos podido comprobar las firmas ahora.";

@@ -1,3 +1,4 @@
+import { rareza } from "./coleccion.mjs?v=30";
 import { cargarSWU, versionesSWU } from "./swu.mjs?v=23";
 import { desdeReferencia } from "./mercado.mjs?v=31";
 import { nombreVersion } from "./versiones.mjs?v=31";
@@ -39,4 +40,29 @@ export function datosVariante(f, previa) {
     autor,
     ...(actualizarFirma ? { firma: autor } : {}),
   };
+}
+
+// Cada impresión tiene su propio crédito. Las firmas y la foto pertenecen
+// exclusivamente al ejemplar que se ha abierto en el editor.
+export function nuevasVariantes(seleccion, existentes, principal, precios) {
+  const ocupadas = new Set(existentes);
+  ocupadas.add(principal);
+  const altas = [];
+  for (const f of seleccion) {
+    if (!f.ref || ocupadas.has(f.ref)) continue;
+    ocupadas.add(f.ref);
+    const datos = datosVariante(f, {});
+    altas.push({
+      tipo: "carta",
+      titulo: f.titulo.slice(0, 100),
+      ...datos,
+      swu: f.juego ? null : f.ref,
+      mercado: f.juego ? f.ref : null,
+      rareza: rareza(f.rareza || precios?.swu?.[f.ref]?.[3]) || null,
+      rolFirma: datos.firma ? "ilustrador" : null,
+      firmada: false,
+      evento: "",
+    });
+  }
+  return altas;
 }
