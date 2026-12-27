@@ -49,12 +49,41 @@ function opcion(f, sets, es) {
     codigo: f.set + " " + f.n.toUpperCase(),
   };
 }
-export function buscarMagic(texto, indice) {
+export function buscarMagic(texto, indice, pista = "") {
   if (!indice) return [];
-  const m = texto
-    .trim()
-    .toUpperCase()
-    .match(/^([A-Z0-9]{2,6})[- ]+(\d+[A-Z]?)$/);
+  const entrada = normal(texto).toUpperCase();
+  // La letra que precede a las cuatro cifras indica la rareza, no el set.
+  const pie = entrada.match(
+    /^(?:([A-Z0-9]{2,6}) )?[CURMSPL] ?(\d{4,5}[A-Z]?)(?: ([A-Z0-9]{2,6}))?$/,
+  );
+  if (pie) {
+    const set = pie[1] || pie[3],
+      n = numero(pie[2]);
+    if (set)
+      return (indice.codigos.get(set + " " + n) || []).map((f) =>
+        opcion(f, indice.sets, true),
+      );
+    // Un número suelto se repite en muchas expansiones. La lectura parcial
+    // solo ordena las sugerencias, la persona siempre elige una edición.
+    const lectura = clave(pista);
+    const partes = normal(pista)
+      .split(" ")
+      .filter((t) => t.length >= 3);
+    const preferencia = (f) => {
+      const t = [clave(f.en), clave(f.es)];
+      return (
+        (lectura && t.includes(lectura) ? 100 : 0) +
+        partes.filter((s) => t.some((k) => k.includes(s))).length * 5 +
+        (lectura && t.some((k) => k.startsWith(lectura[0])) ? 1 : 0)
+      );
+    };
+    return [...indice.codigos.entries()]
+      .filter(([k]) => k.endsWith(" " + n))
+      .flatMap(([, fichas]) => fichas)
+      .sort((a, b) => preferencia(b) - preferencia(a))
+      .map((f) => opcion(f, indice.sets, true));
+  }
+  const m = entrada.match(/^([A-Z0-9]{2,6}) (\d+[A-Z]?)$/);
   const q = clave(texto);
   const filas = m
     ? indice.codigos.get(m[1] + " " + numero(m[2]))
@@ -81,7 +110,7 @@ export function reconocerMagic(lineas, indice, manual = false) {
       if (["SP", "ES"].includes(set[2])) esp = true;
     }
     const n =
-      texto.match(/\b[CURMSPL] (\d{3,5}[A-Z]?)\b/) ||
+      texto.match(/\b[CURMSPL] ?(\d{3,5}[A-Z]?)\b/) ||
       (l.zonaMagic === "numero" && texto.match(/^(\d{4}[A-Z]?)$/));
     if (n && l.confidence >= 55) numeros.add(numero(n[1]));
   }
@@ -92,25 +121,53 @@ export function reconocerMagic(lineas, indice, manual = false) {
     /\b(?:wizards of the coast|criatura|conjuro|legendary|instantaneo|sorcery|planeswalker|enchantment|equipar|hechizo|magic the gathering|creature|encantamiento)\b/.test(
       normal(lineas.map((l) => l.text).join(" ")),
     );
-  const titulos = lineas
+  const cabecera = lineas.filter(
+    (l) =>
+      l.y < 0.24 && !l.lateral && (!l.soloCatalogo || l.zonaMagic === "titulo"),
+  );
+  const titulos = cabecera
     .filter(
       (l) =>
-        l.y < 0.24 &&
-        !l.lateral &&
         l.confidence >= 45 &&
-        (!l.soloCatalogo || l.zonaMagic === "titulo"),
+        clave(l.text).length >=
+          (manual || senal ? 3 : l.confidence >= 85 ? 8 : 12),
     )
     .map((l) => clave(l.text))
-    .filter((k) => k.length >= (manual || senal ? 3 : 12) && nombres.has(k))
+    .filter((k) => nombres.has(k))
     .sort((a, b) => b.length - a.length);
   const q = titulos[0];
   const firmaImpresa = (f) =>
     f.autor && clave(f.autor).length >= 6 && letras.includes(clave(f.autor));
   let grupo = nombres.get(q) || [];
   if (!grupo.length) {
-    // Recuperar un título ilegible solo si coinciden referencia y crédito.
+    // Exigir la edición y el número más una segunda pista independiente.
     if (!set || !num) return null;
-    grupo = (codigos.get(set + " " + num) || []).filter(firmaImpresa);
+    const fragmentos = cabecera
+      .filter((l) => l.confidence >= 35)
+      .map((l) =>
+        normal(l.text)
+          .replace(/[\d ]+$/, "")
+          .split(" "),
+      );
+    const compatible = (nombre) => {
+      const k = clave(nombre);
+      return fragmentos.some((partes) => {
+        const inicio = partes[0],
+          fin = partes.at(-1);
+        return (
+          (inicio.length >= 5 && k.startsWith(inicio)) ||
+          (fin.length >= 5 && k.endsWith(fin)) ||
+          (partes.length > 1 &&
+            inicio &&
+            fin.length >= 3 &&
+            k.startsWith(inicio) &&
+            k.endsWith(fin))
+        );
+      });
+    };
+    grupo = (codigos.get(set + " " + num) || []).filter(
+      (f) => firmaImpresa(f) || compatible(f.en) || compatible(f.es),
+    );
     if (grupo.length !== 1) return null;
   } else {
     if (
@@ -139,6 +196,7 @@ export function reconocerMagic(lineas, indice, manual = false) {
     tipo: "carta",
     catalogo: true,
     titulo,
+    codigo: unico(opciones.map((f) => f.codigo)),
     obra: juego,
     coleccion,
     firma,

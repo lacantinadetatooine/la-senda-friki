@@ -187,15 +187,28 @@ test("Las fotos recuperan el precio básico de su edición sin mezclar promocion
     "https://en.onepiece-cardgame.com/images/cardlist/card/OP18-049.png",
   );
   assert(!soloPrecio);
-  assert(
-    !(
-      await cotizarFoto({
-        ...bentham,
-        codigo: "OP18-049_p1",
-        firma: "Sunohara",
-      })
-    ).f,
+  // Al reabrir la pieza ya no tenemos el código temporal de la lectura.
+  for (const codigo of ["OP18-049_p1", undefined]) {
+    const alternativa = await cotizarFoto({
+      ...bentham,
+      codigo,
+      autor: "Sunohara",
+      firma: "",
+      variante: "especial",
+    });
+    assert(!alternativa.f);
+    assert.equal(
+      alternativa.imagen.foto,
+      "https://en.onepiece-cardgame.com/images/cardlist/card/OP18-049_p1.png",
+    );
+    assert.equal(alternativa.codigoOP, "OP18-049");
+  }
+  const porFoto = await cotizarFoto(
+    { ...bentham, codigo: undefined, firma: "" },
+    async (ids) => ids.find((id) => id.endsWith("_p1")),
   );
+  assert.equal(porFoto.imagen.codigo, "OP18-049_p1");
+  assert(!porFoto.f);
   assert.equal(
     (await cotizarFoto({ ...gunko, codigo: "OP18-084" })).f.codigo,
     "OP18-084",

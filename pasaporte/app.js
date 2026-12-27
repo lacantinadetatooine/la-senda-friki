@@ -16,7 +16,7 @@ import {
   nombreVersion,
   edicionDe,
 } from "./versiones.mjs?v=31";
-import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=31";
+import { admitePrecio, cotizarFoto, catalogoSWU } from "./cotizacion.mjs?v=36";
 import {
   juego,
   varianteCarta,
@@ -40,7 +40,7 @@ import {
 } from "./mercado.mjs?v=31";
 import { cargarSWU } from "./swu.mjs?v=23";
 import { selectorSWU, imagenOficial } from "./selector-swu.mjs?v=31";
-import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=23";
+import { cargarMagic, reconocerMagic, buscarMagic } from "./magic.mjs?v=36";
 import { conEdicion, porTitulo, tituloCoincide } from "./ediciones.mjs?v=29";
 import {
   cargarArtistas,
@@ -673,7 +673,21 @@ async function otraVersion({ p, f, consulta }) {
   campo("pieza", "variante").value =
     varianteCarta(p) === "normal" ? "especial" : "normal";
 }
+// Algunas ediciones solo están disponibles en la segunda web oficial.
+function respaldoOP(img) {
+  const origen = "https://en.onepiece-cardgame.com/images/cardlist/card/";
+  if (!img.src?.startsWith(origen)) return;
+  const fallo = img.onerror;
+  img.onerror = () => {
+    img.onerror = fallo;
+    img.src = img.src.replace(
+      origen,
+      "https://asia-en.onepiece-cardgame.com/images/cardlist/card/",
+    );
+  };
+}
 function imagenEjemplar({ p, f, consulta }, contenedor) {
+  const portada = consulta?.imagen || f;
   const propia = () => {
     if (!p.conFoto) return;
     pasaporte("foto", { id: p.id })
@@ -688,16 +702,18 @@ function imagenEjemplar({ p, f, consulta }, contenedor) {
   };
   contenedor.append(icon("layers"));
   if (
-    !f?.foto ||
+    !portada?.foto ||
     (p.conFoto &&
+      portada.juego !== "One Piece" &&
       !p.swu &&
       !p.mercado &&
       (tieneFirma(p) || consulta?.soloPrecio))
   )
     propia();
   else {
-    const img = imagenOficial(f);
+    const img = imagenOficial(portada);
     if (p.conFoto) img.onerror = propia;
+    respaldoOP(img);
     contenedor.replaceChildren(img);
   }
 }
@@ -1048,12 +1064,13 @@ function pintar() {
           };
           const { consulta, f, dato } = await consultas.get(p);
           if (v !== version || !grupo.isConnected) return;
-          if (!f && inferir) {
+          const portada = consulta?.imagen || f;
+          if (!portada && inferir) {
             original();
             preciosPosibles(precio, consulta);
             return;
           }
-          if (!f) {
+          if (!portada) {
             poster.replaceChildren(el("small", "Ficha no disponible"));
             precio.textContent = "Sin conexión con el catálogo";
             return;
@@ -1063,21 +1080,29 @@ function pintar() {
               icon(especial ? "destellos" : "layers"),
               nombreVersion({ p, f }),
             );
-          if (!p.conFoto) poster.replaceChildren(imagenOficial(f));
-          else if (
-            (!p.swu && !p.mercado && (tieneFirma(p) || consulta?.soloPrecio)) ||
-            !f.foto
+          if (!p.conFoto) {
+            const img = imagenOficial(portada);
+            respaldoOP(img);
+            poster.replaceChildren(img);
+          } else if (
+            (!p.swu &&
+              !p.mercado &&
+              ((tieneFirma(p) && portada.juego !== "One Piece") ||
+                consulta?.soloPrecio)) ||
+            !portada.foto
           )
             original();
           else {
-            const limpia = imagenOficial(f);
+            const limpia = imagenOficial(portada);
             limpia.loading = "eager";
             limpia.onload = () => {
               if (v === version) poster.replaceChildren(limpia);
             };
             limpia.onerror = original;
+            respaldoOP(limpia);
           }
-          if (v === version) mostrarPrecio(precio, f, dato, variante, true);
+          if (f) mostrarPrecio(precio, f, dato, variante, true);
+          else preciosPosibles(precio, consulta);
         });
       } else {
         if (p.tipo === "carta")
@@ -1430,6 +1455,7 @@ function mostrarOficial(f, enfocar = false) {
       txt("estadoFoto", info + ". No se pudo cargar la imagen oficial.");
     }
   };
+  respaldoOP($("foto"));
   const propia = !!fotoNueva || (fotoNueva === undefined && edicion?.conFoto);
   show("verOriginal", !!propia);
   txt("verOriginal", "Ver mi foto");
@@ -1448,7 +1474,7 @@ async function identificarPrecio(src, ids) {
     const img = new Image();
     img.src = src;
     const [vision] = await Promise.all([
-      import("./ilustraciones.mjs?v=29"),
+      import("./ilustraciones.mjs?v=36"),
       img.decode(),
     ]);
     return await vision.codigoPorArte(sinMargenes(img), ids);
@@ -1480,7 +1506,8 @@ function avisoPrecio(consulta) {
     ? "Elige la edición para ver el precio"
     : "Comprueba el título o vincula la edición";
 }
-let sugerenciaCatalogo = null;
+let sugerenciaCatalogo = null,
+  codigoLeido = null;
 function ocultarCatalogo() {
   sugerenciaCatalogo = null;
   const img = $("fotoCatalogo");
@@ -1490,20 +1517,28 @@ function ocultarCatalogo() {
   show("vistaCatalogo", false);
 }
 function presentarCatalogo(f, turno) {
-  if (!f.foto || !$("foto").hasAttribute("src") || hayAutografo()) return;
+  const conFoto = $("foto").hasAttribute("src");
+  if (
+    !f.foto ||
+    (!conFoto && !codigoLeido) ||
+    (hayAutografo() && f.juego !== "One Piece")
+  )
+    return;
   const img = $("fotoCatalogo");
   img.onload = () => {
-    if (turno !== revisionPrecio || !$("editor").open || img.src !== f.foto)
-      return;
-    sugerenciaCatalogo = f;
+    if (turno !== revisionPrecio || !$("editor").open) return;
+    sugerenciaCatalogo = f.ref ? f : null;
     show("fotoCatalogo");
     show("vistaCatalogo");
+    show("compararFoto", conFoto);
     txt("compararFoto", "Ver mi foto");
     txt(
       "infoCatalogo",
-      edicion
-        ? "Imagen de catálogo · Se conserva tu foto."
-        : "Imagen de catálogo · Se guardará solo la referencia.",
+      !conFoto
+        ? "Imagen de catálogo"
+        : edicion || !f.ref || hayAutografo()
+          ? "Imagen de catálogo · Se conserva tu foto."
+          : "Imagen de catálogo · Se guardará solo la referencia.",
     );
   };
   img.onerror = () => {
@@ -1511,6 +1546,7 @@ function presentarCatalogo(f, turno) {
   };
   img.alt = f.titulo + " · " + f.codigo;
   img.src = f.foto;
+  respaldoOP(img);
 }
 $("compararFoto").onclick = () => {
   const ver = $("fotoCatalogo").hidden;
@@ -1572,6 +1608,12 @@ async function precioEditor(datos = {}, enfocar = false) {
   for (const k of ["titulo", "obra", "autor", "firma", "variante", "rolFirma"])
     pieza[k] = campo("pieza", k).value.trim();
   if (!pieza.autor) pieza.autor = null;
+  if (
+    codigoLeido &&
+    tituloCoincide(pieza.titulo, codigoLeido.titulo) &&
+    pieza.obra === codigoLeido.obra
+  )
+    pieza.codigo = codigoLeido.codigo;
   if (datos.titulo && tituloCoincide(pieza.titulo, datos.titulo)) {
     pieza.sub = datos.sub;
     pieza.codigo = datos.codigo;
@@ -1588,8 +1630,15 @@ async function precioEditor(datos = {}, enfocar = false) {
   if (turno !== revisionPrecio) return;
   const f = oficial || consulta?.f;
   prepararVariantes(f, consulta, turno, enfocar);
+  if (consulta?.imagen) presentarCatalogo(consulta.imagen, turno);
   if (f) {
-    if (!oficial && !consulta.soloPrecio) presentarCatalogo(f, turno);
+    if (!oficial && !consulta.soloPrecio) {
+      presentarCatalogo(f, turno);
+      if (f.rareza && !campo("pieza", "rareza").value) {
+        campo("pieza", "rareza").value = rareza(f.rareza);
+        sugeridos.add("rareza");
+      }
+    }
     const dato = f.juego ? f.precio : precioSWU(f, await cargarPrecios());
     if (turno !== revisionPrecio) return;
     mostrarPrecio($("precioFicha"), f, dato, pieza.variante, !oficial);
@@ -1625,8 +1674,11 @@ async function precioEditor(datos = {}, enfocar = false) {
 }
 function programarPrecio(datos) {
   if (oficial) return;
-  if (["titulo", "obra", "autor"].includes(datos?.target?.name))
+  if (["titulo", "obra", "autor"].includes(datos?.target?.name)) {
+    if (sugeridos.delete("rareza")) campo("pieza", "rareza").value = "";
+    codigoLeido = null;
     reiniciarVariantes();
+  }
   cancelarPrecio();
   demoraPrecio = setTimeout(() => precioEditor(datos), datos?.titulo ? 0 : 400);
 }
@@ -1634,10 +1686,10 @@ for (const k of ["titulo", "obra", "autor", "firma"])
   campo("pieza", k).addEventListener("input", programarPrecio);
 campo("pieza", "variante").addEventListener("change", precioEditor);
 const ayudaFoto = $("estadoFoto").textContent.trim();
-for (const n of ["titulo", "obra", "firma", "autor"])
+for (const n of ["titulo", "obra", "firma", "autor", "rareza"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
 function limpiarMetadatosSugeridos() {
-  for (const n of ["obra", "firma", "autor"]) {
+  for (const n of ["obra", "firma", "autor", "rareza"]) {
     if (sugeridos.delete(n)) campo("pieza", n).value = "";
   }
 }
@@ -1692,7 +1744,7 @@ $("textoCarta").oninput = async () => {
   const [datos, magic] = await Promise.all([cargarArtistas(), cargarMagic()]);
   if (actual !== intento) return;
   const opciones = [
-    ...buscarMagic(q, magic),
+    ...buscarMagic(q, magic, campo("pieza", "titulo").value),
     ...sugerencias(q, datos).map((f) => ({
       ...f,
       coleccion: datos.sets?.[f.codigo.split(/[- ]/)[0]],
@@ -1703,7 +1755,9 @@ $("textoCarta").oninput = async () => {
     !datos && !magic
       ? "Catálogo no disponible. Vuelve a intentarlo."
       : opciones.length
-        ? "Elige la referencia para completar la ficha."
+        ? opciones.length > 12 && /\d{4}/.test(q)
+          ? "Ese número se repite. Añade el código de la colección o elige una edición."
+          : "Elige la referencia para completar la ficha."
         : "No he encontrado ese nombre o código.",
   );
   botonesEdicion("resultadosCarta", opciones);
@@ -1728,8 +1782,10 @@ function botonesEdicion(destino, opciones) {
       cerrarBusqueda();
       if (destino === "edicionesCarta") limpiarMetadatosSugeridos();
       else borrarSugerencias();
-      const titulo = campo("pieza", "titulo");
-      if (provisionalAnterior(titulo.value)) titulo.value = "";
+      // Una elección explícita sustituye los datos de la lectura fallida.
+      if (oficial || referenciaSWU || referenciaMercado) previsualizar(null);
+      for (const k of ["titulo", "obra", "autor", "rareza"])
+        campo("pieza", k).value = "";
       completar(f);
     };
     $(destino).append(btn);
@@ -1784,6 +1840,7 @@ function completar(datos = {}) {
       titulo.value = datos.titulo;
       titulo.dispatchEvent(new Event("input"));
       show("usarTitulo", false);
+      if (datos.catalogo) completar(datos);
     };
   }
   // En las fichas del catálogo «firma» es el crédito de arte. En el
@@ -1850,6 +1907,16 @@ function completar(datos = {}) {
     botonesEdicion("edicionesCarta", datos.opciones);
     show("elegirEdicion");
   }
+  if (
+    tipo === "carta" &&
+    datos.codigo &&
+    tituloCoincide(titulo.value, datos.titulo)
+  )
+    codigoLeido = {
+      codigo: datos.codigo,
+      titulo: datos.titulo,
+      obra: campo("pieza", "obra").value.trim(),
+    };
   txt("estadoFoto", mensaje);
   programarPrecio(datos);
 }
@@ -1945,7 +2012,7 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
     if (!soloTitulo && (tipo === "carta" || tipo === "comic")) {
       if (tipo === "carta") lienzo = sinMargenes(lienzo);
       const visual = await Promise.race([
-        import("./ilustraciones.mjs?v=29")
+        import("./ilustraciones.mjs?v=36")
           .then((m) =>
             m.identificar(lienzo, signal, tipoManual ? tipo : "auto"),
           )
@@ -2051,7 +2118,9 @@ async function reconocer(lienzo, id, guiada = false, soloTitulo = false) {
       else if (
         lineas.some(
           (l) =>
-            (l.y < 0.25 && l.confidence >= 40) || l.zonaMagic === "credito",
+            (l.y < 0.25 && l.confidence >= 40) ||
+            l.zonaMagic === "credito" ||
+            l.zonaMagic === "numero",
         )
       ) {
         const magic = await Promise.race([cargarMagic(), cancelada]);
@@ -2213,6 +2282,7 @@ function categoria(key) {
   });
 }
 function previsualizar(src) {
+  codigoLeido = null;
   reiniciarVariantes();
   selector.cerrar();
   oficial = null;
@@ -2545,7 +2615,7 @@ $("pieza").onsubmit = (e) => {
     if (
       !edicion &&
       tipo === "carta" &&
-      fotoNueva &&
+      (fotoNueva || (codigoLeido && sugerenciaCatalogo)) &&
       !tieneFirma(pieza) &&
       (oficial || sugerenciaCatalogo)
     ) {

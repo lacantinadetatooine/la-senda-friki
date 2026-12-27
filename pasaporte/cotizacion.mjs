@@ -2,7 +2,7 @@ import { cargarSWU, versionesSWU } from "./swu.mjs?v=23";
 import { normal } from "./coincidencias.mjs";
 import { autor, juego, varianteCarta } from "./coleccion.mjs?v=30";
 import { cargarArtistas } from "./artistas.mjs?v=23";
-import { cargarMagic } from "./magic.mjs?v=23";
+import { cargarMagic } from "./magic.mjs?v=36";
 import { resolverFicha } from "./mercado.mjs?v=31";
 
 const clave = (t) => normal(t).replaceAll(" ", "");
@@ -14,6 +14,7 @@ function nombresOP(datos) {
       const k = clave(titulo);
       if (!indice.has(k)) indice.set(k, []);
       indice.get(k).push({
+        codigo,
         set: codigo.split("-")[0],
         id: codigo.split("_")[0],
         autor: artista,
@@ -121,6 +122,47 @@ export function catalogoSWU(p, indice, sets) {
   return { f: candidatas[0], versiones };
 }
 
+// Bandai identifica la ilustración con el sufijo _pN. Ese sufijo no
+// equivale a una referencia de reventa ni determina por sí solo el acabado.
+function imagenOP(codigo, datos) {
+  if (
+    !/^(?:(?:OP|ST|EB|PRB)\d{2}|P)-\d{3}(?:_p\d+)?$/.test(codigo) ||
+    !datos.op[codigo]
+  )
+    return null;
+  const [titulo, firma] = datos.op[codigo];
+  return {
+    titulo,
+    firma,
+    codigo,
+    juego: "One Piece",
+    foto:
+      "https://en.onepiece-cardgame.com/images/cardlist/card/" +
+      codigo +
+      ".png",
+  };
+}
+
+async function arteGuardado(p, datos, ids, identificar) {
+  const candidatos = (nombresOP(datos).get(clave(p.titulo)) || []).filter((f) =>
+    ids.includes(f.id),
+  );
+  if (candidatos.length === 1 && varianteCarta(p) === "normal")
+    return candidatos[0].codigo;
+  const artista = clave(autor(p));
+  const acreditadas = candidatos.filter(
+    (f) => artista && clave(f.autor) === artista,
+  );
+  if (acreditadas.length === 1) return acreditadas[0].codigo;
+  // En fotos antiguas, comprobar también las artes alternativas del mismo número.
+  const codigos = candidatos.map((f) => f.codigo);
+  if (codigos.length > 1 && identificar) {
+    const arte = await identificar(codigos);
+    if (codigos.includes(arte)) return arte;
+  }
+  return "";
+}
+
 export async function cotizarFoto(p, identificar) {
   if (juego(p) === "Star Wars Unlimited") {
     const [indice, artistas] = await Promise.all([
@@ -133,12 +175,21 @@ export async function cotizarFoto(p, identificar) {
   const op = juego(p) === "One Piece";
   const datos = await (op ? cargarArtistas() : cargarMagic());
   if (!datos) throw Error("Catálogo no disponible");
-  const codigo =
+  let codigo =
     op && datos.op[p.codigo] && clave(datos.op[p.codigo][0]) === clave(p.titulo)
       ? p.codigo
       : "";
-  const ids = codigo ? [codigo.split("_")[0]] : referencias(p, datos);
+  let ids = codigo ? [codigo.split("_")[0]] : referencias(p, datos);
   if (!ids.length) return {};
+  if (op && !codigo) {
+    codigo = await arteGuardado(p, datos, ids, identificar);
+    if (codigo) ids = [codigo.split("_")[0]];
+  }
+  if (!op && p.codigo) {
+    const ref = p.codigo.toLowerCase().replace(" ", "/");
+    if (ids.includes(ref)) ids = [ref];
+  }
+  const imagen = codigo ? imagenOP(codigo, datos) : null;
   const consultar = (id) => resolverFicha({ juego: op ? "op" : "mtg", id });
   // Evitar consultas masivas para nombres comunes. Las alternativas solo
   // se descargan cuando la persona abre el selector de versiones.
@@ -147,24 +198,20 @@ export async function cotizarFoto(p, identificar) {
       ? async () => (await Promise.all(ids.map(consultar))).flat()
       : null;
   if (varianteCarta(p) === "especial" || codigo.includes("_"))
-    return { versiones, codigoOP: op && ids.length === 1 ? ids[0] : null };
+    return {
+      versiones,
+      imagen,
+      codigoOP: op && ids.length === 1 ? ids[0] : null,
+    };
   let id = ids[0];
   if (op && ids.length > 1) {
-    const codigo = await identificar?.(ids);
-    if (!ids.includes(codigo)) {
-      // Si la foto no resuelve la duda, mostrar cada precio con su código.
-      const posibles =
-        ids.length <= 4
-          ? await Promise.all(
-              ids.map(async (k) => basicaOP(await consultar(k), k)),
-            )
-          : [];
-      return {
-        versiones,
-        posibles: posibles.filter((f) => f?.precio),
-      };
-    }
-    id = codigo;
+    const posibles =
+      ids.length <= 4
+        ? await Promise.all(
+            ids.map(async (k) => basicaOP(await consultar(k), k)),
+          )
+        : [];
+    return { versiones, posibles: posibles.filter((f) => f?.precio) };
   } else if (ids.length > 1) {
     if (
       !ids.every(
@@ -177,12 +224,21 @@ export async function cotizarFoto(p, identificar) {
       (a, b) => Number(a.split("/")[1]) - Number(b.split("/")[1]),
     )[0];
   }
-  const filas = await consultar(id);
+  const filas = await consultar(id).catch((error) => {
+    if (imagen) return [];
+    throw error;
+  });
   const f = op ? basicaOP(filas, id) : filas.find((f) => f.normal);
   // Una estimación del precio básico no basta para cambiar la ilustración.
   const artista = clave(autor(p));
   const soloPrecio = op
-    ? !!artista && clave(datos.op[id]?.[1]) !== artista
+    ? !imagen && !!artista && clave(datos.op[id]?.[1]) !== artista
     : ids.length > 1 || (!!artista && clave(f?.firma) !== artista);
+  if (op && !f)
+    return {
+      versiones,
+      codigoOP: id,
+      imagen: imagen || (!soloPrecio && imagenOP(id, datos)),
+    };
   return { f, versiones, soloPrecio };
 }
