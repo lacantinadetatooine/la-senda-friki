@@ -8,7 +8,7 @@ import {
   nuevasVariantes,
   rotuloVariante,
   datosVariante,
-} from "./variantes.mjs?v=33";
+} from "./variantes.mjs?v=35";
 import {
   familia,
   compararVersiones,
@@ -738,7 +738,9 @@ function desplegar(grupo) {
       ? p.firmada && p.firmaExtra
         ? "2 firmas"
         : "Firmada"
-      : "Por firmar";
+      : p.firma || p.rolFirma
+        ? "Por firmar"
+        : "Sin firmar";
     const linea = el("small", estado, "estado-firma");
     linea.classList.toggle("firmada", tieneFirma(p));
     linea.insertAdjacentHTML(
@@ -994,7 +996,9 @@ function pintar() {
             : "1 firma"
           : p.firmada
             ? "Firmada"
-            : "Por firmar",
+            : p.tipo === "carta" && !p.firma && !p.rolFirma
+              ? "Sin firmar"
+              : "Por firmar",
         "estado-firma",
       );
       firma.classList.toggle("firmada", tieneFirma(p));
@@ -1184,14 +1188,6 @@ const selector = selectorSWU({
       aplicarVariante(f);
       return;
     }
-    const firma = campo("pieza", "firma");
-    const cambiarFirma =
-      permiteIlustrador() &&
-      (!firma.value.trim() ||
-        sugeridos.has("firma") ||
-        (oficial?.firma &&
-          firma.value === oficial.firma &&
-          edicion?.firma === firma.value));
     tipoManual = true;
     fotoNueva = null;
     originalFoto = null;
@@ -1199,14 +1195,12 @@ const selector = selectorSWU({
     for (const [k, v] of Object.entries({
       titulo: f.titulo,
       obra: (f.juego || "Star Wars") + " · " + f.coleccion,
-      ...(cambiarFirma ? { firma: f.firma } : {}),
+      autor: f.firma,
     })) {
       campo("pieza", k).value = (v || "").slice(0, 100);
       sugeridos.add(k);
     }
     campo("pieza", "variante").value = f.normal ? "normal" : "especial";
-    campo("pieza", "autor").value = (f.firma || "").slice(0, 100);
-    if (cambiarFirma && f.firma) sugerirIlustrador();
     campo("pieza", "rareza").value = rareza(f.rareza);
     mostrarOficial(f);
   },
@@ -1228,7 +1222,6 @@ function aplicarVariante(f) {
   const enfocar = $("listaVariantes").open;
   const datos = datosVariante(f, previa);
   for (const [k, v] of Object.entries(datos)) campo("pieza", k).value = v;
-  if (datos.firma) sugerirIlustrador();
   campo("pieza", "rareza").value = rareza(f.rareza);
   mostrarOficial(f, enfocar);
   $("pieza").querySelector(".fotos").scrollIntoView({ block: "nearest" });
@@ -1529,16 +1522,6 @@ function hayAutografo() {
     campo("pieza", "firmada").checked || campo("pieza", "conExtra").checked
   );
 }
-function sugerirIlustrador() {
-  if (!campo("pieza", "rolFirma").value) {
-    campo("pieza", "rolFirma").value = "ilustrador";
-    sugeridos.add("rolFirma");
-  }
-}
-function permiteIlustrador() {
-  const rol = campo("pieza", "rolFirma").value;
-  return !rol || rol === "ilustrador";
-}
 function actualizarFirmas() {
   txt(
     "nombreFirma",
@@ -1556,11 +1539,9 @@ for (const extra of [false, true]) {
     const ilustrador = campo("pieza", "autor").value.trim();
     if (selectorRol.value === "ilustrador" && ilustrador)
       campoNombre.value = ilustrador;
-    else if (selectorRol.value && campoNombre.value.trim() === ilustrador)
-      campoNombre.value = "";
+    else if (campoNombre.value.trim() === ilustrador) campoNombre.value = "";
     if (!extra) {
       sugeridos.delete("firma");
-      sugeridos.delete("rolFirma");
     }
     programarPrecio();
   };
@@ -1656,7 +1637,7 @@ const ayudaFoto = $("estadoFoto").textContent.trim();
 for (const n of ["titulo", "obra", "firma", "autor"])
   campo("pieza", n).addEventListener("input", () => sugeridos.delete(n));
 function limpiarMetadatosSugeridos() {
-  for (const n of ["obra", "firma", "autor", "rolFirma"]) {
+  for (const n of ["obra", "firma", "autor"]) {
     if (sugeridos.delete(n)) campo("pieza", n).value = "";
   }
 }
@@ -1805,13 +1786,13 @@ function completar(datos = {}) {
       show("usarTitulo", false);
     };
   }
-  for (const n of ["titulo", "obra", "firma"]) {
+  // En las fichas del catálogo «firma» es el crédito de arte. En el
+  // pasaporte la persona que firma solo se elige de forma explícita.
+  const campos =
+    tipo === "carta" ? ["titulo", "obra"] : ["titulo", "obra", "firma"];
+  for (const n of campos) {
     const c = campo("pieza", n);
-    if (
-      c.value.trim() ||
-      (tipo === "carta" && n === "firma" && !permiteIlustrador())
-    )
-      continue;
+    if (c.value.trim()) continue;
     const valor = datos[n] || (n === "titulo" ? provisional() : "");
     if (valor) {
       c.value = valor;
@@ -1827,7 +1808,6 @@ function completar(datos = {}) {
   ) {
     campo("pieza", "autor").value = datos.firma.slice(0, 100);
     sugeridos.add("autor");
-    if (sugeridos.has("firma")) sugerirIlustrador();
   }
   let mensaje =
     "Foto lista. Al guardar buscaremos coincidencias con los invitados.";
@@ -1838,10 +1818,7 @@ function completar(datos = {}) {
     const juego =
       datos.obra === "Star Wars" ? "Star Wars: Unlimited" : datos.obra;
     mensaje = datos.firma
-      ? juego +
-        " · Ilustración de " +
-        datos.firma +
-        ". Puedes cambiar la firma que buscas."
+      ? juego + " · Ilustración de " + datos.firma + "."
       : juego +
         " · Carta identificada. No he podido verificar el ilustrador de esta versión.";
   } else if (!datos.titulo && automatico)
@@ -1854,14 +1831,15 @@ function completar(datos = {}) {
       "One Piece · Se lee «" +
       datos.marcaLateral +
       "» en el lateral. No he podido confirmar si es el ilustrador.";
-    if (!campo("pieza", "firma").value.trim()) {
-      txt("usarMarca", "Usar «" + datos.marcaLateral + "» como firma");
+    if (!campo("pieza", "autor").value.trim()) {
+      txt("usarMarca", "Usar «" + datos.marcaLateral + "» como ilustrador");
       show("usarMarca");
       $("usarMarca").onclick = () => {
-        const c = campo("pieza", "firma");
+        const c = campo("pieza", "autor");
         if (!c.value.trim()) {
           c.value = datos.marcaLateral;
-          sugeridos.add("firma");
+          sugeridos.add("autor");
+          programarPrecio();
         }
         show("usarMarca", false);
       };
@@ -2135,9 +2113,8 @@ const obraPieza = campo("pieza", "obra");
 obraPieza.addEventListener("input", () => {
   obraBarras = "";
 });
-campo("pieza", "firma").addEventListener("input", () => {
+campo("pieza", "autor").addEventListener("input", () => {
   show("usarMarca", false);
-  if (sugeridos.delete("rolFirma")) campo("pieza", "rolFirma").value = "";
 });
 function limpiarBarras() {
   const titulo = campo("pieza", "titulo");
@@ -2293,7 +2270,7 @@ async function abrir(p = null, sugerencia = null) {
   for (const nombre of anteriores) archivo.append(new Option(nombre, nombre));
   sel.append(archivo);
   sel.onchange = () => {
-    if (anteriores.includes(sel.value)) {
+    if (tipo !== "carta" && anteriores.includes(sel.value)) {
       campo("pieza", "firmada").checked = true;
       precioEditor();
     }
@@ -2559,8 +2536,6 @@ $("pieza").onsubmit = (e) => {
         campo("pieza", "firmaExtra").focus();
         return;
       }
-      if (pieza.rolFirma === "ilustrador" && !pieza.firma)
-        pieza.firma = pieza.autor || "";
       if (!pieza.autor && pieza.rolFirma === "ilustrador")
         pieza.autor = pieza.firma || null;
       if (!pieza.autor && pieza.rolExtra === "ilustrador")
