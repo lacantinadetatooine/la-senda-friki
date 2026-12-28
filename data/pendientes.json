@@ -490,5 +490,86 @@
     "fuente": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQa3QwWnl1YTRCaV8zU3E0UTY4amtNbUc4OHFUb3NDV1ZqV1RQQnAzb05oelB4b2Q2REhnQ3kyaFp0dEh2SU1melE0M0NHdFhmQ2lYeDM0VWVSSTgyVGpLZzRFMVQzLWpDcUFGLTVidEhGdHB1MmVKZHFGSER0MXNEc2trQU84SXhkYm9jU2RXUlNxZUpqcWo3bEVGM25HOV84Rm9HTjRWaUJmeWd3RFVkMmhpSlR3eVdBcm41NkxCZXdiQks1ZEh6aGRTU0JXSUJNZnZ0emIwV0x4UlZhSEZqVHl0cw?oc=5",
     "titulo_detectado": "La Feria del Cómic de Madrid ya tiene fechas para 2027: vuelve a Matadero con una edición más ambiciosa - Madrid 24 horas",
     "fecha_publicacion": "Fri, 01 May 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-f93f20fd69",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "\"salón del cómic\" españa fechas",
+    "fuente": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNRW84aG1YaWtrVWlVaFNSLXRyZHoxbXdqVF91V0JMZUZabWh4UmNaM0xKYkp3MU9TU2ZUQk5Uckp3d3NNUm5pVTM3YWFVeTk4REptaVp1bEF3dU13V0RycUIxRFhTU0dYN29kNnJQbE1MV2hoUkZ2cFJveGxIRGhQRUtIOG1sVGNQWXdnSWloTG0zUHBoNnNOVU1IZ3ZMclNpS056WkRfNmJiNDRERTgwVEZYWHNlbFFjWHlWYy1GZjJjU19Bak9tQUZWcnZxQzd1UkV3?oc=5",
+    "titulo_detectado": "El Salón del Cómic Hispano-Francés de Sabiñánigo se traslada a Pirenarium y adelanta su cita a finales de agosto - Pirinews",
+    "fecha_publicacion": "Wed, 05 Aug 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-0e86b15f48",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "Andorra (manga OR còmic OR cosplay) festival",
+    "fuente": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOS0NXSUtmb3I1bFBkT21GMWVUMFVud3RuUjhadXpzRXdLcGVtRWtYSnNyY2xzODc3LWphLU95TkhDdng1cXJjSWw5UHhoeXYzRHRzal8wTk1vS3Y2ajgwaDdVZWJQYzFEMU90alVpZ1JSTTJfR042eTJPY01uVmhRdTdfS01NN2RkY2RBOHVlNFdteVMwWVZ3SktTYnZfbTdFMUhIZXlzV3ZPeGRnSC1sUHVfdnRvZnNGTlh0N3diUG9Dd1pOTkFpWUwzTdIB0AFBVV95cUxNR0ZtY1JoSHJkdzdXM2RIU2p1UUlRYkhYX0JYR2xKNVpXVVBYVFo4T3d3MFhtN1RUcXE0SEhzOGNEdTlCMU4wY01ZblkwWm5haThEMUI2QlZqdXZ4YUJ2UUlvSFFBWHNUeWg0ZDdoSGhqRE1yOFAxSVV5U3dHS05sc29KWnlsOHJJMlkxaDNtTkM3MUE5X2l2RGZBMjZ0ZU9RT28zT2dId3hqUDBzZ0R6UXQxbkllU3JkVHRhMzZmUE93WGpPRUVHcEJDalpRVHR5?oc=5",
+    "titulo_detectado": "Encamp estrena los Frikiing Days, un nuevo festival de manga, anime, videojuegos y cosplay - La Ciutat",
+    "fecha_publicacion": "Sun, 11 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-76a2a785d2",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "(\"ciencia ficción\" OR cosplay OR \"cultura japonesa\") (salón OR festival OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9FTHJCamdzdGR1Ul9TNlJKaXo5UTlrNTVvdmprT01pclRLdzNYWnFTd2FFTFRYdXVLUkF5WkJuOGRWNkpEMmw4MjVnQk9kNlhDR3JRemM4RWJVWXlpYmo1ZVJicUNZWjZILTlvYlQxaE9WWWo0a21J?oc=5",
+    "titulo_detectado": "X Festival de Fantasía de Fuenlabrada: héroes, cine, literatura, cosplay, LEGO y Mercado Troll, los días 26, 27 y 28 de junio de 2026 - juventudfuenla",
+    "fecha_publicacion": "Tue, 09 Jun 2026 05:47:49 GMT"
+  },
+  {
+    "id_temporal": "rss-a0ec86dce5",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "(\"ciencia ficción\" OR cosplay OR \"cultura japonesa\") (salón OR festival OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPVTFRemE5STJ6cDRpdV9BRVJmanlkSzZtMllsVW4zOC1JMWZidHRLVW1YR1VLUGJ4MUg3ajUxVUFaaXBnYi1uX3pSZC1GNzg5Nm04SXd1ajg2MnJKajlyTGQ3aU9TRG5VRWRXRUlLWTVtZjlDb3pzVEpVM2xPbVhIWVhqOGU2ZnE3VmtDMDFhODV3Sl9ZUmYyZ3NsMnkyUzRiUUl3WHpWYWtKQ2hsbTl2TTBsOFFXaTdtYVcyQ25MUzhhZF9MUWp6UWdPNG41RW45U1J2VUFsR2dHWHFVZlJqRmhMbzJGY0U?oc=5",
+    "titulo_detectado": "Barcelona acogerá desde el 4 de noviembre la sexta edición del Festival 42 dedicado a la fantasía, la ciencia ficción y el terror - Publishnews",
+    "fecha_publicacion": "Mon, 02 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-75a8e41ccc",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "(\"ciencia ficción\" OR cosplay OR \"cultura japonesa\") (salón OR festival OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNT01PTU0yYi0ycWVvS1F3UW1pdFRfQkIzWExiZFFZX2owWnQwODU2ZFVzRlhTSkZ3aXVUX25XQkQtbXRsRjQzWXNqSXBPRUo0bFk2N191N1dJV00yS0wxX0xjcVpJSEQxWW1jYUZzMWZaSTdNbjRkYWd3enZ4aWpydFlzT1g4b3dOMWlxTFN0d1ZITzlRQmZFVGR5Z1BKTjJrREJyQ2NoejVTTnZk?oc=5",
+    "titulo_detectado": "'El Monstruo de al Lado': tres días de suspense, acción y ciencia ficción en la 18º Festival de Cine Coreano en España - Gacetín Madrid",
+    "fecha_publicacion": "Sat, 03 Oct 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-6ed65a046e",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "(\"ciencia ficción\" OR cosplay OR \"cultura japonesa\") (salón OR festival OR convención) España",
+    "fuente": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNdUpiaTM3dk8xMktIczhOVDY2UEpIZG5tRTFMbklzbWphRFdRazFyakdNVmNfUDdaZms3MGJBWDBlTEh5TS12czFGcERwX2pTc1dkbFpHeXZGZTBYRGtGRElqcHNsYi11MUVpaHk3dmI5Tl96a3BUdTBobThrMk5feF9vU2dPTzdjSVZPMFRnWXZVTkhTR0hfQ2JnWXIwNzIzZjE2V2h0SEFVUGhCMUY2VXRySVptalllc3F6bjROWXljRlM3ZTkxSVlIRHBGNE5LZmRKNWh0dGZkVkcwTEJCN0o4VllGZ21oTGfSAe8BQVVfeXFMTnd5UTRsQV9YZlhCRDU0Zjg0OGNrUkVZa1dnZ1dPOFNBTlBYbjhtSVVfYmdnRjc4TkE4V193OFRfNjNlT2w2YnF3UVlfX2pTZTFWMVdRVll0V05neHJyY290aGtIdjQ0NUN2YUhfN3gtaEpEcmF2MDlPVWdrdkNZTVNia0U2OXJ2QkRFRW9yTzFtenU5ek0xaTNzcjVCN0JSRFMzX1BUN21qNnFKTkU0T3pyanNKY3VQeUtFQU4zZ0pKV2pNVERHRTRIMm1RU0xRZWZpNWpIUzBZWGV4M092RWtNc1VNZHNBeUdrTWZlVm8?oc=5",
+    "titulo_detectado": "‘Celsius 232’, mucho más que un festival literario de terror, ciencia ficción y fantasía - Diario digital Nueva Tribuna",
+    "fecha_publicacion": "Sun, 19 Jul 2026 07:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-73a21fee6d",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "\"Comunitat Valenciana\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNR0F0RElzT0hpS0JPUmpaLVVuaFZST2QxNTlrSTJDOTdmdlhpT1ZiOTY5ZDBrMVdpNThOLUNfZnhqRDlPWWs4RjRYZEhCNFpWUUN1cEIxZHFZZWdWNTJwcnREOWk0U2RJVkNoczh5bHo2SEg2bERGRlZxUlc2ZWJWMGg1Nnpncy12WWhVcGRQeHJ6ZnhiekdXeQ?oc=5",
+    "titulo_detectado": "Joc&Rol tiene una nueva cita este fin de semana en Sagunto - Salón del Cómic de Valencia",
+    "fecha_publicacion": "Thu, 19 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-8813a4f000",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "\"Comunitat Valenciana\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNd1c4dWYwNFZvMzduSGM1U3dEc0JkV1hMRlVNYWFBV2xObURrMXYwbUNLb2JudU40UW4xTjlIMXJlcnZsanNFWVdPZXlBeHZSUXB6QmNUa2FQcFZGOGZ4ZWRKZndBODctU0ZNMHNQbWZkSy1FUmxha2lXYkh3R2ZielVSOUo4cVVlR0cxaGpycTh0cDVERGhHeTF4MWxUbjR4UTBrU3ZDSWczbDVk0gGyAUFVX3lxTE1QM1Z2eHRUR2pnZkVna0ZBRlAtT2pial9pY2tNbHRSemszQmowSUE5eTBYbk5fd0l3eFRtMWt4bTN0MGhuMXRVSDRjd1JmaUhHNEtJQWdrMW5RRmNwaHA1djJfS0thZ25lQ1VmT29jR2paXzBhX0RSLW1UWUlGNm5SbDBpNlg2WXpneEN0bEpCcGp0VUl5bnBwcDRGR1pnLWkyU09CelZZalVyeEl1Zi1jdnc?oc=5",
+    "titulo_detectado": "Manga, videojuegos, cómic y magia: así conquista Feria Valencia al público más joven - Levante-EMV",
+    "fecha_publicacion": "Tue, 17 Nov 2026 08:00:00 GMT"
+  },
+  {
+    "id_temporal": "rss-ef3a87cec2",
+    "tipo_alerta": "noticia_rss",
+    "detectado_en": "2026-12-28 19:41 UTC",
+    "consulta": "\"Comunitat Valenciana\" (manga OR cómic OR friki OR cosplay) (festival OR salón OR feria)",
+    "fuente": "https://news.google.com/rss/articles/CBMinwJBVV95cUxOQXlNMjBxUHZwTXJLYTlLSUVuMmxBRWNDWlM5RjBjLUk2WS1URDl5ZG45R3hLZ19DQnNzUzRBRVNUMElyLXZmc0lxSVBTUjI4SE1zZlhiNkxWN2NSX1dFcnYyMHUxcFdTdlI1enYzNEhQUTlGcDl3cGpQOXpxTXRScktyWWk5WlRvRkpnMDNQcWRjdkkwbWd5THdfYzZweWs3d1VQZWFOVV9ha2ljVHhHOUJyWkZBLU45ME9HX3phZ1JHdGdiWnVUYzItNWtVMHlCX2JkN3kzck04N1I3RFJwM0gxd0VBNXRTMkx2OEI5SWFZeHRyODNkN1JOVk9JbzdveFN6akxSZlpINTNGWVItR2dSRVc3STVQMDRlSDRLcw?oc=5",
+    "titulo_detectado": "Sagunto acoge la XIII edición del Festival Splash: tres días de cómic, premios y cultura gratuita para todos los públicos - València Extra",
+    "fecha_publicacion": "Tue, 17 Nov 2026 08:00:00 GMT"
   }
 ]

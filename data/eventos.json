@@ -218,9 +218,9 @@
       "Torneos"
     ],
     "descripcion": "Tres días en IFEMA para probar novedades de juegos de mesa y rol, participar en torneos y conocer a las editoriales.",
-    "cartel": "",
-    "cartelOrigenUrl": "",
-    "cartelProvisional": true,
+    "cartel": "carteles/interocio-2027-04-02.webp",
+    "cartelOrigenUrl": "https://feriainterocio.com/assets/images/io27/compartir-2027.jpg?v=20261112",
+    "cartelProvisional": false,
     "enlaceExterno": "https://feriainterocio.com/",
     "fuenteUrl": "https://feriainterocio.com/",
     "ultimaActualizacion": "2026-12-24"

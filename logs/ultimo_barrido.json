@@ -1,9 +1,9 @@
 {
-  "fecha_ejecucion": "2026-12-24 12:20 UTC",
+  "fecha_ejecucion": "2026-12-28 19:41 UTC",
   "salones_fijos_revisados": 10,
   "rss_ok": 12,
   "altas_aprobadas": [],
-  "nuevas_alertas": 10,
-  "total_pendientes": 54,
+  "nuevas_alertas": 9,
+  "total_pendientes": 63,
   "errores": []
 }
