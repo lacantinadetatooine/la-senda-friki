@@ -1,11 +1,12 @@
 import { tipoVisible, fichaGuardada, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=42";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=43";
 import {
   crearComics,
+  completarEdicion,
   portadaComic,
   datosComic,
   claveComic,
-} from "./comics.mjs?v=42";
+} from "./comics.mjs?v=43";
 import {
   indiceCarta,
   coincideCarta,
@@ -64,8 +65,8 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=42";
-import { crearEscaner } from "./escaner.mjs?v=42";
+} from "./codigos.mjs?v=43";
+import { crearEscaner } from "./escaner.mjs?v=43";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -315,6 +316,9 @@ async function refrescar() {
   perfil = datos;
   const lista = activo() ? await pasaporte("lista") : [];
   if (n !== version) return;
+  for (const p of lista) {
+    if (p.tipo === "comic" && p.comic) p.comic = completarEdicion(p.comic);
+  }
   piezas = lista;
   if (lista.some((p) => p.swu && (!p.rareza || !p.autor))) {
     Promise.all([cargarSWU(), cargarPrecios()]).then(([idx, d]) => {
@@ -2568,6 +2572,8 @@ function categoria(seccionElegida) {
     $("funcionCredito").value = libro ? "Autoría" : "Guion";
   $("textoComic").placeholder = libro ? "Darth Plagueis" : "Doctora Aphra 6";
   $("modosFoto").querySelector('[data-formato="comic"]').textContent = libro ? "Libro" : "Cómic";
+  document.querySelector('label[for="nombreGaleria"]').textContent =
+    key === "comic" ? "Buscar por título, autor o código" : "Buscar por nombre";
   $("nombreGaleria").placeholder = {
     libro: "Heredero del Imperio",
     comic: "Doctora Aphra",

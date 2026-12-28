@@ -1,4 +1,4 @@
-import catalogo from "./catalogo-es.mjs?v=41";
+import catalogo from "./catalogo-es.mjs?v=43";
 import verificadas from "./fichas-comic.mjs?v=37";
 import { normal } from "./coincidencias.mjs";
 import { fichaFunko } from "./fichas-funko.mjs";
@@ -165,11 +165,27 @@ for (const [
 export const porCodigoComic = (codigo) =>
   codigo ? codigos.get(codigo) : undefined;
 export const porReferenciaComic = (ref) => porRef.get(ref);
+// En Panini la misma cabecera se publica con el número en cifras y en letras.
 const terminos = (t) =>
   normal(t)
+    .replace(/\bcuatro (?=fantastic)/g, "4 ")
     .replace(/\b0+(?=\d)/g, "")
     .split(" ")
     .filter((t) => t && !["n", "nº", "vol"].includes(t));
+let personas;
+export function sugerenciasCredito(texto) {
+  const q = normal(texto);
+  if (q.length < 2) return [];
+  personas ??= new Map(fichas.flatMap((f) =>
+    f.creditos.map(([nombre]) => [normal(nombre), nombre]),
+  ));
+  const opciones = [];
+  for (const [clave, nombre] of personas) {
+    if (clave.includes(q)) opciones.push(nombre);
+    if (opciones.length === 12) break;
+  }
+  return opciones;
+}
 let indice;
 function indiceTitulos() {
   return (indice ??= fichas.map((f) => {
@@ -199,6 +215,7 @@ export function buscarLocal(texto) {
     t === "novelas" ? "novela" : t === "grapas" ? "grapa" : t,
   );
   if (!tokens.length) return [];
+  const porNumero = /^\d+$/.test(tokens.at(-1));
   const resultados = [];
   for (const { f, titulo, palabras } of indiceTitulos()) {
     if (
@@ -215,11 +232,17 @@ export function buscarLocal(texto) {
     const rango =
       (enTitulo ? 4 : 0) +
       (empieza ? 2 : 0) +
+      (porNumero && f.formato === "Grapa" ? 1 : 0) +
       (titulo.length === tokens.length ? 1 : 0) -
       (titulo.includes("ii") && !tokens.includes("ii") ? 3 : 0);
-    resultados.push({ f, rango });
+    // Un mismo número puede pertenecer a varias etapas o tener otra portada.
+    const mes = /^(\d{2})\/(\d{4})$/.exec(f.fecha);
+    const fecha = porNumero && mes ? Number(mes[2] + mes[1]) : 0;
+    resultados.push({ f, rango, fecha });
   }
-  return resultados.sort((a, b) => b.rango - a.rango).map((x) => x.f);
+  return resultados
+    .sort((a, b) => b.rango - a.rango || b.fecha - a.fecha)
+    .map((x) => x.f);
 }
 // Los apellidos orientan la búsqueda. Nunca deciden por sí solos la edición.
 export function porPortada(lineas) {

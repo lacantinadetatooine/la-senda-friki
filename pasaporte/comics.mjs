@@ -1,14 +1,16 @@
+import { normal } from "./coincidencias.mjs";
 import { esNovela } from "./biblioteca.mjs?v=42";
 import {
   buscarCodigo,
   consultarCreditos,
+  sugerenciasCredito,
   buscarLibros,
   buscarLocal,
   porCodigoComic,
   porReferenciaComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=42";
+} from "./codigos.mjs?v=43";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -22,9 +24,30 @@ function boton(txt, fn) {
   b.onclick = fn;
   return b;
 }
+// Actualiza en memoria las fichas antiguas sin inferir autorías por el título
+// ni por el EAN de la serie. Solo se persiste si se guarda la pieza.
+export function completarEdicion(f) {
+  if (!f || f.creditosEditados) return f;
+  const local = porCodigoComic(f.codigo) || porReferenciaComic(f.referencia);
+  if (!local?.creditos.length || (f.codigo && local.codigo !== f.codigo)) return f;
+  const creditos = [...(f.creditos || [])];
+  const nombres = new Set(creditos.map(([n]) => normal(n)));
+  for (const [nombre, rol] of local.creditos) {
+    if (!nombres.has(normal(nombre)) && creditos.length < 32)
+      creditos.push([nombre, rol]);
+  }
+  return {
+    ...f,
+    creditos,
+    fecha: f.fecha || local.fecha,
+    paginas: f.paginas || local.paginas,
+    formato: f.formato || local.formato,
+  };
+}
 export function datosComic(f) {
   return f
     ? {
+        ...(f.creditosEditados ? { creditosEditados: true } : {}),
         codigo: f.codigo || "",
         referencia: f.referencia || "",
         otrasFirmas: Array.isArray(f.otrasFirmas)
@@ -180,20 +203,22 @@ export function crearComics(elegir, esLibro = () => false) {
         : "¿De quién quieres la firma?";
     for (const fila of $("creditosComic").children) {
       const b = fila.querySelector("button");
-      const elegida = principal === b.dataset.nombre;
+      const elegida = normal(principal) === normal(b.dataset.nombre);
       b.disabled = firmada.checked;
-      b.setAttribute("aria-label", "Pedir la firma de " + b.dataset.nombre);
+      const pendiente = elegida && !firmada.checked;
+      b.setAttribute("aria-label", (pendiente ? "Cancelar la petición de firma de " : "Pedir la firma de ") + b.dataset.nombre);
+      b.querySelector(".firmaPendiente").hidden = !pendiente;
       b.setAttribute("aria-pressed", String(elegida));
       fila.querySelector("input").checked =
         (elegida && firmada.checked) ||
-        !!actual?.otrasFirmas?.includes(b.dataset.nombre);
+        !!actual?.otrasFirmas?.some((n) => normal(n) === normal(b.dataset.nombre));
     }
   }
   // La primera firma sigue en los campos comunes del Pasaporte.
   function elegirFirma(nombre, hecha) {
     const nombres = new Set(actual.otrasFirmas || []);
     if (firmada.checked && firma.value.trim()) nombres.add(firma.value.trim());
-    nombres.delete(nombre);
+    for (const n of nombres) if (normal(n) === normal(nombre)) nombres.delete(n);
     if (hecha || !nombres.size) {
       firma.value = hecha ? nombre : "";
       firmada.checked = hecha;
@@ -296,19 +321,24 @@ export function crearComics(elegir, esLibro = () => false) {
       $("foto").after(portada);
     }
     $("desvincularComic").hidden = !actual;
+    $("totalCreditos").textContent = creditos.length ? " (" + creditos.length + ")" : "";
     $("equipoComic").hidden = !creditos.length;
+    $("sinCreditos").hidden = !!creditos.length;
+    $("abrirCredito").textContent = creditos.length ? "Añadir otra persona" : "Añadir una persona";
     avisoCreditos.hidden = true;
     botonCreditos.hidden = !!creditos.length || !/^97[89]\d{10}$/.test(codigo);
     $("creditosComic").replaceChildren();
     $("quitarCreditos").replaceChildren();
     for (const [i, [nombre, rol]] of creditos.entries()) {
       const b = boton("", () => {
-        firma.value = firma.value === nombre ? "" : nombre;
+        firma.value = normal(firma.value) === normal(nombre) ? "" : nombre;
         firma.dispatchEvent(new Event("input"));
       });
       b.dataset.nombre = nombre;
       const t = crear("span", nombre);
-      t.append(crear("small", rol));
+      const estado = crear("small", "Por firmar");
+      estado.className = "firmaPendiente";
+      t.append(crear("small", rol), estado);
       b.append(t);
       const fila = crear("div", "");
       const etiqueta = crear("label", "Ya la tengo");
@@ -322,6 +352,7 @@ export function crearComics(elegir, esLibro = () => false) {
       $("quitarCreditos").append(
         boton("−  " + nombre + " · " + rol, () => {
           actual.creditos.splice(i, 1);
+          actual.creditosEditados = true;
           pintar();
         }),
       );
@@ -335,6 +366,9 @@ export function crearComics(elegir, esLibro = () => false) {
     $("codigoComic").value = actual?.codigo || "";
     $("codigoComic").setCustomValidity("");
     $("editarComic").open = false;
+    $("firmantesComic").open = true;
+    $("personasComic").replaceChildren();
+    $("funcionCredito").value = esLibro() ? "Autoría" : "Guion";
     $("nuevoCredito").value = "";
     pintar();
   }
@@ -350,6 +384,7 @@ export function crearComics(elegir, esLibro = () => false) {
     );
     if (codigo !== (actual.codigo || "")) {
       actual.codigo = codigo;
+      delete actual.creditosEditados;
       actual.referencia = actual.google = actual.libro = actual.cubierta = "";
       actual.fecha = actual.paginas = actual.formato = actual.fuente = "";
     }
@@ -357,6 +392,21 @@ export function crearComics(elegir, esLibro = () => false) {
   }
   $("editorComic").oninput = $("codigoComic").oninput = editar;
   $("desvincularComic").onclick = () => cargar(null);
+  $("abrirCredito").onclick = () => {
+    $("editarComic").open = true;
+    $("nuevoCredito").focus();
+  };
+  $("nuevoCredito").oninput = (e) => {
+    $("personasComic").replaceChildren(
+      ...sugerenciasCredito(e.target.value).map((nombre) => new Option(nombre, nombre)),
+    );
+  };
+  $("nuevoCredito").onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("anadirCredito").click();
+    }
+  };
   $("anadirCredito").onclick = () => {
     const n = $("nuevoCredito"),
       nombre = n.value.trim(),
@@ -372,7 +422,9 @@ export function crearComics(elegir, esLibro = () => false) {
     )
       actual.creditos.push([nombre, rol]);
     n.value = "";
+    $("firmantesComic").open = true;
     pintar();
+    $("creditosComic").lastElementChild?.scrollIntoView({block: "center"});
   };
   function resultados(opciones, aviso) {
     lista.replaceChildren();

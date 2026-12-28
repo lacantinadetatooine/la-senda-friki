@@ -6,7 +6,7 @@ import {
   decodificar,
   buscarCodigo,
   votar,
-} from "./codigos.mjs?v=42";
+} from "./codigos.mjs?v=43";
 const $ = (id) => document.getElementById(id);
 export function crearEscaner(aplicar) {
   const modal = $("lectorBarras"),

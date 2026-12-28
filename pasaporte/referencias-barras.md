@@ -42,3 +42,16 @@ El índice bibliográfico local `catalogo-es.mjs` contiene una instantánea, sin
 - **y** · [Yermo Ediciones](https://www.yermoediciones.com/), catálogo público de la tienda y créditos desglosados cuando la ficha los especifica.
 
 Las fichas verificadas de Aphra tienen prioridad. Un título sin ISBN se puede recuperar por referencia, sin almacenar una URL arbitraria en la pieza. La falta de créditos se puede completar manualmente o consultar por ISBN en Open Library y Google Books. Un nombre en la ficha de la editorial sin función específica se presenta como autoría.
+
+## Grapas y firmas
+
+Se han completado fichas individuales de MilCómics (incluidas las de ECC Ediciones) con su campo «Autor», fecha y encuadernación. Los créditos identificados como «Varios autores» se omiten. No se asigna un equipo a una serie entera por compartir el EAN. Para reproducir la consulta de una referencia m, la URL de la edición es https://www.milcomics.com/ seguida de la ruta de la columna 10. Se comprueba cada edición con el suplemento de cinco dígitos o su ISBN. Cuando no se conoce el rol se indica «Autoría».
+
+Se han contrastado los casos siguientes.
+
+- [Excepcional Patrulla-X 01](https://www.milcomics.com/comic-marvel/excepcional-patrulla-x-01-162712.html) y [créditos de la edición española](https://fichas.universomarvel.com/esp/exceppxp101.html).
+- [Trinity. Hija de Wonder Woman 01](https://www.milcomics.com/comic-wonder-woman/trinity-hija-de-wonder-woman-01-167531.html) y [equipo del número original](https://www.midtowncomics.com/p/2432702-trinity-daughter-of-wonder-woman-1-cover-d-variant-lucas-meyer-card-stock-cover-dc-all-in/).
+- Los 4 Fantásticos [07 (189)](https://fichas.universomarvel.com/esp/n4fp1189.html) y [08 (190)](https://fichas.universomarvel.com/esp/n4fp1190.html). Los ejemplares con portada Disney conservan su propio ISBN.
+- [Especial Trajes de Baño de Marvel Rivals](https://fichas.universomarvel.com/esp/mesptbmarvelrivalsp.html) y [guion original](https://www.midtowncomics.com/p/2441622-marvel-swimsuit-special-friends-foes-rivals-1-one-shot-cover-e-variant-pablo-villalobos-cover/). Los dibujos interiores colectivos no están desglosados.
+
+Al recuperar una colección, el Pasaporte completa en memoria los créditos del catálogo por código exacto o por referencia de producto. Mantiene los nombres y funciones añadidos manualmente. El indicador creditosEditados evita reponer créditos eliminados por el usuario. Las firmas se guardan por separado y nunca se deducen de los créditos.
