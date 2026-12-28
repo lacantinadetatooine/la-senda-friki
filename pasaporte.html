@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://www.milcomics.com/ https://www.yermoediciones.com/wp-content/ https://covers.openlibrary.org/b/isbn/ https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://i1.whakoom.com/large/ https://i1.whakoom.com/small/ https://cdn.wallapop.com/images/10420/lw/6y/__/c10420p1323862037/i6863647502.jpg https://shopfanexpo.com/cdn/shop/files/large-8057834.jpg https://www.milcomics.com/ https://www.yermoediciones.com/wp-content/ https://covers.openlibrary.org/b/isbn/ https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=43" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=44" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=43"></script>
+    <script type="module" src="pasaporte/app.js?v=44"></script>
   </head>
   <body>
     <header class="topbar">
@@ -682,6 +682,7 @@
             <input id="nombreGaleria" type="search" enterkeyhint="search" maxlength="100" autocomplete="off">
             <button type="button" class="primario" id="abrirGaleria">Ver imágenes</button>
           </div>
+          <button type="button" class="enlace" id="exclusivasMalaga" hidden>Exclusivas de la Comic-Con Málaga 2026</button>
         </div>
         <div id="fichaFunko" hidden>
           <img alt="" referrerpolicy="no-referrer" id="imagenFunko">

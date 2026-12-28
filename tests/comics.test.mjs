@@ -339,3 +339,41 @@ test("Se puede añadir a mano a una persona aunque falte la ficha editorial", as
   assert(sugerenciasCredito("Carnero").includes("Carmen Carnero"));
   assert.deepEqual(sugerenciasCredito("a"), []);
 });
+
+test("Las exclusivas de Málaga se encuentran por evento, título y artista sin asignar firmas", async () => {
+  const { claveComic, datosComic, imagenComic } = await import("../pasaporte/comics.mjs");
+  const exclusivas = buscarLocal("SDCC Málaga 2026");
+  assert(exclusivas.length >= 7);
+  for (const q of ["Comic-Con Malaga 2026", "SDCCM", "exclusivas Málaga", "San Diego Comic Con Málaga"]) {
+    const refs = buscarLocal(q).map(f => f.referencia);
+    assert(exclusivas.every(f => refs.includes(f.referencia)));
+  }
+  const claves = new Set();
+  for (const f of exclusivas) {
+    const guardada = datosComic(f);
+    assert(!guardada.portada && !guardada.firma && !guardada.firmada && !guardada.evento);
+    assert(f.portada);
+    assert.equal(imagenComic(guardada), f.portada);
+    assert.equal(claveComic(guardada), claveComic(f));
+    claves.add(claveComic(f));
+    if (f.codigo) {
+      assert.equal(normalizarCodigo(f.codigo, "comic"), f.codigo);
+      assert.equal(buscarLocal(f.codigo)[0], f);
+    }
+  }
+  assert.equal(claves.size, exclusivas.length);
+  for (const [titulo, artista, codigo] of [
+    ["La sombra de Maul", "Luis Guerrero", "9791388102677"],
+    ["El Zorro la era oscura", "Jorge Fornés", "9791388484131"],
+  ]) {
+    const especial = buscarLocal(titulo + " SDCC")[0];
+    const normal = buscarLocal(codigo)[0];
+    assert(buscarLocal(artista + " Málaga").includes(especial));
+    assert(buscarLocal(titulo).includes(normal));
+    assert.notEqual(claveComic(especial), claveComic(normal));
+    assert.notEqual(imagenComic(especial), imagenComic(normal));
+  }
+  assert.equal(buscarLocal("Street Fighter Valiant Málaga")[0].editorial, "Moztros");
+  assert.equal(buscarLocal("Bjorn Barends Maul portada exclusiva")[0].referencia, "x-sdcc26-maul");
+  assert.equal(claveComic({ referencia: "p457897" }), claveComic(buscarLocal("9791388102677")[0]));
+});

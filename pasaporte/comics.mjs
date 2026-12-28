@@ -7,10 +7,11 @@ import {
   buscarLibros,
   buscarLocal,
   porCodigoComic,
+  esExclusiva,
   porReferenciaComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=43";
+} from "./codigos.mjs?v=44";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -75,7 +76,10 @@ export function datosComic(f) {
     : null;
 }
 export function claveComic(f) {
-  if (f.codigo) return "codigo:" + f.codigo;
+  // Una edición guardada antes de incorporar su ISBN conserva la referencia.
+  const codigo = f.codigo || porReferenciaComic(f.referencia)?.codigo;
+  if (codigo) return "codigo:" + codigo;
+  if (esExclusiva(f)) return "ref:" + f.referencia;
   if (f.libro) return "libro:" + f.libro;
   if (f.google) return "google:" + f.google;
   return JSON.stringify([
@@ -118,6 +122,12 @@ export function imagenComic(f) {
 export function respaldoComic(img, f) {
   const alternativas = [];
 
+  if (f.portada?.startsWith("https://i1.whakoom.com/large/"))
+    alternativas.push(f.portada.replace("/large/", "/small/"));
+  if (f.referencia === "x-sdcc26-maul") {
+    img.classList.add("maul-malaga");
+    alternativas.push("https://shopfanexpo.com/cdn/shop/files/large-8057834.jpg?v=1793655213");
+  }
   if (f.portada?.includes("-thickbox_default/"))
     alternativas.push(
       f.portada.replace("-thickbox_default/", "-home_default/"),
@@ -141,8 +151,17 @@ export function respaldoComic(img, f) {
   img.onerror = () => {
     vistos.add(img.src);
     const siguiente = alternativas.find((url) => !vistos.has(url));
-    if (siguiente) img.src = siguiente;
-    else fin?.();
+    if (!siguiente) return fin?.();
+    if (img.classList.contains("maul-malaga")) {
+      img.classList.remove("maul-malaga");
+      img.alt = "Ilustración de referencia sin el sello de Málaga";
+      img.onload = () => {
+        const aviso = crear("span", "Ilustración sin sello");
+        aviso.className = "notaCubierta";
+        img.after(aviso);
+      };
+    }
+    img.src = siguiente;
   };
 }
 export function portadaComic(f) {
@@ -312,7 +331,9 @@ export function crearComics(elegir, esLibro = () => false) {
       (/^OL\d+M$/.test(datos.libro) &&
         "https://openlibrary.org/books/" + datos.libro);
     $("origenComic").hidden = !url;
+    $("origenComic").textContent = ref?.url?.startsWith("https://www.marvel.com/") ? "Ver original" : "Ver ficha";
     if (url) $("origenComic").href = url;
+    document.querySelector("#vistaComic + .notaCubierta")?.remove();
     $("vistaComic")?.remove();
     const portada = portadaComic(datos);
     if (portada) {

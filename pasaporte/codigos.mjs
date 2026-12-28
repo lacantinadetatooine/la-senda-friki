@@ -1,4 +1,4 @@
-import catalogo from "./catalogo-es.mjs?v=43";
+import catalogo from "./catalogo-es.mjs?v=44";
 import verificadas from "./fichas-comic.mjs?v=37";
 import { normal } from "./coincidencias.mjs";
 import { fichaFunko } from "./fichas-funko.mjs";
@@ -186,12 +186,14 @@ export function sugerenciasCredito(texto) {
   }
   return opciones;
 }
+export const esExclusiva = (f) => f?.referencia?.startsWith("x-sdcc26-") === true;
 let indice;
 function indiceTitulos() {
   return (indice ??= fichas.map((f) => {
     const titulo = terminos(f.titulo);
     const palabras = [
       ...titulo,
+      ...(esExclusiva(f) ? terminos("San Diego Comic-Con ComicCon SDCCM Exclusivas Portadas") : []),
       ...terminos(
         [f.obra, f.editorial, f.formato, ...f.creditos.map((c) => c[0])].join(
           " ",
