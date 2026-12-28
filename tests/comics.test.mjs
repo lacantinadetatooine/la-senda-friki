@@ -377,3 +377,54 @@ test("Las exclusivas de Málaga se encuentran por evento, título y artista sin 
   assert.equal(buscarLocal("Bjorn Barends Maul portada exclusiva")[0].referencia, "x-sdcc26-maul");
   assert.equal(claveComic({ referencia: "p457897" }), claveComic(buscarLocal("9791388102677")[0]));
 });
+
+test("Norma incluye artistas seleccionables y Helen de Wyndhorn conserva las firmas anteriores", async t => {
+  const { completarEdicion, datosComic } = await import("../pasaporte/comics.mjs");
+  const norma = buscarLocal("Norma Editorial").filter(f => f.editorial === "Norma Editorial");
+  assert(norma.length >= 1559);
+  for (const f of norma) {
+    assert(f.creditos.length > 0, f.titulo);
+    for (const [nombre, rol] of f.creditos) {
+      assert(nombre && rol && nombre.length <= 100, f.titulo);
+      assert.doesNotMatch(nombre, /^(varios( autores| artistas)?|vv\.?\s*aa\.?|otros)$/i);
+    }
+  }
+  t.mock.method(globalThis, "fetch", () => assert.fail("Debe bastar el catálogo local"));
+  const codigo = "9788467975512";
+  const helen = await buscarCodigo(codigo, "comic");
+  const equipo = [["Tom King", "Guion"], ["Bilquis Evely", "Dibujo"], ["Matheus Lopes", "Color"]];
+  assert.deepEqual(helen.creditos, equipo);
+  assert(!helen.firma && !helen.firmada);
+  assert.equal(buscarLocal("Helen Bilquis Evely")[0].codigo, codigo);
+  for (const origen of [{ codigo }, { referencia: helen.referencia }]) {
+    const anterior = datosComic({ ...origen, creditos: [], otrasFirmas: ["Tom King"] });
+    const ficha = completarEdicion(anterior);
+    assert.deepEqual(ficha.creditos, equipo);
+    assert.deepEqual(ficha.otrasFirmas, ["Tom King"]);
+    assert.deepEqual(anterior.creditos, []);
+    assert.deepEqual(completarEdicion(ficha).creditos, equipo);
+    assert.deepEqual(completarEdicion({ ...anterior, creditosEditados: true }).creditos, []);
+  }
+});
+
+test("Las antologías de Norma guardan las firmas y correcciones sin recortar el equipo", async () => {
+  const { completarEdicion, datosComic, paraGuardarComic } = await import("../pasaporte/comics.mjs");
+  for (const titulo of ["BCN Noire", "Tales from the End of the World"]) {
+    const [f] = buscarLocal(titulo + " Natacha Bustos");
+    const edicion = datosComic(f);
+    assert(edicion.creditos.findIndex(([n]) => n === "Natacha Bustos") >= 32);
+    const guardada = paraGuardarComic(edicion);
+    assert(guardada.creditos.length <= 32);
+    assert.deepEqual(completarEdicion(guardada).creditos, f.creditos);
+    const [quitado] = edicion.creditos.shift();
+    edicion.creditosEditados = true;
+    edicion.creditos.push(["Crédito manual", "Traducción"]);
+    edicion.otrasFirmas.push("Natacha Bustos");
+    const recuperada = completarEdicion(paraGuardarComic(edicion));
+    assert(!recuperada.creditos.some(([n]) => n === quitado));
+    assert(recuperada.creditos.some(([n]) => n === "Crédito manual"));
+    assert.deepEqual(recuperada.otrasFirmas, ["Natacha Bustos"]);
+    assert.equal(recuperada.creditos.length, f.creditos.length);
+    assert.deepEqual(completarEdicion(paraGuardarComic(recuperada)).creditos, recuperada.creditos);
+  }
+});

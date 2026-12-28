@@ -2205,3 +2205,5 @@ img.maul-malaga { transform: rotate(-90deg) scale(.75) }
     transform: translate(-50%, -50%) rotate(-90deg) translate(3.5%, 1%);
   }
 }
+#filtroCreditos { margin-bottom: 10px }
+#creditosComic > div[hidden], #filtroCreditos[hidden] { display: none }
