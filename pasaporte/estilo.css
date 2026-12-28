@@ -2169,3 +2169,39 @@ img.base-swu {
 @media (max-width: 355px) {
   #tipos button {font-size: 12px}
 }
+
+#exclusivasMalaga { padding: 6px 0; font-size: 14px; text-align: left }
+#exclusivasMalaga svg { width: 16px; height: 16px; flex: none }
+:is(.poster, .marco):has(> .notaCubierta) { position: relative }
+.notaCubierta {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  max-width: 75%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: white;
+  background: #101117ed;
+}
+#foto:not([hidden]) ~ .notaCubierta { display: none }
+
+/* La foto de la grapa de Maul está de lado. Solo se encuadra esa fuente. */
+img.maul-malaga { transform: rotate(-90deg) scale(.75) }
+@supports (width: 1cqh) {
+  :is(.poster, .miniGaleria, .marco):has(> img.maul-malaga) {
+    position: relative;
+    container-type: size;
+  }
+  .marco:has(> img.maul-malaga) { min-height: 145px }
+  :is(.poster, .miniGaleria, .marco) > img.maul-malaga {
+    position: absolute;
+    width: min(112cqh, 178cqw);
+    height: auto;
+    max-width: none;
+    left: 50%;
+    top: 50%;
+    clip-path: inset(12% 10% 14% 3%);
+    transform: translate(-50%, -50%) rotate(-90deg) translate(3.5%, 1%);
+  }
+}

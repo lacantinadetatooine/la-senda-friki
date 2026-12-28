@@ -1,12 +1,12 @@
 import { tipoVisible, fichaGuardada, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=43";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=44";
 import {
   crearComics,
   completarEdicion,
   portadaComic,
   datosComic,
   claveComic,
-} from "./comics.mjs?v=43";
+} from "./comics.mjs?v=44";
 import {
   indiceCarta,
   coincideCarta,
@@ -62,11 +62,12 @@ import {
   codigoEnTexto,
   codigoComicEnTexto,
   porCodigoComic,
+  esExclusiva,
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=43";
-import { crearEscaner } from "./escaner.mjs?v=43";
+} from "./codigos.mjs?v=44";
+import { crearEscaner } from "./escaner.mjs?v=44";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -1029,12 +1030,13 @@ function pintar() {
         }
       }
       const variante = varianteCarta(p);
-      const especial = variante === "especial";
+      const exclusiva = p.tipo === "comic" && esExclusiva(p.comic);
+      const especial = exclusiva || variante === "especial";
       b.classList.toggle("especial", especial);
       const distintivo = el("span", null, "distintivo");
       distintivo.append(
         icon(especial ? "destellos" : clases[tipoVisible(p)][1]),
-        clases[tipoVisible(p)][0] + (variante ? " " + variante : ""),
+        exclusiva ? "Exclusiva" : clases[tipoVisible(p)][0] + (variante ? " " + variante : ""),
       );
       const firma = el(
         "span",
@@ -2542,6 +2544,10 @@ const galeria = crearGaleria({
     }
   },
 });
+$("exclusivasMalaga").prepend(icon("destellos"));
+$("exclusivasMalaga").onclick = () => {
+  if (!leyendo && !ocupado) galeria("comic", "SDCC Málaga 2026");
+};
 $("abrirGaleria").onclick = () => {
   if (leyendo || ocupado) return;
   const nombre = campo("pieza", "titulo").value.trim();
@@ -2558,6 +2564,7 @@ $("nombreGaleria").onkeydown = (e) => {
   }
 };
 function categoria(seccionElegida) {
+  show("exclusivasMalaga", seccionElegida === "comic");
   const antesLibro = libro;
   libro = seccionElegida === "libro";
   // ISBN, encuadre y almacenamiento usan el mismo formato bibliográfico.
@@ -2860,6 +2867,7 @@ $("urlSWU").addEventListener("input", () => {
 function bloquearFoto(valor) {
   leyendo = valor;
   $("abrirGaleria").disabled = valor;
+  $("exclusivasMalaga").disabled = valor;
   $("urlSWU").disabled = valor;
   show("buscarCarta", !valor && tipo === "carta");
   for (const key of controlesFoto) $(key).disabled = valor;

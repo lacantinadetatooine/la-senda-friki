@@ -3,9 +3,9 @@ import { cargarSWU } from "./swu.mjs?v=42";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=42";
-import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=43";
+import { buscarLocal, buscarLibros, porCodigoComic, esExclusiva } from "./codigos.mjs?v=44";
 import { esNovela, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=43";
+import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=44";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -339,7 +339,9 @@ export function crearGaleria({
       "small",
       [f.codigo, f.coleccion, f.fecha, f.formato].filter(Boolean).join(" · "),
     );
-    if (tipo === "comic" && portadaAlternativa(f.titulo))
+    if (tipo === "comic" && esExclusiva(f))
+      etiqueta.append(" · Exclusiva");
+    else if (tipo === "comic" && portadaAlternativa(f.titulo))
       etiqueta.append(" · Portada alternativa");
     boton.append(mini, etiqueta, el("strong", f.titulo), detalle);
     if (f.sub && f.sub !== f.titulo)
