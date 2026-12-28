@@ -2041,11 +2041,15 @@ progress::-webkit-progress-value {
 #fichaComic {min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;overflow-wrap:anywhere}
 #fichaComic .fila {gap:8px;align-items:baseline}
 #origenComic {white-space:nowrap;font-size:14px;color:var(--accent)}
+#firmantesComic {margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#firmantesComic summary {font-size:15px;color:var(--accent)}
+#abrirCredito {font-size:14px;min-height:44px}
 #equipoComic {font-size:14px;font-weight:650;margin:12px 0 8px}
 #creditosComic button {border:1px solid transparent;justify-content:space-between}
 #creditosComic button::after {content:"+";font-size:20px;color:var(--accent)}
 #creditosComic button[aria-pressed=true] {border-color:var(--accent);background:var(--tint)}
-#creditosComic button[aria-pressed=true]::after {content:"✓"}
+#creditosComic button[aria-pressed=true]::after {content:none}
+#creditosComic .firmaPendiente {color:var(--accent);font-weight:700}
 #editarComic {margin-top:12px}
 #editarComic label {margin-top:9px;min-width:0;flex:1}
 #editarComic button,#redComic {width:100%;font-size:14px}

@@ -296,3 +296,46 @@ test("Una búsqueda bibliográfica de Civil War evita los libros de historia", a
     ["Marvel Comics"],
   );
 });
+
+test("Las grapas se pueden buscar por artista y por las dos numeraciones", () => {
+  const x = buscarLocal("Excepcional Patrulla-X 01")[0];
+  assert.equal(x.codigo, "977293897000700001");
+  assert(buscarLocal("carmen carnero").includes(x));
+  assert.equal(buscarLocal("9772938970007").length, 13);
+  const t = buscarLocal("Trinity 1")[0];
+  assert.equal(t.codigo, "977308180900800001");
+  assert(buscarLocal("belen ortega").includes(t));
+  assert(t.creditos.some(([n, rol]) => n === "Belén Ortega" && rol === "Dibujo"));
+  for (const [n, legado] of [["07", 189], ["08", 190]]) {
+    const [normal, otra] = buscarLocal("Los 4 Fantásticos " + n);
+    assert.equal(normal.codigo, "9773012943009000" + n);
+    assert.equal(buscarLocal("Los Cuatro Fantasticos " + legado)[0], normal);
+    assert.match(otra.titulo, /alternativa/);
+    assert.notEqual(normal.codigo, otra.codigo);
+    assert(normal.creditos.some(([n]) => n === "Humberto Ramos"));
+  }
+  assert.equal(buscarLocal("Especial Trajes de Baño Marvel Rivals")[0].codigo, "9791370132804");
+});
+
+test("Al abrir grapas antiguas se recuperan los créditos por edición sin cambiar firmas ni sobrescribir correcciones", async () => {
+  const { completarEdicion, datosComic } = await import("../pasaporte/comics.mjs");
+  const antigua = { codigo: "977293897000700001", creditos: [], otrasFirmas: ["Mi firma"] };
+  const actual = completarEdicion(antigua);
+  assert(actual.creditos.some(([n]) => n === "Carmen Carnero"));
+  assert.deepEqual(actual.otrasFirmas, antigua.otrasFirmas);
+  assert.deepEqual(antigua.creditos, []);
+  assert.equal(completarEdicion({ referencia: "m167531" }).creditos[0][0], "Belén Ortega");
+  assert.deepEqual(completarEdicion({ ...antigua, codigo: "9772938970007" }).creditos, []);
+  assert.deepEqual(completarEdicion({ ...antigua, codigo: "9772938970007", referencia: "m162712" }).creditos, []);
+  const propia = { ...antigua, creditos: [["Carmen Carnero", "Mi crédito"]] };
+  const combinada = completarEdicion(propia);
+  assert.deepEqual(combinada.creditos.filter(([n]) => n === "Carmen Carnero"), propia.creditos);
+  assert.deepEqual(completarEdicion(datosComic({ ...antigua, creditosEditados: true })).creditos, []);
+});
+
+test("Se puede añadir a mano a una persona aunque falte la ficha editorial", async () => {
+  const { sugerenciasCredito } = await import("../pasaporte/codigos.mjs");
+  assert(sugerenciasCredito("belen ort").includes("Belén Ortega"));
+  assert(sugerenciasCredito("Carnero").includes("Carmen Carnero"));
+  assert.deepEqual(sugerenciasCredito("a"), []);
+});

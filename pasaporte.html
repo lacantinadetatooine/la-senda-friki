@@ -15,9 +15,9 @@
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=42" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=43" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=42"></script>
+    <script type="module" src="pasaporte/app.js?v=43"></script>
   </head>
   <body>
     <header class="topbar">
@@ -884,14 +884,20 @@
           <p id="detalleComic" class="peque"></p>
           <button type="button" class="enlace" id="buscarCreditos" hidden>Buscar créditos por ISBN</button>
           <p class="peque" id="avisoCreditos" role="status" hidden></p>
-          <p id="equipoComic">Pulsa + para pedir una firma o marca las que ya tienes</p>
-          <div id="creditosComic"></div>
+          <details id="firmantesComic" open>
+            <summary>Autores y firmas<span id="totalCreditos"></span></summary>
+            <p id="equipoComic">Pulsa + para pedir una firma o marca las que ya tienes</p>
+            <p class="peque" id="sinCreditos">Esta edición aún no tiene créditos. Añade un nombre para pedir la firma o marcarla como conseguida.</p>
+            <div id="creditosComic"></div>
+            <button type="button" class="enlace" id="abrirCredito">Añadir una persona</button>
+          </details>
           <details id="editarComic">
             <summary>Editar edición y créditos</summary>
             <label>Editorial<input id="editorComic" maxlength="100" placeholder="Editorial de este ejemplar"></label>
             <label>ISBN, UPC o EAN<input id="codigoComic" maxlength="28" placeholder="Opcional" autocomplete="off"></label>
             <div class="entradaSWU">
-              <label>Nombre<input id="nuevoCredito" maxlength="100"></label>
+              <label>Nombre<input id="nuevoCredito" list="personasComic" maxlength="100" autocomplete="off"></label>
+              <datalist id="personasComic"></datalist>
               <label>Función<select id="funcionCredito"><option>Guion</option><option>Dibujo</option><option>Color</option><option>Tinta</option><option>Portada</option><option>Rotulación</option><option>Traducción</option><option>Autoría</option><option>Ilustración</option></select></label>
             </div>
             <button class="enlace" type="button" id="anadirCredito">Añadir crédito</button>

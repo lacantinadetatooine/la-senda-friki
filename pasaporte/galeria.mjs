@@ -3,9 +3,9 @@ import { cargarSWU } from "./swu.mjs?v=42";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=42";
-import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=42";
+import { buscarLocal, buscarLibros, porCodigoComic } from "./codigos.mjs?v=43";
 import { esNovela, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=42";
+import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=43";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -351,6 +351,14 @@ export function crearGaleria({
             : f.sub,
         ),
       );
+    if (tipo === "comic" && f.creditos?.length) {
+      const q = normal(texto.value);
+      const nombres = [...new Set(f.creditos.map(([n]) => n))];
+      // Cuando se busca por artista, que se vea incluso en un equipo grande.
+      nombres.sort((a, b) => Number(normal(b).includes(q)) - Number(normal(a).includes(q)));
+      boton.append(el("small", nombres.slice(0, 3).join(" · ") +
+        (nombres.length > 3 ? " +" + (nombres.length - 3) : "")));
+    }
     if (f.firma) boton.append(el("small", f.firma));
     function marcar(v) {
       if (tengo(v)) mini.append(el("span", "En tu colección", "avisoGuardada"));
@@ -439,7 +447,7 @@ export function crearGaleria({
         (revisionLote
           ? " · Toca una portada para quitarla."
           : varios
-            ? (libro ? " · Marca los libros que tienes." : " · Marca los tomos que tienes.")
+            ? (libro ? " · Marca los libros que tienes." : " · Marca los cómics que tienes.")
             : " · Toca una imagen para elegir.")
       : libro ? "Sin resultados. Prueba con menos palabras o pulsa Buscar en internet." : "Sin resultados. Prueba con menos palabras.";
     pagina();
