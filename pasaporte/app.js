@@ -1,12 +1,12 @@
 import { tipoVisible, fichaGuardada, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { crearGaleria, leerFigura } from "./galeria.mjs?v=44";
+import { crearGaleria, leerFigura } from "./galeria.mjs?v=45";
 import {
   crearComics,
   completarEdicion,
   portadaComic,
-  datosComic,
+  paraGuardarComic,
   claveComic,
-} from "./comics.mjs?v=44";
+} from "./comics.mjs?v=45";
 import {
   indiceCarta,
   coincideCarta,
@@ -66,8 +66,8 @@ import {
   porPortada,
   decodificar,
   tipoCodigo,
-} from "./codigos.mjs?v=44";
-import { crearEscaner } from "./escaner.mjs?v=44";
+} from "./codigos.mjs?v=45";
+import { crearEscaner } from "./escaner.mjs?v=45";
 import { crearVisor } from "./visor.mjs?v=23";
 import {
   extraer,
@@ -2444,7 +2444,7 @@ function guardarComics(seleccion) {
   const comicsNuevos = seleccion.map((f) => ({
     titulo: f.titulo.trim().slice(0, 100),
     obra: (sagaComic(f) || f.editorial || "").slice(0, 100),
-    comic: fichaGuardada(datosComic(f), libro),
+    comic: fichaGuardada(paraGuardarComic(f), libro),
   }));
   const borrador =
     fotoNueva ||
@@ -2941,7 +2941,7 @@ $("pieza").onsubmit = (e) => {
       tipo,
       id: edicion?.id,
       funko: tipo === "funko" ? refFigura : null,
-      comic: tipo === "comic" ? fichaGuardada(comics.datos(), libro) : null,
+      comic: tipo === "comic" ? fichaGuardada(paraGuardarComic(comics.datos()), libro) : null,
       variante:
         tipo === "carta" ? campo("pieza", "variante").value || "normal" : null,
       firmada: campo("pieza", "firmada").checked,

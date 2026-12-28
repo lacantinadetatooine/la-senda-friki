@@ -11,7 +11,7 @@ import {
   porReferenciaComic,
   normalizarCodigo,
   tipoCodigo,
-} from "./codigos.mjs?v=44";
+} from "./codigos.mjs?v=45";
 
 const $ = (id) => document.getElementById(id);
 const crear = (tag, txt) => {
@@ -25,17 +25,42 @@ function boton(txt, fn) {
   b.onclick = fn;
   return b;
 }
-// Actualiza en memoria las fichas antiguas sin inferir autorías por el título
-// ni por el EAN de la serie. Solo se persiste si se guarda la pieza.
-export function completarEdicion(f) {
-  if (!f || f.creditosEditados) return f;
+function edicionLocal(f) {
   const local = porCodigoComic(f.codigo) || porReferenciaComic(f.referencia);
-  if (!local?.creditos.length || (f.codigo && local.codigo !== f.codigo)) return f;
+  return f.codigo && local?.codigo !== f.codigo ? null : local;
+}
+
+// Las antologías pueden superar los 32 créditos admitidos por pieza.
+// Guardamos solo los nombres añadidos y las bajas explícitas. La lista
+// pública se recupera por edición al abrir la colección.
+export function paraGuardarComic(f) {
+  const datos = datosComic(f);
+  if (!datos) return null;
+  const equipo = edicionLocal(datos)?.creditos;
+  if (!equipo?.length || (equipo.length <= 32 && datos.creditos.length <= 32)) return datos;
+  const delCatalogo = new Set(equipo.map(c => JSON.stringify(c)));
+  const presentes = new Set(datos.creditos.map(([n]) => normal(n)));
+  datos.omitidos = datos.creditosEditados
+    ? equipo.map(([n]) => normal(n)).filter(n => !presentes.has(n))
+    : [];
+  datos.creditos = datos.creditos.filter(c => !delCatalogo.has(JSON.stringify(c)));
+  return datos;
+}
+
+// Un EAN de serie sin suplemento no identifica una edición concreta.
+export function completarEdicion(f) {
+  if (!f || (f.creditosEditados && !Array.isArray(f.omitidos))) return f;
+  const local = edicionLocal(f);
+  if (!local?.creditos.length) return f;
   const creditos = [...(f.creditos || [])];
   const nombres = new Set(creditos.map(([n]) => normal(n)));
+  const omitidos = new Set(Array.isArray(f.omitidos) ? f.omitidos : []);
   for (const [nombre, rol] of local.creditos) {
-    if (!nombres.has(normal(nombre)) && creditos.length < 32)
+    const clave = normal(nombre);
+    if (!nombres.has(clave) && !omitidos.has(clave)) {
       creditos.push([nombre, rol]);
+      nombres.add(clave);
+    }
   }
   return {
     ...f,
@@ -304,6 +329,20 @@ export function crearComics(elegir, esLibro = () => false) {
       botonCreditos.disabled = false;
     }
   };
+  const filtro = $("filtroCreditos");
+  function filtrar() {
+    const consulta = normal(filtro.value);
+    let total = 0;
+    for (const fila of $("creditosComic").children) {
+      fila.hidden = !normal(fila.dataset.credito).includes(consulta);
+      if (!fila.hidden) total++;
+    }
+    $("sinCoincidenciasCredito").hidden = !consulta || total > 0;
+  }
+  filtro.oninput = filtrar;
+  filtro.onkeydown = (e) => {
+    if (e.key === "Enter") e.preventDefault();
+  };
   function pintar() {
     const datos = actual || {};
     const {
@@ -362,6 +401,7 @@ export function crearComics(elegir, esLibro = () => false) {
       t.append(crear("small", rol), estado);
       b.append(t);
       const fila = crear("div", "");
+      fila.dataset.credito = nombre + " " + rol;
       const etiqueta = crear("label", "Ya la tengo");
       const check = document.createElement("input");
       check.type = "checkbox";
@@ -378,10 +418,14 @@ export function crearComics(elegir, esLibro = () => false) {
         }),
       );
     }
+    filtro.hidden = creditos.length < 10;
+    if (filtro.hidden) filtro.value = "";
+    filtrar();
     marcar();
   }
   function cargar(f) {
     cerrar();
+    filtro.value = "";
     actual = datosComic(f);
     $("editorComic").value = actual?.editorial || "";
     $("codigoComic").value = actual?.codigo || "";
@@ -404,10 +448,17 @@ export function crearComics(elegir, esLibro = () => false) {
         : "Revisa las cifras del código.",
     );
     if (codigo !== (actual.codigo || "")) {
+      // Al cambiar el ISBN, no arrastrar créditos del catálogo anterior.
+      const previos = edicionLocal(actual)?.creditos;
+      if (previos?.length)
+        actual.creditos = actual.creditos.filter(([n, rol]) =>
+          !previos.some(([nombre, funcion]) => n === nombre && rol === funcion));
+      filtro.value = "";
       actual.codigo = codigo;
       delete actual.creditosEditados;
       actual.referencia = actual.google = actual.libro = actual.cubierta = "";
       actual.fecha = actual.paginas = actual.formato = actual.fuente = "";
+      actual = completarEdicion(actual);
     }
     pintar();
   }
@@ -437,8 +488,9 @@ export function crearComics(elegir, esLibro = () => false) {
       return;
     }
     editar();
+    filtro.value = "";
     if (
-      actual.creditos.length < 32 &&
+      paraGuardarComic(actual).creditos.length < 32 &&
       !actual.creditos.some(([x, r]) => x === nombre && r === rol)
     )
       actual.creditos.push([nombre, rol]);

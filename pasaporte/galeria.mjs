@@ -3,9 +3,9 @@ import { cargarSWU } from "./swu.mjs?v=42";
 import { cargarArtistas } from "./artistas.mjs?v=23";
 import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=42";
-import { buscarLocal, buscarLibros, porCodigoComic, esExclusiva } from "./codigos.mjs?v=44";
+import { buscarLocal, buscarLibros, porCodigoComic, esExclusiva } from "./codigos.mjs?v=45";
 import { esNovela, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=44";
+import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=45";
 
 const indices = new Map();
 function cargar(nombre) {

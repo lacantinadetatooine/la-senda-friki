@@ -1,4 +1,4 @@
-import catalogo from "./catalogo-es.mjs?v=44";
+import catalogo from "./catalogo-es.mjs?v=45";
 import verificadas from "./fichas-comic.mjs?v=37";
 import { normal } from "./coincidencias.mjs";
 import { fichaFunko } from "./fichas-funko.mjs";
