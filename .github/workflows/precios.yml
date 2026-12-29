@@ -1,14 +1,16 @@
 name: Precios diarios del Pasaporte
 on:
-  schedule:
-    - cron: '37 21 * * *'
+  # Pausado temporalmente mientras se revisan los permisos de datos.
+  # schedule:
+  #   - cron: '37 21 * * *'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency: precios-pasaporte
 jobs:
   actualizar:
-    if: github.ref == 'refs/heads/main'
+    # Evitar también la publicación si se lanza manualmente durante la pausa.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
