@@ -56,29 +56,26 @@ jobs:
       - name: 3. Verificar fechas oficiales
         run: python scripts/verificar_fechas_oficiales.py
 
-      - name: 4. Buscar y optimizar carteles
-        run: python scripts/actualizar_carteles.py
-
-      - name: 5. Validar eventos
+      - name: 4. Validar eventos
         run: python scripts/validar_eventos.py
 
-      - name: 6. Descubrir nuevos eventos
+      - name: 5. Descubrir nuevos eventos
         run: python scripts/bot_descubrimiento.py
 
-      - name: 7. Generar informe automático
+      - name: 6. Generar informe automático
         run: python scripts/resumen.py >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 8. Mostrar cambios detectados
+      - name: 7. Mostrar cambios detectados
         run: |
           git status --short
           git diff --stat
 
-      - name: 9. Guardar cambios solo en producción
+      - name: 8. Guardar cambios solo en producción
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/eventos.json carteles/ logs/ data/pendientes.json
+          git add data/eventos.json logs/ data/pendientes.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: actualización automática de La Senda Friki"
             git pull --rebase

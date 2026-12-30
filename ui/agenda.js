@@ -34,18 +34,9 @@ function esc(texto) {
     .replace(/'/g, "&#39;");
 }
 
-function urlSegura(url, permitirRelativa = false) {
+function urlSegura(url) {
   const limpia = String(url ?? "").trim();
-  if (!limpia) return "#";
-  if (limpia.startsWith("https://")) return limpia;
-  if (
-    permitirRelativa &&
-    limpia.startsWith("carteles/") &&
-    /^[a-zA-Z0-9_./-]+$/.test(limpia) &&
-    !limpia.includes("..")
-  )
-    return limpia;
-  return "#";
+  return limpia.startsWith("https://") ? limpia : "#";
 }
 
 function leerFavoritos() {
@@ -135,25 +126,10 @@ const proximos = () =>
       e.estado !== "CANCELADO" &&
       coincideCalendario(e),
   );
-function cartel(e) {
-  const src = urlSegura(e.cartel, true);
-  const cat = Object.hasOwn(categorias, e.categoria) ? e.categoria : "cultura";
-  return `<span class="poster art-${cat}">${icon(cat === "gaming" ? "grid" : cat === "comic" ? "books" : "compass")}
- ${src === "#" ? "" : `<img loading="lazy" alt="Cartel de ${esc(e.nombre)}" src="${esc(src)}">`}
- ${e.cartelProvisional || src === "#" ? "<small>Provisional</small>" : ""}</span>`;
+// El tema se limita a las categorías locales, incluso con datos antiguos en caché.
+function ilustracion(e) {
+  return `<span class="ilustracion art-${tema(e)}" aria-hidden="true"></span>`;
 }
-document.addEventListener(
-  "error",
-  (ev) => {
-    const img = ev.target;
-    if (!img.matches?.(".poster img")) return;
-    const parent = img.parentElement;
-    img.remove();
-    if (!parent.querySelector("small"))
-      parent.insertAdjacentHTML("beforeend", "<small>Sin cartel</small>");
-  },
-  true,
-);
 function estado(e) {
   const ok = e.estado === "CONFIRMADO";
   const nombre =
@@ -213,8 +189,8 @@ function tarjeta(e, dia = "") {
   const data = `data-action="${dia ? "toggle-ev-cal" : "toggle-ev"}" data-id="${id}" data-key="${dia}" aria-expanded="${abierta}"`;
   return `<article class="surface event ${abierta ? "open" : ""}">
  <div class="summary">
- <button class="cover" ${data} aria-label="Detalles de ${esc(e.nombre)}">${cartel(e)}</button>
- <div class="info"><div class="labels"><span class="category">${esc(categorias[e.categoria] || "Cultura")}</span>${estado(e)}</div>
+ <button class="cover" ${data} aria-label="Detalles de ${esc(e.nombre)}">${ilustracion(e)}</button>
+ <div class="info"><div class="labels"><span class="category">${esc(categorias[tema(e)])}</span>${estado(e)}</div>
  <h3><a href="${enlace(e)}">${esc(e.nombre)}</a></h3>${meta(e)}</div>
  ${favorito(e)}<div class="quick">${accesoWeb(e)}<button class="pill primary expand" ${data}>${abierta ? "Cerrar" : "Ver ficha"} ${icon("down")}</button></div>
  </div>${abierta ? detalle(e) : ""}</article>`;
@@ -337,7 +313,7 @@ function calendario() {
       items.map((e) => e.nombre).join(", ");
     const primero = items[0];
     html += `<button data-action="toggle-dia" data-key="${key}" data-tema="${tema(primero)}" aria-label="${esc(label)}" title="${esc(label)}" aria-expanded="${diasAbiertos.has(key)}" aria-controls="calDesplegables" ${actual}>
-      ${cartel(primero)}
+      ${ilustracion(primero)}
       <span class="slot-head"><b>${d}</b>${items.length > 1 ? `<span class="dayCount">${items.length}</span>` : ""}</span>
       <span class="slot-info">${items.map((e) => `<span class="slot-title"><span class="dot" data-tema="${tema(e)}"></span><span class="title">${esc(breve(e))}</span></span>`).join("")}
       ${items.length === 1 ? `<small>${esc(primero.ciudad)}</small>` : ""}</span>
@@ -352,7 +328,7 @@ function calendario() {
     [...total.values()]
       .map(
         (e) =>
-          `<a class="cita" href="${enlace(e)}">${cartel(e)}<span><small>${formatearRangoFechas(e)}</small>${esc(breve(e))}</span></a>`,
+          `<a class="cita" href="${enlace(e)}">${ilustracion(e)}<span><small>${formatearRangoFechas(e)}</small>${esc(breve(e))}</span></a>`,
       )
       .join("") ||
     `<p>${fallo ? "No se pudo cargar el calendario." : temaCal !== "todos" || $("calFavoritos").checked ? "Ningún evento coincide con estos filtros." : "Todavía no hay eventos publicados para este mes."}</p>`;
@@ -399,8 +375,8 @@ function pintarFicha() {
   }
   document.title = ev.nombre + " · La Senda Friki";
   $("contenidoEvento").innerHTML = `<article class="surface single">
- <div class="artwork">${cartel(ev)}</div><div class="details">
- <div class="labels"><span class="category">${esc(categorias[ev.categoria] || "Cultura")}</span>${estado(ev)}</div>
+ <div class="artwork">${ilustracion(ev)}</div><div class="details">
+ <div class="labels"><span class="category">${esc(categorias[tema(ev)])}</span>${estado(ev)}</div>
  <h1>${esc(ev.nombre)}</h1>${meta(ev)}
  <div class="actions">${oficial(ev)}${favorito(ev, true)}<button class="pill" id="btnCompartir">${icon("share")} Compartir</button></div>
  ${detalle(ev, true)}</div></article>`;

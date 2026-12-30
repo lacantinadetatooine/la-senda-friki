@@ -5,7 +5,6 @@ from bs4 import BeautifulSoup
 from scripts import parser_salones as parser
 from scripts import verificar_fechas_oficiales as ver
 from scripts.bot_descubrimiento import relevante
-from scripts.actualizar_carteles import es_cartel_no_confirmado
 
 class Motor(unittest.TestCase):
     def test_tres_dias(self):
@@ -36,6 +35,3 @@ class Motor(unittest.TestCase):
         self.assertTrue(relevante('Merkachusta',2030))
         self.assertFalse(relevante('Feria internacional del libro de Monterrey',2030))
         self.assertFalse(relevante('Salón Manga Madrid 2029',2030))
-
-    def test_cartel(self):
-        self.assertTrue(es_cartel_no_confirmado({'estado':'CONFIRMADO'},'cartel2031.jpg','',2030)[0])
