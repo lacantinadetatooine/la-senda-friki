@@ -5,7 +5,7 @@ import { cargarMagic, buscarMagic } from "./magic.mjs?v=36";
 import { cargarPrecios, opcionesOP, resolverFicha } from "./mercado.mjs?v=42";
 import { buscarLocal, buscarLibros, porCodigoComic, esExclusiva } from "./codigos.mjs?v=45";
 import { esNovela, portadaAlternativa } from "./biblioteca.mjs?v=42";
-import { imagenComic, claveComic, respaldoComic } from "./comics.mjs?v=45";
+import { claveComic } from "./comics.mjs?v=46";
 
 const indices = new Map();
 function cargar(nombre) {
@@ -180,11 +180,10 @@ function ediciones(q, externas = [], libro = false) {
     if (!mapa.has(id))
       mapa.set(id, {
         ...f,
-        foto: imagenComic(f),
         filtro: f.editorial || "Sin editorial",
       });
   }
-  return [...mapa.values()].sort((a, b) => Number(!!b.foto) - Number(!!a.foto));
+  return [...mapa.values()];
 }
 async function ficha(f) {
   if (!f.consulta) return f;
@@ -209,7 +208,6 @@ function el(tag, texto, clase) {
 export function crearGaleria({
   usar,
   tengo,
-  respaldo,
   guardarComics,
   permiteLote,
 }) {
@@ -254,7 +252,7 @@ export function crearGaleria({
     guardar.textContent = "Añadir " + (n ? n + " " : "") + unidad + (n === 1 ? "" : "s");
     $("avisoLote").textContent = n
       ? "Se guardarán sin firma y sin evento."
-      : "Marca una o varias portadas para añadirlas.";
+      : "Marca los títulos que quieras añadir.";
     const libres = visibles.filter((f) => !tengo(f));
     const faltan = libres.filter((f) => !seleccion.has(claveComic(f)));
     todos.hidden = revisionLote || !libres.length;
@@ -303,25 +301,9 @@ export function crearGaleria({
       seleccion.clear();
     }
   });
-  function imagen(f, contenedor) {
-    const hueco = el("span", "Sin imagen", "sinMiniatura");
-    contenedor.replaceChildren(hueco);
-    if (!f.foto) return;
-    const img = new Image();
-    img.alt = "";
-    img.loading = "lazy";
-    img.referrerPolicy = "no-referrer";
-    img.onerror = () => img.replaceWith(hueco);
-    if (tipo === "comic") respaldoComic(img, f);
-    img.classList.toggle("base-swu", !!f.base);
-    img.src = f.foto;
-    if (tipo !== "comic") respaldo(img);
-    contenedor.replaceChildren(img);
-  }
   function agregar(f) {
     const turno = revision;
-    const boton = el("button"),
-      mini = el("span", "", "miniGaleria");
+    const boton = el("button");
     boton.type = "button";
     const rotulo =
       f.filtro === "One Piece"
@@ -343,7 +325,7 @@ export function crearGaleria({
       etiqueta.append(" · Exclusiva");
     else if (tipo === "comic" && portadaAlternativa(f.titulo))
       etiqueta.append(" · Portada alternativa");
-    boton.append(mini, etiqueta, el("strong", f.titulo), detalle);
+    boton.append(el("strong", f.titulo), etiqueta, detalle);
     if (f.sub && f.sub !== f.titulo)
       boton.append(
         el(
@@ -363,10 +345,9 @@ export function crearGaleria({
     }
     if (f.firma) boton.append(el("small", f.firma));
     function marcar(v) {
-      if (tengo(v)) mini.append(el("span", "En tu colección", "avisoGuardada"));
+      if (tengo(v)) boton.append(el("span", "En tu colección", "avisoGuardada"));
     }
     let datos = f;
-    imagen(f, mini);
     marcar(f);
     if (varios) {
       const id = claveComic(f);
@@ -388,17 +369,16 @@ export function crearGaleria({
     }
     if (f.consulta?.juego === "mtg") {
       boton.disabled = true;
-      mini.textContent = "Cargando…";
+      etiqueta.textContent = "Consultando edición…";
       ficha(f)
         .then((v) => {
           if (!boton.isConnected || turno !== revision) return;
           datos = v;
-          imagen(v, mini);
           marcar(v);
           etiqueta.textContent = "Magic · " + v.version;
         })
         .catch(() => {
-          mini.textContent = "Sin imagen · Usar ficha local";
+          etiqueta.textContent = "Magic · Ficha local";
         })
         .finally(() => {
           boton.disabled = false;
@@ -447,10 +427,10 @@ export function crearGaleria({
       ? visibles.length +
         (visibles.length === 1 ? " resultado" : " resultados") +
         (revisionLote
-          ? " · Toca una portada para quitarla."
+          ? " · Toca un título para quitarlo."
           : varios
             ? (libro ? " · Marca los libros que tienes." : " · Marca los cómics que tienes.")
-            : " · Toca una imagen para elegir.")
+            : " · Toca un título para elegirlo.")
       : libro ? "Sin resultados. Prueba con menos palabras o pulsa Buscar en internet." : "Sin resultados. Prueba con menos palabras.";
     pagina();
     actualizarLote();

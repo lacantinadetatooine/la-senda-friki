@@ -20,26 +20,12 @@ function elemento(tag, text, clase) {
   if (clase) n.className = clase;
   return n;
 }
-export function imagenOficial(f) {
-  const img = elemento("img");
-  img.classList.toggle("base-swu", !!f.base);
-  img.alt = f.titulo + " · " + f.codigo;
-  img.referrerPolicy = "no-referrer";
-  img.loading = "lazy";
-  img.onerror = () =>
-    img.replaceWith(elemento("span", "Imagen no disponible", "sinImagenSWU"));
-  if (f.foto) img.src = f.foto;
-  else return elemento("span", "Imagen no disponible", "sinImagenSWU");
-  return img;
-}
 export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
   let intento = 0;
   const ventana = $("selectorSWU"),
-    detalle = $("detalleSWU"),
     aviso = $("avisoSWU");
   function cerrar() {
     intento++;
-    detalle.close();
     ventana.close();
     $("urlSWU").value = "";
     aviso.textContent = "";
@@ -48,16 +34,9 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
     cerrar();
     seleccionar(f);
   }
-  function ampliar(f, elegir) {
-    $("nombreSWU").textContent = f.titulo + " · " + f.codigo;
-    $("imagenSWU").replaceChildren(imagenOficial(f));
-    $("usarSWU").hidden = !elegir;
-    $("usarSWU").onclick = () => usar(f);
-    detalle.showModal();
-  }
   function mostrar(filas) {
     $("pistaSWU").textContent =
-      "Toca tu carta para elegirla. Se guardará la referencia en lugar de la foto. Precios orientativos por acabado.";
+      "Elige la edición por su código o variante. Precios orientativos por acabado.";
     const lista = $("opcionesSWU");
     lista.replaceChildren();
     for (const f of filas) {
@@ -66,7 +45,6 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
       btn.type = "button";
       btn.setAttribute("aria-pressed", String(f.ref === actual()?.ref));
       btn.append(
-        imagenOficial(f),
         elemento("b", f.version + " · " + f.codigo.replace(" ", "\u00a0")),
         elemento("strong", f.titulo),
       );
@@ -86,11 +64,7 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
           : "Sin cotización";
       });
       btn.onclick = () => usar(f);
-      const zoom = elemento("button", "Ampliar", "enlace");
-      zoom.type = "button";
-      zoom.setAttribute("aria-label", "Ampliar " + f.codigo + " " + f.version);
-      zoom.onclick = () => ampliar(f, true);
-      item.append(btn, zoom);
+      item.append(btn);
       lista.append(item);
     }
     if (!ventana.open) ventana.showModal();
@@ -123,7 +97,7 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
           : "No se pudo cargar el catálogo. Vuelve a intentarlo.";
       return;
     }
-    if (filas.length === 1 && !$("foto").hasAttribute("src")) usar(filas[0]);
+    if (filas.length === 1) usar(filas[0]);
     else {
       $("urlSWU").value = "";
       aviso.textContent = "";
@@ -145,7 +119,7 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
     const filas = versionesSWU(f, idx);
     if (automatico && filas.length < 2) return;
     if (!filas.length) {
-      $("estadoFoto").textContent = idx
+      $("estadoFicha").textContent = idx
         ? "No he encontrado versiones con ese título. Prueba el enlace oficial o el código."
         : "No se pudo cargar el catálogo.";
       return;
@@ -153,9 +127,6 @@ export function selectorSWU({ seleccionar, actual, titulo, enColeccion }) {
     mostrar(filas);
   }
   $("versionesSWU").onclick = () => versiones(actual() || { titulo: titulo() });
-  $("ampliarSWU").onclick = () => {
-    if (actual()) ampliar(actual(), false);
-  };
   $("mantenerSWU").onclick = () => ventana.close();
   $("buscarSWU").onclick = buscar;
   $("urlSWU").oninput = () => {

@@ -115,3 +115,13 @@ test("Las bases de SWU se giran en sus dos variantes y las unidades quedan de pi
   assert(viviendas.some(f => f.version === "Hyperspace"));
   assert(!cartas("Poggle el Menor", { sw }).some(f => f.base));
 });
+
+test("El Pasaporte admite fotos propias y bloquea imágenes externas y trabajadores de OCR", () => {
+  const html = readFileSync(new URL("../pasaporte.html", import.meta.url), "utf8");
+  const politica = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
+  const directivas = politica.split(";").map((d) => d.trim());
+  assert.ok(directivas.includes("img-src 'self' data: blob:"));
+  assert.ok(directivas.includes("worker-src 'none'"));
+  assert.match(html, /id="archivo"\s+type="file"\s+accept="image\/\*"/);
+  assert.doesNotMatch(html, /id="(?:escanear|lectorBarras|leerTitulo|releer|fotoCatalogo|imagenFunko|imagenSWU)"/);
+});

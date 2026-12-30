@@ -10,14 +10,14 @@
     <meta name="robots" content="noindex" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' https://i1.whakoom.com/large/ https://i1.whakoom.com/small/ https://cdn.wallapop.com/images/10420/lw/6y/__/c10420p1323862037/i6863647502.jpg https://shopfanexpo.com/cdn/shop/files/large-8057834.jpg https://www.milcomics.com/ https://www.yermoediciones.com/wp-content/ https://covers.openlibrary.org/b/isbn/ https://funko.com/dw/image/ https://images.penguinrandomhouse.com/cover/ https://books.google.com/books/content data: blob: https://covers.openlibrary.org/b/id/ https://imagessl0.casadellibro.com/a/l/ https://proassetspdlcom.cdnstatics2.com/usuaris/libros/thumbs/ https://en.onepiece-cardgame.com/images/cardlist/card/ https://asia-en.onepiece-cardgame.com/images/cardlist/card/ https://cards.scryfall.io/ https://assets.tcgdex.net/ https://tcgplayer-cdn.tcgplayer.com/product/ https://cdn.svc.asmodee.net/production-payload-swu/card_medias/; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://diiroekvylfzpozphenq.supabase.co https://openlibrary.org/api/books https://openlibrary.org/search.json https://www.googleapis.com/books/v1/volumes https://api.scryfall.com/cards/ https://api.tcgdex.net/v2/en/cards/ https://raw.githubusercontent.com/lacantinadetatooine/la-senda-friki/main/pasaporte/precios.json; img-src 'self' data: blob:; worker-src 'none'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'"
     />
     <title>Mi pasaporte · La Senda Friki</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <script src="ui/senda.js"></script>
-    <link rel="stylesheet" href="pasaporte/estilo.css?v=45" />
+    <link rel="stylesheet" href="pasaporte/estilo.css?v=46" />
     <script src="pasaporte/vendor/supabase-2.121.0.js"></script>
-    <script type="module" src="pasaporte/app.js?v=45"></script>
+    <script type="module" src="pasaporte/app.js?v=46"></script>
   </head>
   <body>
     <header class="topbar">
@@ -184,7 +184,7 @@
                   />
                   <circle cx="12" cy="13" r="3" />
                 </svg>
-                Haz una foto o elige una de tu galería.
+                Busca por nombre y añade tu propia foto si quieres.
               </li>
               <li>
                 <svg
@@ -487,7 +487,7 @@
             </svg>
             <h3>Tu primera pieza</h3>
             <p>
-              Haz una foto de tu carta, cómic, Funko o libro y leeremos los datos que se vean.
+              Busca tu carta, cómic, Funko o libro por nombre o escribe el título a mano.
             </p>
             <button id="primera" class="enlace">Añadir mi primera pieza</button>
           </div>
@@ -545,23 +545,18 @@
           original. Evita incluir datos personales o fotos de terceros.
         </p>
         <p>
-          Si eliges una versión oficial de Star Wars Unlimited, guardamos su
-          identificador. Al ver estas imágenes, el navegador las solicita a
-          Asmodee, que recibe tu dirección IP. La foto que uses para reconocer
-          la carta se procesa en el dispositivo y no se envía a Asmodee.
-        </p>
-        <p>
-          Para otras cartas guardamos la referencia de la edición. El navegador
-          consulta la guía diaria de TCGplayer (TCGCSV) en GitHub y, según la
-          carta, solicita datos e imágenes a Scryfall, TCGdex o TCGplayer.
+          Si eliges una carta del catálogo, guardamos su referencia. Según la
+          edición, el navegador consulta precios y datos de la carta en GitHub,
+          Scryfall o TCGdex.
           Estos servicios reciben tu IP y, cuando procede, el código de la carta.
           No enviamos tu foto a los mercados. Los importes en euros marcados con
           ≈ usan el cambio del Banco Central Europeo.
         </p>
         <p>
-          El escáner de códigos de barras procesa la imagen en tu dispositivo y
-          conserva la foto de portada. Las referencias de Funko se consultan
-          localmente y las imágenes se solicitan a Funko. Para cómics y libros, la comparación de portadas y la búsqueda de grapas por UPC son locales. Al buscar créditos o consultar libros fuera del catálogo se consulta el ISBN en Open Library y Google Books. «Buscar en internet» comparte el texto escrito con ambos servicios. Las portadas de referencia pueden cargarse desde Casa del Libro, Planeta, MilCómics, Yermo, Penguin Random House, Google Books y Open Library. Estos sitios reciben tu dirección IP. Se guardan los datos de la edición y sus créditos con tu pieza.
+          Las fotos son opcionales. No se escanean ni se usan para buscar coincidencias.
+          Las referencias de Funko se consultan localmente. Para cómics y libros
+          podemos consultar el ISBN en Open Library y Google Books. «Buscar en internet»
+          comparte el texto escrito con ambos servicios. Guardamos la edición y sus créditos.
         </p>
         <p>
           En Mi cuenta puedes cambiar las preferencias y borrar las piezas. Los
@@ -680,27 +675,17 @@
           <label for="nombreGaleria">Buscar por nombre</label>
           <div class="entradaSWU">
             <input id="nombreGaleria" type="search" enterkeyhint="search" maxlength="100" autocomplete="off">
-            <button type="button" class="primario" id="abrirGaleria">Ver imágenes</button>
+            <button type="button" class="primario" id="abrirGaleria">Buscar</button>
           </div>
           <button type="button" class="enlace" id="exclusivasMalaga" hidden>Exclusivas de la Comic-Con Málaga 2026</button>
         </div>
         <div id="fichaFunko" hidden>
-          <img alt="" referrerpolicy="no-referrer" id="imagenFunko">
           <div><strong id="referenciaFunko"></strong>
             <a id="origenFunko" target="_blank" rel="noopener noreferrer">Ver en Funko ↗</a>
             <button id="quitarFunko" type="button" class="enlace">Desvincular</button>
           </div>
         </div>
-        <div id="bloqueBarras" hidden>
-          <details id="opcionBarras" hidden>
-            <summary>Escanear ISBN o código de barras</summary>
-          </details>
-          <button type="button" id="escanear">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8"/>
-            </svg>Escanear código de barras
-          </button>
-          <p id="avisoISBN" class="peque" hidden>Escanea el ISBN o el UPC. Si no tiene código, haz una foto de la portada o busca el título.</p>
+        <div id="consultaComic" hidden>
           <details id="buscarComic" hidden>
             <summary>Buscar por título, autor o código</summary>
             <div class="entradaSWU">
@@ -710,9 +695,8 @@
             <p class="peque" id="mensajeComic" role="status"></p>
             <div id="resultadosComic"></div>
             <button type="button" class="enlace" id="redComic">Buscar en internet</button>
-            <p class="peque">Al buscar en internet se envía el texto a Open Library y Google Books. La foto se analiza en tu dispositivo.</p>
+            <p class="peque">Al buscar en internet se envía el texto a Open Library y Google Books.</p>
           </details>
-          <p id="datoBarras" class="peque" role="status" hidden></p>
         </div>
         <div id="enlaceSWU" hidden>
           <label for="urlSWU">Enlace de la carta</label>
@@ -731,37 +715,19 @@
               <li>One Piece · enlace de la imagen de Bandai o búsqueda oficial por código.</li>
               <li>TCGplayer · enlace de producto de SWU, One Piece o Magic.</li>
             </ul>
-            <p>Buscamos la imagen y el precio de la carta por título, colección e ilustrador. Usamos la versión normal por defecto. Si tienes una especial, elige su edición en «Ver versiones».</p>
+            <p>Buscamos el precio de la carta por título, colección e ilustrador. Usamos la versión normal por defecto. Si tienes una especial, elige su edición en «Ver versiones».</p>
             <p>Los precios son orientativos. El idioma, la conservación, la firma y los gastos de envío pueden cambiar el precio final.</p>
           </details>
           <p id="avisoSWU" class="peque" role="status"></p>
         </div>
-        <div class="fotos">
-          <div class="marco">
-            <img id="fotoCatalogo" hidden referrerpolicy="no-referrer" alt="Carta del catálogo" />
-            <img id="foto" hidden alt="Foto de la pieza" /><svg
-              aria-hidden="true"
-              class="lucide lucide-image"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-              <circle cx="9" cy="9" r="2" />
-              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-            </svg>
-          </div>
-          <div>
-            <button id="hacer" type="button">
-              <svg
+        <details id="opcionFoto">
+          <summary>Foto propia (opcional)</summary>
+          <p class="peque">Solo se mostrará la foto que subas. No se escanea.</p>
+          <div class="fotos">
+            <div class="marco">
+              <img id="foto" hidden alt="Foto de la pieza" /><svg
                 aria-hidden="true"
-                class="lucide lucide-camera"
+                class="lucide lucide-image"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -772,54 +738,72 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               >
-                <path
-                  d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
-                />
-                <circle cx="12" cy="13" r="3" />
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
               </svg>
-              Hacer foto
-            </button>
-            <button id="elegir" type="button">
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-images"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
-                <path
-                  d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"
-                />
-                <circle cx="13" cy="7" r="1" fill="currentColor" />
-                <rect x="8" y="2" width="14" height="14" rx="2" />
-              </svg>
-              Galería o archivo
-            </button>
-            <button id="ajustar" type="button" hidden>Ajustar encuadre</button>
-            <button id="quitar" type="button" class="peligro" hidden>
-              Quitar foto
-            </button>
-            <input
-              hidden
-              id="camara"
-              type="file"
-              accept="image/*"
-              capture="environment"
-            />
-            <input hidden id="archivo" type="file" accept="image/*" />
+            </div>
+            <div>
+              <button id="hacer" type="button">
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-camera"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"
+                  />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+                Hacer foto
+              </button>
+              <button id="elegir" type="button">
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-images"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
+                  <path
+                    d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"
+                  />
+                  <circle cx="13" cy="7" r="1" fill="currentColor" />
+                  <rect x="8" y="2" width="14" height="14" rx="2" />
+                </svg>
+                Galería o archivo
+              </button>
+              <button id="ajustar" type="button" hidden>Ajustar encuadre</button>
+              <button id="quitar" type="button" class="peligro" hidden>
+                Quitar foto
+              </button>
+              <input
+                hidden
+                id="camara"
+                type="file"
+                accept="image/*"
+                capture="environment"
+              />
+              <input hidden id="archivo" type="file" accept="image/*" />
+            </div>
           </div>
-        </div>
-        <div id="vistaCatalogo" hidden>
-          <span id="infoCatalogo"></span>
-          <button type="button" class="enlace" id="compararFoto">Ver mi foto</button>
-        </div>
+          <p class="peque" id="avisoFoto" role="status"></p>
+        </details>
         <div id="variantesFicha" hidden>
           <details id="listaVariantes">
             <summary>
@@ -835,15 +819,11 @@
           <small id="ayudaVariante" aria-live="polite"></small>
         </div>
         <div id="fuenteSWU" hidden>
-          <button type="button" class="enlace" id="verOriginal" hidden>Ver mi foto</button>
-          <button type="button" id="ampliarSWU">Ampliar carta</button>
+          <button type="button" class="enlace" id="quitarReferencia">Desvincular edición</button>
           <a id="origenSWU" rel="noopener noreferrer" target="_blank">Ficha oficial ↗</a>
         </div>
         <div id="precioFicha" hidden aria-live="polite"></div>
-        <p class="peque" id="estadoFoto" aria-live="polite">
-          Encaja la pieza en el marco o elige una foto de la galería.
-        </p>
-        <button type="button" class="enlace" id="usarMarca" hidden></button>
+        <p class="peque" id="estadoFicha" aria-live="polite"></p>
         <div id="elegirEdicion" hidden>
           <div class="peque">Elige tu edición para completar la ficha</div>
           <div id="edicionesCarta"></div>
@@ -856,15 +836,12 @@
           <div class="peque" role="status" id="avisoCarta"></div>
           <div id="resultadosCarta"></div>
         </details>
-        <button type="button" class="enlace" id="leerTitulo" hidden>Leer solo el título</button>
         <button type="button" class="enlace" id="usarTitulo" hidden></button>
-        <button type="button" class="enlace" id="releer" hidden>Volver a leer la foto</button>
-        <button type="button" class="enlace" id="omitirLectura" hidden>Omitir lectura</button>
         <label
           >Nombre de la pieza<input
             name="titulo"
             maxlength="100"
-            placeholder="Automático con foto"
+            placeholder="Escribe el nombre"
         /></label>
         <button type="button" class="enlace" id="porTitulo" hidden>Completar por título</button>
         <button type="button" class="enlace" id="versionesSWU" hidden>Ver versiones de Star Wars Unlimited</button>
@@ -962,7 +939,7 @@
     <dialog id="galeria" aria-labelledby="titGaleria">
       <div class="fila">
         <h2 id="titGaleria">Elige tu pieza</h2>
-        <button data-close aria-label="Cerrar galería" autofocus>✕</button>
+        <button data-close aria-label="Cerrar resultados" autofocus>✕</button>
       </div>
       <form class="entradaSWU" id="repetirGaleria">
         <input id="consultaGaleria" type="search" aria-label="Nombre o código" placeholder="Nombre o código" maxlength="100" autocomplete="off">
@@ -1008,33 +985,6 @@
       <div id="opcionesSWU"></div>
       <button type="button" id="mantenerSWU" class="enlace">Seguir sin elegir</button>
     </dialog>
-    <dialog id="detalleSWU" aria-labelledby="nombreSWU">
-      <div class="fila"><h2 id="nombreSWU"></h2><button data-close aria-label="Cerrar ampliación">✕</button></div>
-      <div id="imagenSWU"></div>
-      <button id="usarSWU" class="primario" type="button">Usar esta versión</button>
-    </dialog>
-    <dialog id="lectorBarras" aria-labelledby="titBarras">
-      <div class="cabVisor">
-        <h2 id="titBarras">Código de barras</h2>
-        <button id="cerrarBarras" aria-label="Cerrar escáner">×</button>
-      </div>
-      <p class="peque" id="guiaBarras"></p>
-      <div id="campoBarras">
-        <video playsinline muted autoplay id="videoBarras" aria-label="Cámara para el código de barras"></video>
-        <div aria-hidden="true"></div>
-      </div>
-      <p role="status" id="estadoBarras"></p>
-      <button id="elegirBarras">Foto del código</button>
-      <input type="file" id="archivoBarras" accept="image/*" hidden>
-      <form id="teclearBarras">
-        <label><span id="etiquetaCodigo">Código de barras</span>
-          <input required inputmode="numeric" autocomplete="off" id="numeroBarras" maxlength="30" placeholder="Escribe o pega el código">
-        </label>
-        <button class="primario" id="buscarBarras">Buscar código</button>
-      </form>
-      <button id="reintentarBarras" class="enlace" hidden>Volver a escanear</button>
-      <p class="peque" id="privacidadBarras"></p>
-    </dialog>
     <dialog id="visor" aria-labelledby="titVisor">
       <div class="cabVisor">
         <h2 id="titVisor">Encuadra tu pieza</h2>
@@ -1048,7 +998,7 @@
       <div id="vistaFoto">
         <video playsinline muted autoplay id="directo" aria-hidden="true"></video>
         <canvas id="previa" aria-label="Encuadre de la pieza"></canvas>
-        <div id="marcoFoto"><i></i><i></i><span id="avanceFoto" hidden></span></div>
+        <div id="marcoFoto"></div>
         <button id="anchoFoto" aria-pressed="false" hidden>Caja ancha</button>
       </div>
       <div id="consejoFoto" role="status">Abriendo la cámara…</div>
@@ -1058,7 +1008,6 @@
         <input id="zoomFoto" type="range" min="1" max="4" value="1" step="0.05">
         <output for="zoomFoto" id="nivelFoto">1×</output>
       </div>
-      <label id="autoFoto" class="check"><input type="checkbox" id="automatica" checked>Foto automática al mantener el marco verde 1 segundo</label>
       <button id="capturar" class="primario" disabled>Hacer foto</button>
       <div class="alternativas">
         <button id="nativa" class="enlace">Cámara del móvil</button>

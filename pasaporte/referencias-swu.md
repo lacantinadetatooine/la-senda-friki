@@ -1,4 +1,14 @@
-# Reconocimiento local de Star Wars Unlimited
+# Fotos propias en el Pasaporte
+
+Desde la versión 46 la búsqueda se hace por texto, código escrito o enlace.
+El catálogo aporta los datos de las ediciones. La única foto que se muestra
+es la que aporta el usuario. Al guardar se reduce en el dispositivo y se
+conserva por ejemplar, independientemente de la referencia elegida.
+
+El resto de este documento describe las fuentes del catálogo y el antiguo
+lector. La interfaz ya no usa el escáner, el OCR ni la comparación visual.
+
+## Reconocimiento local de Star Wars Unlimited (histórico)
 
 El navegador compara la ilustración central de la cara de unidad de las cartas
 de líder con 36 referencias del set SEC (Secrets of Power). Si no hay suficiente

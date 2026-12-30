@@ -144,66 +144,6 @@ export function imagenComic(f) {
     );
   return "";
 }
-export function respaldoComic(img, f) {
-  const alternativas = [];
-
-  if (f.portada?.startsWith("https://i1.whakoom.com/large/"))
-    alternativas.push(f.portada.replace("/large/", "/small/"));
-  if (f.referencia === "x-sdcc26-maul") {
-    img.classList.add("maul-malaga");
-    alternativas.push("https://shopfanexpo.com/cdn/shop/files/large-8057834.jpg?v=1793655213");
-  }
-  if (f.portada?.includes("-thickbox_default/"))
-    alternativas.push(
-      f.portada.replace("-thickbox_default/", "-home_default/"),
-    );
-  if (/^97[89]\d{10}$/.test(f.codigo)) {
-    alternativas.push(
-      "https://imagessl0.casadellibro.com/a/l/t7/" +
-        f.codigo.slice(-2) +
-        "/" +
-        f.codigo +
-        ".jpg",
-      "https://covers.openlibrary.org/b/isbn/" +
-        f.codigo +
-        "-M.jpg?default=false",
-    );
-  }
-  if (f.portada?.includes("/d_295_510/"))
-    alternativas.push(f.portada.replace("/d_295_510/", "/d_360_620/"));
-  const fin = img.onerror;
-  const vistos = new Set();
-  img.onerror = () => {
-    vistos.add(img.src);
-    const siguiente = alternativas.find((url) => !vistos.has(url));
-    if (!siguiente) return fin?.();
-    if (img.classList.contains("maul-malaga")) {
-      img.classList.remove("maul-malaga");
-      img.alt = "Ilustración de referencia sin el sello de Málaga";
-      img.onload = () => {
-        const aviso = crear("span", "Ilustración sin sello");
-        aviso.className = "notaCubierta";
-        img.after(aviso);
-      };
-    }
-    img.src = siguiente;
-  };
-}
-export function portadaComic(f) {
-  const src = imagenComic(f);
-  if (!src) return null;
-  const img = new Image();
-  img.alt = "";
-  img.loading = "lazy";
-  img.referrerPolicy = "no-referrer";
-  img.onerror = () => img.remove();
-  respaldoComic(
-    img,
-    porCodigoComic(f.codigo) || porReferenciaComic(f.referencia) || f,
-  );
-  img.src = src;
-  return img;
-}
 function referencia(codigo) {
   if (!codigo) return "";
   if (/^97[89]/.test(codigo)) return "ISBN " + codigo;
@@ -372,14 +312,6 @@ export function crearComics(elegir, esLibro = () => false) {
     $("origenComic").hidden = !url;
     $("origenComic").textContent = ref?.url?.startsWith("https://www.marvel.com/") ? "Ver original" : "Ver ficha";
     if (url) $("origenComic").href = url;
-    document.querySelector("#vistaComic + .notaCubierta")?.remove();
-    $("vistaComic")?.remove();
-    const portada = portadaComic(datos);
-    if (portada) {
-      portada.id = "vistaComic";
-      portada.alt = "Portada del catálogo";
-      $("foto").after(portada);
-    }
     $("desvincularComic").hidden = !actual;
     $("totalCreditos").textContent = creditos.length ? " (" + creditos.length + ")" : "";
     $("equipoComic").hidden = !creditos.length;
@@ -504,14 +436,12 @@ export function crearComics(elegir, esLibro = () => false) {
     mensaje.textContent =
       aviso +
       (opciones.length > 50
-        ? " Se muestran las primeras 50 fichas. Afina la búsqueda o usa Ver imágenes."
+        ? " Se muestran las primeras 50 fichas. Añade el número o la editorial para afinar la búsqueda."
         : "");
     for (const f of opciones.slice(0, 50)) {
       const b = boton("", () => {
         if (!$("guardar").disabled) elegir(f);
       });
-      const img = portadaComic(f);
-      if (img) b.append(img);
       const ficha = crear("span", f.titulo);
       ficha.append(
         crear(
@@ -544,7 +474,7 @@ export function crearComics(elegir, esLibro = () => false) {
         : (conservar
             ? "Se conserva la ficha actual. "
             : "Código añadido a la ficha. ") +
-            "Sin coincidencia exacta. Busca por título o añade la portada.",
+            "Sin coincidencia exacta. Busca por título o autor.",
     );
     texto.select();
   }
