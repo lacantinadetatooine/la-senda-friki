@@ -12,7 +12,12 @@ python scripts/validar_eventos.py
 python scripts/parser_salones.py
 ```
 
-4. Integra la rama cuando estés conforme. En Actions el flujo semanal conserva la escritura automática. Run workflow sobre main puede cambiar estados, carteles, registros y pendientes y subirlos al repositorio. Revisa el resumen y las advertencias. Para volver atrás revierte la integración y, si procede, los commits automáticos posteriores.
+4. Integra la rama cuando estés conforme. En Actions el flujo semanal conserva la escritura automática. Run workflow sobre main puede cambiar estados, registros y pendientes y subirlos al repositorio. Revisa el resumen y las advertencias. Para volver atrás revierte la integración y, si procede, los commits automáticos posteriores.
+
+## Ilustraciones de la agenda
+Cada evento usa el SVG local de su categoría en `ui/` (manga, comic, gaming o cultura).
+Las altas solo necesitan la categoría para elegir la ilustración. El flujo semanal
+no descarga carteles de las webs de los organizadores.
 
 ## Criterios y límites
 - España y Andorra. Prioriza convenciones de alcance regional o nacional. Merkachusta y festivales de brujas de Barcelona se buscan como posibles excepciones. Confirma nombre, localidad, fecha y organizador antes de publicar. Las búsquedas pueden devolver resultados extranjeros o antiguos. Andorra tiene consultas RSS, todavía sin fuente oficial fija.

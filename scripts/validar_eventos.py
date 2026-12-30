@@ -82,8 +82,11 @@ def main() -> None:
         if validar_fecha_iso(ini) and validar_fecha_iso(fin) and fin[:10] < ini[:10]:
             errores.append(f"[{etiqueta}] fechaFinISO ({fin}) es anterior a fechaInicioISO ({ini}).")
 
-        cat = str(ev.get("categoria") or "").strip().lower()
-        if cat not in CATEGORIAS_VALIDAS:
+        if any(campo in ev for campo in ("cartel", "cartelOrigenUrl", "cartelProvisional")):
+            errores.append(f"[{etiqueta}] usa la ilustración local de la categoría y retira los campos de cartel.")
+
+        cat = ev.get("categoria")
+        if not isinstance(cat, str) or cat not in CATEGORIAS_VALIDAS:
             errores.append(f"[{etiqueta}] categoría inválida: {cat}.")
 
         estado = str(ev.get("estado") or "").strip().upper()
