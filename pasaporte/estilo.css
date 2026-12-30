@@ -447,10 +447,6 @@ details p {
 .info > :not(.distintivo, .estado-firma) {
   grid-column: 1 / -1;
 }
-.formato-funko + .info strong {
-  line-height: 1.28;
-  min-height: 2.56em;
-}
 .info strong {
   margin-top: 3px;
   font-size: 18px;
@@ -570,29 +566,18 @@ dialog::backdrop {
   height: 145px;
   object-fit: contain;
 }
-.marco:has(#fotoCatalogo:not([hidden])) {
-  position: relative;
-  min-height: 145px;
+#opcionFoto summary {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 6px;
 }
-#fotoCatalogo {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-#vistaCatalogo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--dim);
-  font-size: 13px;
-}
-#compararFoto {
-  flex: none;
-  padding: 6px;
-  font-size: 13px;
-}
-#fotoCatalogo:not([hidden]) + #foto,
+#opcionFoto .peque {margin: 6px 0 10px}
+#estadoFicha:empty, #avisoFoto:empty {display: none}
+.fotos:not(:has(#foto[src])) .marco {display: none}
+.fotos:not(:has(#foto[src])) > div:last-child {grid-template-columns: repeat(2, minmax(0,1fr))}
+.fotos > div {min-width: 0}
 .marco img:not([hidden]) ~ svg {
   display: none;
 }
@@ -1334,17 +1319,6 @@ progress::-webkit-progress-value {
   border-radius: 10px;
   box-shadow: 0 0 0 100vmax #030405ac;
 }
-#marcoFoto i {
-  position: absolute;
-  left: 2%;
-  right: 2%;
-  border-radius: 5px;
-  border: 2px dashed #ffb267;
-  background: #ffb2670e;
-}
-#marcoFoto.listo {
-  border-color: #54de81;
-}
 #anchoFoto {
   position: absolute;
   top: 6px;
@@ -1361,11 +1335,7 @@ progress::-webkit-progress-value {
   font-weight: 650;
   color: var(--accent);
 }
-#consejoFoto.listo {
-  color: var(--green);
-}
 #instruccionesFoto,
-#autoFoto,
 .barraZoom {
   margin: 0;
   color: var(--dim);
@@ -1385,9 +1355,6 @@ progress::-webkit-progress-value {
   font-variant-numeric: tabular-nums;
   min-width: 3em;
   text-align: right;
-}
-#autoFoto input {
-  accent-color: var(--blue);
 }
 #capturar {
   width: 100%;
@@ -1447,96 +1414,12 @@ progress::-webkit-progress-value {
   }
 }
 
-#escanear,
-#elegirBarras,
-#buscarBarras,
-#reintentarBarras {
-  width: 100%;
-}
-#escanear {
-  color: var(--accent);
-  background: var(--muted);
-  gap: 9px;
-}
-#datoBarras,
-#estadoBarras {
-  font-size: 14px;
-  line-height: 1.45;
-  margin: 8px 0;
-  color: var(--accent);
-  overflow-wrap: anywhere;
-}
-#cerrarBarras {
-  width: 44px;
-  padding: 0;
-  font-size: 24px;
-}
-#lectorBarras {
-  max-height: 94dvh;
-  overflow: auto;
-}
-#lectorBarras .peque {
-  margin: 10px 0;
-  line-height: 1.45;
-}
-#campoBarras {
-  position: relative;
-  background: #090a0d;
-  isolation: isolate;
-  border-radius: 16px;
-  overflow: hidden;
-  height: clamp(124px, 27dvh, 250px);
-}
-#videoBarras {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-#campoBarras div {
-  position: absolute;
-  inset: 24% 6%;
-  border-radius: 8px;
-  border: 2px solid #65baff;
-  box-shadow: 0 0 0 80vmax #0304059c;
-}
-#campoBarras div::after {
-  content: "";
-  position: absolute;
-  inset: 50% 3% auto;
-  height: 2px;
-  background: #ffb267;
-}
-#teclearBarras {
-  margin-top: 14px;
-  display: grid;
-  gap: 12px;
-}
-#numeroBarras {
-  font-variant-numeric: tabular-nums;
-}
 #visor [hidden],
 #editor [hidden] {
   display: none !important;
 }
 #usarTitulo {
   overflow-wrap: anywhere;
-}
-/* Sin selector de formato, mantener el lienzo en la fila que ocupa el espacio libre. */
-@media (max-width: 600px) and (min-height: 521px), (max-width: 539px) {
-  #modosFoto[hidden] + #vistaFoto {
-    grid-row: 3;
-  }
-}
-#avanceFoto {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 7px;
-  background: #54de81;
-  transform-origin: left center;
-  transition: transform 160ms linear;
 }
 #buscarCarta summary {
   color: var(--accent);
@@ -1565,25 +1448,18 @@ progress::-webkit-progress-value {
 #fuenteSWU {display:flex; align-items:center;justify-content:space-between;gap:8px;color:var(--accent)}
 #fuenteSWU button {padding:8px 12px}
 #selectorSWU { max-width:860px; padding:clamp(16px,3vw,28px) }
-#selectorSWU .fila, #detalleSWU .fila {justify-content:space-between;align-items:center}
-#selectorSWU h2, #detalleSWU h2 {font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}
+#selectorSWU .fila {justify-content:space-between;align-items:center}
+#selectorSWU h2 {font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}
 #opcionesSWU {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px;margin:18px 0 6px}
 #opcionesSWU article {display:flex;flex-direction:column;min-width:0;gap:3px}
 #opcionesSWU .elegirSWU {border-radius:16px;padding:8px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;gap:5px;flex:1;overflow-wrap:anywhere}
 #opcionesSWU .elegirSWU:hover, #opcionesSWU .elegirSWU:focus-visible {border-color:var(--accent);background:var(--muted)}
 #opcionesSWU .elegirSWU[aria-pressed=true] {border:2px solid var(--accent)}
-#opcionesSWU img,.sinImagenSWU {display:block;width:100%;aspect-ratio:716/1000;object-fit:contain;max-height:42dvh;background:var(--muted);border-radius:10px;margin-bottom:4px}
 #opcionesSWU small {font-size:13px;font-weight:500;line-height:1.35;color:var(--dim)}
 #opcionesSWU b {color:var(--accent);font-size:13px}
 #opcionesSWU .enlace,#mantenerSWU {width:100%;padding:6px 0}
-#detalleSWU {max-width:740px;padding:16px}
-#imagenSWU img {display:block;width:100%;height:auto;max-height:68dvh;object-fit:contain;margin:12px auto}
-#usarSWU {width:100%}
-#usarSWU[hidden] {display:none}
 @media (max-width:520px) {
-  #opcionesSWU {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #opcionesSWU .elegirSWU {font-size:13px}
-  #opcionesSWU small {font-size:12px}
+  #opcionesSWU {grid-template-columns:1fr;gap:10px}
 }
 
 /* Cotización y acceso al mercado separados del botón de edición. */
@@ -1709,20 +1585,11 @@ progress::-webkit-progress-value {
 .dato-orden {font-size:13px;color:var(--accent)}
 .fuente {display:inline-flex;align-items:center;gap:3px}
 .fuente .ico,#origenSWU .ico {height:15px;width:15px}
-.tarjeta :is(.formato-carta, .formato-funko) img {
-  display:block;
-  width:150px;
-  height:210px;
-  object-fit:contain;
-}
 @media (max-width:760px) {
   #filtrosCartas {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #filtrosCartas select {font-size:13px;padding:8px}
   .cabecera-grupo {font-size:16px;gap:6px}
   .cabecera-grupo small {flex-basis:100%}
-}
-@media (max-width:520px) {
-  .tarjeta :is(.formato-carta, .formato-funko) img {height:153px;width:109px}
 }
 .cabecera-grupo .valor-coleccion {
   display:flex;
@@ -1759,6 +1626,11 @@ progress::-webkit-progress-value {
 
 /* Las versiones se cuentan por impresión y se editan por ejemplar. */
 .tarjeta:has(.contador-versiones) {position:relative}
+.tarjeta:not(:has(.poster)) .contador-versiones {
+  position:static;
+  align-self:flex-start;
+  margin:12px 12px 0;
+}
 .contador-versiones {
   position:absolute;
   right:8px;
@@ -1802,12 +1674,14 @@ progress::-webkit-progress-value {
   font-size:13px;
   font-weight:650;
 }
+.editar-ejemplar:has(img) {grid-template-columns:clamp(48px,15vw,74px) minmax(0,1fr) auto}
+.editar-ejemplar img {width:100%;height:90px;object-fit:contain}
 #ejemplares {display:grid;gap:12px;margin:18px 0}
 #ejemplares article {min-width:0;background:var(--muted);border-radius:16px}
 .editar-ejemplar {
   width:100%;
   display:grid;
-  grid-template-columns:74px minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr) auto;
   gap:12px;
   border:none;
   border-radius:16px;
@@ -1815,8 +1689,6 @@ progress::-webkit-progress-value {
   text-align:left;
   padding:12px;
 }
-.mini-edicion {display:grid;place-items:center}
-.mini-edicion img {width:100%;height:104px;object-fit:contain}
 .texto-edicion {display:grid;gap:4px;overflow-wrap:anywhere;font-size:16px}
 .texto-edicion small:not(.estado-firma) {color:var(--dim);font-size:13px;font-weight:450}
 .texto-edicion .estado-firma {order:initial;padding:0}
@@ -1836,8 +1708,7 @@ progress::-webkit-progress-value {
 #anadirVersion {width:100%}
 @media (max-width:520px) {
   #misVersiones {padding:14px;max-height:94dvh}
-  .editar-ejemplar {grid-template-columns:60px minmax(0,1fr) auto;gap:8px;padding:10px}
-  .mini-edicion img {height:84px}
+  .editar-ejemplar {grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px}
   .texto-edicion {font-size:14px}
   .texto-edicion small:not(.estado-firma) {font-size:12px}
   #ejemplares {gap:9px;margin:12px 0}
@@ -1962,24 +1833,8 @@ progress::-webkit-progress-value {
   display: block;
   font-size: 15px;
 }
-#opcionesVariantes img {
-  width: 38px;
-  height: 53px;
-  object-fit: contain;
-  border-radius: 3px;
-  flex: none;
-}
 #fuenteSWU {
   flex-wrap: wrap;
-}
-#pieza:has(#fuenteSWU:not([hidden])) .marco {
-  position: relative;
-  min-height: 145px;
-}
-#pieza:has(#fuenteSWU:not([hidden])) #foto {
-  position: absolute;
-  inset: 0;
-  height: 100%;
 }
 
 #buscadorCartas {
@@ -2036,7 +1891,6 @@ progress::-webkit-progress-value {
  padding:10px 12px;white-space:normal;overflow-wrap:anywhere;line-height:1.32
 }
 #resultadosComic button+button, #creditosComic button+button {margin-top:6px}
-#resultadosComic img {width:48px;height:74px;object-fit:contain;flex:none}
 #resultadosComic small, #creditosComic small {display:block;color:var(--dim);font-weight:500;font-size:13px;margin-top:3px}
 #fichaComic {min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;overflow-wrap:anywhere}
 #fichaComic .fila {gap:8px;align-items:baseline}
@@ -2055,11 +1909,8 @@ progress::-webkit-progress-value {
 #editarComic button,#redComic {width:100%;font-size:14px}
 #quitarCreditos button {text-align:left;justify-content:flex-start;overflow-wrap:anywhere}
 #fichaComic #desvincularComic {color:var(--red)}
-.tarjeta .poster.formato-comic img {object-fit:contain}
 
-#foto:not([hidden]) + #vistaComic {display:none}
-
-/* Búsqueda visual de una pieza, independiente de las fotos del usuario. */
+/* Resultados por nombre y edición. */
 #busquedaVisual, #repetirGaleria { min-width:0 }
 #busquedaVisual .primario { padding-inline:13px }
 #galeria { max-width:860px; padding:clamp(15px,3vw,26px); scroll-padding:12px }
@@ -2068,33 +1919,24 @@ progress::-webkit-progress-value {
 #galeria h2 { font-size:clamp(20px,4vw,25px) }
 #galeria [data-close] { width:44px }
 #estadoGaleria { margin:12px 0; overflow-wrap:anywhere }
-#mosaico { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px }
+#mosaico { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 #mosaico button {
-  border-radius:16px; padding:8px; flex-direction:column; align-items:stretch;
-  justify-content:flex-start; text-align:left; overflow-wrap:anywhere; gap:5px;
+  position:relative; border-radius:16px; padding:14px; flex-direction:column; align-items:stretch;
+  justify-content:flex-start; text-align:left; overflow-wrap:anywhere; gap:4px;
   line-height:1.35; background:var(--bg)
 }
 #mosaico button:is(:hover,:focus-visible) { border-color:var(--accent); background:var(--muted) }
 #mosaico b { font-size:12px; color:var(--accent) }
 #mosaico small { color:var(--dim); font-size:12px; font-weight:500 }
-.miniGaleria {
-  aspect-ratio:5/7; width:100%; display:grid; place-items:center;
-  position:relative; border-radius:10px; background:var(--muted);
-  font-size:13px; color:var(--dim); text-align:center
-}
-.miniGaleria img { position:absolute; width:100%; height:100%; object-fit:contain; border-radius:9px }
-#galeria[data-tipo="funko"] .miniGaleria {aspect-ratio:1}
-#galeria[data-tipo="funko"] .miniGaleria:has(img), #imagenFunko {background:#fafafa}
-.avisoGuardada {position:absolute; bottom:4px; background:#0b0f1be8; color:white; padding:4px 8px; border-radius:12px; font-size:11px}
+#mosaico button strong {color:var(--fg);font-size:16px}
+#mosaico button[aria-pressed] {padding-right:48px}
+.avisoGuardada {align-self:flex-start; background:var(--muted); color:var(--fg); padding:4px 8px; border-radius:12px; font-size:12px}
 #masGaleria, #redGaleria { width:100%; margin-top:12px; text-align:center }
 #fichaFunko { display:flex; gap:12px; align-items:center; font-size:14px }
-#imagenFunko { width:38%; border-radius:12px }
 #fichaFunko a { color:var(--accent); margin-top:8px; justify-content:start }
 #fichaFunko button { padding:6px 0 }
-@media (max-width:740px) { #mosaico { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media (max-width:540px) {
-  #mosaico { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-  #mosaico button { font-size:13px }
+  #mosaico { grid-template-columns:minmax(0,1fr) }
   #galeria { max-height:96dvh; padding-bottom:calc(16px + env(safe-area-inset-bottom)) }
 }
 
@@ -2102,13 +1944,13 @@ progress::-webkit-progress-value {
 #modoComics button {font-size:13px;padding:8px 12px}
 #modoComics [aria-pressed=true] {background:var(--muted)}
 #marcarComics {margin-left:auto}
-#mosaico button[aria-pressed] .miniGaleria::after {
-  content:"";position:absolute;top:5px;right:5px;border:2px solid white;
-  width:24px;height:24px;border-radius:50%;background:#0009;color:white;
-  box-shadow:0 1px 5px #0006;display:grid;place-items:center;font-size:16px
+#mosaico button[aria-pressed]::after {
+  content:""; position:absolute; top:14px; right:12px; border:1px solid var(--dim);
+  width:22px; height:22px; border-radius:7px; color:white;
+  display:grid; place-items:center; font-size:16px
 }
 #mosaico button[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-#mosaico button[aria-pressed=true] .miniGaleria::after {content:"✓";background:var(--blue)}
+#mosaico button[aria-pressed=true]::after {content:"✓";background:var(--blue);border-color:var(--blue)}
 #mosaico button:disabled:has(.avisoGuardada) {cursor:default}
 #galeria:has(#pieComics:not([hidden])) {scroll-padding-bottom:114px;padding-bottom:0}
 #pieComics {
@@ -2119,7 +1961,6 @@ progress::-webkit-progress-value {
 #pieComics .fila {margin:0}
 #pieComics button {flex:1;padding:10px 6px;font-size:13px}
 #pieComics button:disabled {cursor:default}
-#opcionBarras summary {font-size:14px;color:var(--accent);padding-block:8px;cursor:pointer}
 #creditosComic > div {display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-block:5px}
 #creditosComic button {min-width:0;flex:1;padding:8px;gap:4px}
 #creditosComic button:disabled {opacity:1;color:inherit;cursor:default}
@@ -2128,39 +1969,6 @@ progress::-webkit-progress-value {
 #creditosComic input[type=checkbox] {margin:0;width:19px;height:19px;accent-color:var(--accent)}
 #creditosComic label:has(:checked) {color:var(--accent)}
 
-/* Las bases oficiales vienen en un lienzo vertical con el título a la izquierda. */
-img.base-swu {
-  transform: rotate(90deg) scale(.71);
-  transform-origin: center;
-}
-@supports (width: 1cqh) {
-  :is(.poster, .miniGaleria, .marco, #imagenSWU):has(> img.base-swu) {
-    position: relative;
-    container-type: size;
-    overflow: hidden;
-  }
-  #imagenSWU:has(> img.base-swu) {
-    width: 100%;
-    aspect-ratio: 1000 / 716;
-    max-height: 68dvh;
-    margin: 12px auto;
-  }
-  :is(.poster, .miniGaleria, .marco, #imagenSWU) > img.base-swu {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 100cqh;
-    height: 100cqw;
-    max-width: none;
-    max-height: none;
-    object-fit: contain;
-    margin: 0;
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
-  #pieza .marco img.base-swu:is(#foto, #fotoCatalogo) {
-    inset: 50% auto auto 50%;
-    height: 100cqw;
-  }
-}
 #categorias button, #tipos button { min-width: 0; gap: 5px }
 @media (max-width: 520px) {
   #tipos {gap: 1px}
@@ -2172,38 +1980,5 @@ img.base-swu {
 
 #exclusivasMalaga { padding: 6px 0; font-size: 14px; text-align: left }
 #exclusivasMalaga svg { width: 16px; height: 16px; flex: none }
-:is(.poster, .marco):has(> .notaCubierta) { position: relative }
-.notaCubierta {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  max-width: 75%;
-  padding: 4px 6px;
-  border-radius: 6px;
-  font-size: 11px;
-  color: white;
-  background: #101117ed;
-}
-#foto:not([hidden]) ~ .notaCubierta { display: none }
-
-/* La foto de la grapa de Maul está de lado. Solo se encuadra esa fuente. */
-img.maul-malaga { transform: rotate(-90deg) scale(.75) }
-@supports (width: 1cqh) {
-  :is(.poster, .miniGaleria, .marco):has(> img.maul-malaga) {
-    position: relative;
-    container-type: size;
-  }
-  .marco:has(> img.maul-malaga) { min-height: 145px }
-  :is(.poster, .miniGaleria, .marco) > img.maul-malaga {
-    position: absolute;
-    width: min(112cqh, 178cqw);
-    height: auto;
-    max-width: none;
-    left: 50%;
-    top: 50%;
-    clip-path: inset(12% 10% 14% 3%);
-    transform: translate(-50%, -50%) rotate(-90deg) translate(3.5%, 1%);
-  }
-}
 #filtroCreditos { margin-bottom: 10px }
 #creditosComic > div[hidden], #filtroCreditos[hidden] { display: none }
