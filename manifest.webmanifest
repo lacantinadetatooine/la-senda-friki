@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "lang": "es",
+  "name": "La Senda Friki",
+  "short_name": "La Senda Friki",
+  "description": "Agenda de convenciones de España y Andorra, favoritos y Pasaporte para tus colecciones y firmas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#071426",
+  "background_color": "#071426",
+  "icons": [
+    { "src": "ui/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ui/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ui/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Agenda de eventos", "url": "./#agenda" },
+    { "name": "Mis favoritos", "url": "./#favoritos" },
+    { "name": "Mi Pasaporte", "url": "./pasaporte.html" }
+  ]
+}

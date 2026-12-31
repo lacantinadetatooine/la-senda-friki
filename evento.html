@@ -10,10 +10,19 @@
       name="description"
       content="Agenda de salones y convenciones de cómic, manga, videojuegos y cultura popular en España y Andorra. Consulta fechas, recintos y webs oficiales."
     />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="ui/app.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="ui/app-180.png" />
+    <meta name="theme-color" content="#071426" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="La Senda Friki" />
     <title>La Senda Friki · Ficha del evento</title>
     <link rel="stylesheet" href="ui/senda.css" />
     <link rel="stylesheet" href="ui/agenda.css?v=13" />
     <script src="ui/senda.js"></script>
+    <link rel="stylesheet" href="ui/instalar.css?v=1" />
+    <script defer src="ui/instalar.js?v=1"></script>
     <script defer src="invitados.js?v=11"></script>
     <script defer src="ui/agenda.js?v=13"></script>
   </head>
@@ -31,12 +40,15 @@
           ></a>
           <a href="pasaporte.html?v=46" data-icon="pass">Pasaporte</a>
         </nav>
-        <button
-          id="btnTema"
-          class="round"
-          type="button"
-          aria-label="Cambiar tema"
-        ></button>
+        <div class="kit kit-app">
+          <button type="button" class="pill" id="instalarApp" aria-label="Instalar app" title="Instalar app" hidden>
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+            </svg>
+            <span>Instalar app</span>
+          </button>
+          <button id="btnTema" class="round" type="button" aria-label="Cambiar tema"></button>
+        </div>
       </div>
     </header>
     <noscript>Activa JavaScript para consultar las convenciones.</noscript>
