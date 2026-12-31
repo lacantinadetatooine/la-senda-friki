@@ -1,0 +1,67 @@
+#instalarApp {
+  color: var(--accent);
+  background: var(--tint);
+  border-color: transparent;
+  white-space: nowrap;
+  padding-inline: 13px;
+}
+#avisoApp {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 14px 14px 14px 20px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, var(--tint), var(--panel) 80%);
+  border: 1px solid var(--line);
+}
+#avisoApp img, #guiaApp img { border-radius: 12px }
+#avisoApp strong { font-size: 16px; letter-spacing: -.025em }
+#avisoApp p, #guiaApp p { font-size: 14px; color: var(--dim) }
+#instalarAhora { margin-left: auto; flex: none }
+#cerrarAviso, #guiaApp .round { font-size: 23px; color: var(--dim); line-height: 1 }
+#cerrarAviso { width: 44px; height: 44px; flex: none; border-radius: 50% }
+#cerrarAviso:hover { background: var(--muted); color: var(--fg) }
+#guiaApp {
+  width: min(440px, calc(100% - 28px));
+  padding: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--fg);
+}
+#guiaApp::backdrop { background: #020711b8 }
+#guiaApp h2 { font-size: 21px; flex: 1 }
+#guiaApp ol { padding-left: 24px; margin-block: 22px }
+#guiaApp li { padding-left: 4px; margin-bottom: 12px }
+#guiaApp li::marker { color: var(--accent); font-weight: 750 }
+#guiaApp .primary { margin-top: 14px; width: 100% }
+@media (min-width: 821px) and (max-width: 1080px) {
+  .navlinks > * { padding-inline: 9px; gap: 5px }
+  .topbar .frame { gap: 6px }
+}
+@media (min-width: 821px) and (max-width: 980px), (max-width: 405px) {
+  #instalarApp span { display: none }
+  #instalarApp { width: 44px; padding: 0 }
+}
+@media (min-width: 821px) and (max-width: 920px) {
+  .navlinks svg { display: none }
+}
+@media (max-width: 680px) {
+  #avisoApp {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 40px;
+    gap: 8px 10px;
+    margin-top: 14px;
+    padding: 12px 8px 14px 14px;
+  }
+  #avisoApp strong { font-size: 15px }
+  #avisoApp img { width: 42px; height: 42px }
+  #avisoApp p { font-size: 13px; margin-top: 2px }
+  #cerrarAviso { grid-column: 3; grid-row: 1; align-self: start; width: 40px }
+  #instalarAhora { grid-column: 2; justify-self: start; margin: 0; min-height: 40px }
+  #avisoApp:not([hidden]) ~ .layout { margin-top: 14px }
+}
+/* El aviso ya incluye el botón con texto. La cabecera conserva el acceso al desplazarse. */
+body:has(#avisoApp:not([hidden])) #instalarApp span { display: none }
+body:has(#avisoApp:not([hidden])) #instalarApp { width: 44px; padding: 0 }
